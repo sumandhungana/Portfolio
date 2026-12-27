@@ -230,13 +230,46 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 #mantra-categories [aria-pressed="true"] { background: var(--pine); color: #fff; }
 #mantra-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr)); gap: 1rem; }
 .mantra { background: var(--tint); border-radius: .5rem; padding: 1.25rem; }
+#mantra-list { align-items: start; }
+#mantra-list h3 { grid-column: 1 / -1; font-size: 1.25rem; margin-top: 1rem; }
 .mantra p { margin: .6rem 0 0; }
+.mantra .verse, .mantra .latin { overflow-wrap: anywhere; }
 .mantra .verse { font-size: 1.375rem; font-weight: 700; line-height: 1.6; color: var(--pine); }
 .verse span { display: block; }
+.verse .stanza:not(:last-child) { margin-bottom: .6rem; }
 .mantra .latin { font-style: italic; }
 .mantra .when { color: var(--muted); font-size: .9375rem; }
 .mantra-note { margin: 1.5rem 0 0; }
 .reading .mantra { background: #fff; margin: .75rem 0; }
+
+/* Reading */
+.library { background: #fff; border-radius: .5rem; padding: 1.5rem; }
+#shelf { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+#shelf [aria-pressed="true"] { background: var(--pine); color: #fff; }
+.reader { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 2.5rem; margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+#contents { list-style: none; margin: 0; padding: 0; }
+#contents button { font: inherit; width: 100%; text-align: left; line-height: 1.35; color: var(--ink); background: none; border: 0; border-radius: .375rem; padding: .45rem .75rem; cursor: pointer; }
+#contents button:hover { background: var(--tint); }
+#contents [aria-current] { background: var(--tint); color: var(--link); font-weight: 700; }
+#contents-select { display: none; width: 100%; }
+#page { font-size: 1.125rem; scroll-margin-top: 5rem; }
+#page:focus { outline: none; }
+#page h3 { font-size: 1.75rem; }
+#page h4 { margin: 2rem 0 .5rem; }
+#page .meta { margin: 0; }
+.page-ne { color: var(--muted); }
+.quote { background: var(--tint); border-radius: .5rem; padding: 1.25rem; margin-top: 1rem; }
+.quote p { margin: .5rem 0 0; }
+.quote .verse { font-size: 1.375rem; font-weight: 700; line-height: 1.6; color: var(--pine); overflow-wrap: anywhere; }
+.quote .latin { font-style: italic; color: var(--muted); font-size: 1rem; }
+.no-latin .latin { display: none; }
+.full-text { margin-top: 1.5rem; }
+.full-text summary { cursor: pointer; font-weight: 700; color: var(--link); padding: .5rem 0; }
+.full-text label { display: block; font-size: 1rem; }
+.full-text input { min-height: 0; accent-color: var(--link); }
+.page-moves { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
+.page-moves .generate { margin: 0 0 0 auto; }
+.library-note { margin: 2rem 0 0; }
 
 /* Bansawali */
 .bansawali { background: #fff; border-radius: .5rem; padding: 1.5rem; }
@@ -327,6 +360,13 @@ footer li { margin-bottom: .35rem; }
   .kundali { padding: 1rem; }
   .charts { grid-template-columns: 1fr; }
   .glance { grid-template-columns: 1fr; }
+  .library { padding: 1rem; }
+  .reader { grid-template-columns: 1fr; gap: 1.25rem; }
+  #contents { display: none; }
+  #contents-select { display: block; }
+  #page { scroll-margin-top: 8rem; }
+  .quote { padding: 1rem; }
+  .page-moves button { width: 100%; }
   .tarot, .bansawali, .mantras, .kundali .reading, .conclusion { padding: 1rem; }
   #ban-family { grid-template-columns: 1fr 1fr; }
   .family-tree ul { margin-left: .5rem; }
