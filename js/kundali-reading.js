@@ -1,7 +1,7 @@
 /*
  * Plain-language reading of a kundali. No DOM. Traditional meanings of each graha in each house,
- * of each house lord in each house, and of grahas sitting together, grouped by the four aims of life,
- * with a short conclusion for each part and for the whole.
+ * of each house lord in each house, of grahas sitting together and of aspects, written up by area of
+ * life with advice for each, the current dasha and a conclusion.
  */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -368,17 +368,176 @@
     var ADVICE = ['step forward and take responsibility', 'look after your heart and your home', 'act with courage, not anger', 'learn, write and make connections', 'study, teach and say yes to growth',
         'enjoy beauty and care for your relationships', 'work patiently and keep your promises', 'try something new without losing yourself', 'let go of what no longer fits'];
 
-    var PARTS = [
-        { title: 'Self and purpose', aim: 'Dharma धर्म', houses: [1, 5, 9], easy: 'Trust your own direction.', effort: 'Confidence grows with time, so do not rush it.' },
-        { title: 'Money and work', aim: 'Artha अर्थ', houses: [2, 6, 10], easy: 'Steady effort pays you back.', effort: 'Plan ahead and skip the shortcuts.' },
-        { title: 'Love and people', aim: 'Kama काम', houses: [3, 7, 11], easy: 'The people around you are your strength.', effort: 'Listen first, then speak plainly.' },
-        { title: 'Home and inner life', aim: 'Moksha मोक्ष', houses: [4, 8, 12], easy: 'You recover well when you protect your quiet time.', effort: 'Make rest a habit, not a reward.' }
+    // Longer portraits, Mesh to Meen: as the lagna, then as the Moon's rashi.
+    var LAGNA = [
+        'You meet life head on. People notice your energy before they know your name, and you would rather try and fail than sit and wonder. You start things well and lead without being asked. Your lesson is patience: many of your best ideas need you to stay after the first excitement has passed.',
+        'You move at your own pace and rarely fall over. People trust your calm, your loyalty and your good taste. You build slowly and like things that last, whether that is a home, a friendship or savings. Your lesson is flexibility, because comfort can quietly turn into staying too long.',
+        'Your mind is always switched on. You talk well, learn fast and can fit in with almost anyone. Variety keeps you happy, and you often carry two plans at once. Your lesson is depth: choosing one road for long enough shows people how capable you really are.',
+        'You come across as soft, but you are strong where it counts. You remember how people made you feel, and you protect your own fiercely. Home and belonging matter more to you than applause. Your lesson is to let old hurts go, so that care does not become worry.',
+        'You have presence. Even when you are quiet, people sense confidence and warmth. You are generous, proud of your word and happiest when your effort is seen. Your lesson is to shine without needing constant approval, because your real authority comes from kindness.',
+        'You notice what others miss. You are careful, useful and quietly intelligent, the person people call when something must be done properly. You improve everything you touch. Your lesson is to be as gentle with yourself as you are helpful to others, because perfect is not always needed.',
+        'You bring balance into a room. You are polite, charming and able to see both sides, which makes you a natural peacemaker. Beauty and fairness matter to you. Your lesson is to decide: pleasing everyone can leave your own wishes unheard.',
+        'There is always more to you than people see. You are intense, loyal and very hard to fool. You do not do things halfway, in love or in work. Your lesson is trust, because holding everything inside makes a heavy load of what could be shared.',
+        'You look at the horizon. You are honest, hopeful and hungry for meaning, and people feel lighter around you. Travel, study and big ideas keep you alive. Your lesson is follow-through, and remembering that truth lands better when it is told kindly.',
+        'You were built for the long climb. You take life seriously, plan ahead and carry responsibility early. Others may rise faster, but you tend to stay up. Your lesson is to enjoy the view on the way and let people see the humour and warmth behind your discipline.',
+        'You think for yourself. You are friendly to everyone yet hard to pin down, and you care about ideas and people more than fashion. You often see tomorrow before others do. Your lesson is closeness: letting someone into your world does not cost you your freedom.',
+        'You feel the mood of a place the moment you enter it. You are kind, imaginative and adaptable, with a rich inner world. People bring you their troubles because you do not judge. Your lesson is boundaries, so that you can help without being emptied.'
+    ];
+    var MOON = [
+        'Your feelings arrive fast and leave fast. You need action when you are upset, and you forgive once you have said what you had to say. Pause before you answer in anger, and you will save yourself many apologies.',
+        'The Moon is exalted here, and it gives you a steady heart. Food, music, nature and familiar faces calm you. You love for the long term and dislike being rushed.',
+        'You think your way through feelings. Talking, writing or joking helps you understand what is going on inside. When your mind races at night, putting it on paper is your best medicine.',
+        'The Moon is at home here, so you feel everything fully. You care for people without being asked and need a safe place to return to. Your mood has tides, and it helps to know that they pass.',
+        'You have a big, warm heart that wants to be appreciated. You give loyally and feel hurt when effort goes unnoticed. Creative work and laughter restore you quickly.',
+        'You show love by helping. Your mind looks for what might go wrong, which makes you careful but also anxious. Order, routine and a finished task bring you peace.',
+        'You need harmony to feel well. Arguments disturb you more than you admit, and you are happiest with good company around you. Say what you want early, before quiet resentment builds.',
+        'You feel things at full depth and rarely show it. Betrayal is hard for you to forget, and loyalty means everything. Speaking to one trusted person turns your intensity into strength.',
+        'Hope is your natural state. When you are low, a journey, a book or a wise conversation lifts you. You need freedom in love and people who do not limit your dreams.',
+        'You keep your feelings under control and prefer to be useful rather than emotional. You may have grown up quickly. Rest and affection are not rewards to be earned, so let people care for you.',
+        'You step back to understand what you feel. Friends matter deeply to you, yet you need space. People may think you are distant when you are only thinking, so tell them.',
+        'You absorb the feelings of everyone near you. Music, prayer, water and sleep refill you. Check now and then whether a sadness is really yours before you carry it.'
+    ];
+    var NAKSHATRA = [
+        'Ashwini, the horse, makes you quick, youthful and eager to help. You are often first to arrive when something needs fixing.',
+        'Bharani, the bearer, gives you the strength to carry heavy things to the end. You live intensely and take responsibility seriously.',
+        'Krittika, the flame, gives you a sharp mind and high standards. You cut through nonsense, and warmth makes your honesty easier to hear.',
+        'Rohini, the Moon’s favourite, gives you charm, taste and a gift for making things grow. People are drawn to your softness.',
+        'Mrigashira, the deer, keeps you searching. You are gentle and curious, always following the next interesting trail.',
+        'Ardra, the teardrop, brings storms that clear the air. You think deeply, feel strongly and come back fresher after each hard time.',
+        'Punarvasu, the return of light, gives you the power to begin again. You recover well, forgive easily and keep life simple.',
+        'Pushya, the nourisher, makes you caring, dutiful and dependable. It is one of the most loved nakshatras, and people feel safe with you.',
+        'Ashlesha, the coiled serpent, gives you insight and persuasion. You read hidden motives well, and honesty keeps that gift clean.',
+        'Magha, the throne, ties you to your ancestors. You carry natural dignity and do well when you honour where you come from.',
+        'Purva Phalguni, the resting couch, gives you warmth, romance and creativity. You know how to enjoy life and help others enjoy it too.',
+        'Uttara Phalguni, the steady support, makes you a reliable friend and partner. You keep agreements, and people build their lives around you.',
+        'Hasta, the hand, gives you skill, humour and clever fingers. You can make, mend or manage almost anything you focus on.',
+        'Chitra, the bright jewel, gives you style and an eye for design. You want to create something beautiful and be remembered for it.',
+        'Swati, the young shoot in the wind, makes you independent and adaptable. You bend without breaking and grow best with space around you.',
+        'Vishakha, the archway, makes you goal driven. You may take time to choose, but once you do, you do not stop until you are through the gate.',
+        'Anuradha, the lotus, gives you devotion and the gift of friendship. You bloom even in difficult places and do well far from home.',
+        'Jyeshtha, the eldest, gives you a protector’s heart. You take charge in a crisis, and it helps to let someone protect you as well.',
+        'Mula, the root, makes you dig until you reach the truth. Life may pull things up now and then, but what you plant afterwards is real.',
+        'Purva Ashadha, the early victory, gives you confidence and conviction. You inspire people and do not accept defeat easily.',
+        'Uttara Ashadha, the lasting victory, gives you patience and integrity. Your success comes later than some, and it stays.',
+        'Shravana, the listening ear, makes you a learner and a good adviser. You gain more by listening than most people do by talking.',
+        'Dhanishta, the drum, gives you rhythm, drive and a sense of timing. You work well in a group and like to see results.',
+        'Shatabhisha, the hundred healers, makes you private, original and scientific. You solve problems others have given up on.',
+        'Purva Bhadrapada gives you idealism and intensity. You can live quietly in the world while burning inside for something greater.',
+        'Uttara Bhadrapada, the deep water, gives you calm, wisdom and self-control. People bring you their problems because nothing shocks you.',
+        'Revati, the last star and the safe journey, makes you kind and imaginative. You guide others home, even strangers.'
+    ];
+
+    // What a rashi brings to the house it falls in.
+    var BRINGS = [
+        'speed, courage and a wish to go first', 'patience, comfort and a taste for quality', 'variety, conversation and quick thinking', 'care, memory and emotional depth',
+        'pride, warmth and a wish to stand out', 'order, detail and practical sense', 'fairness, charm and cooperation', 'intensity, privacy and determination',
+        'optimism, honesty and a love of freedom', 'discipline, ambition and slow, solid progress', 'originality, independence and a wide circle', 'compassion, imagination and intuition'
+    ];
+
+    // What a graha adds to a house it aspects. Rahu and Ketu are left out, as traditions differ on them.
+    var ASPECT = ['visibility and pride', 'feeling and changeability', 'heat, drive and some impatience', 'curiosity and good communication', 'protection and growth', 'affection and ease', 'delay, discipline and lasting results'];
+    var ASPECT_HOUSES = [[7], [7], [4, 7, 8], [7], [5, 7, 9], [7], [3, 7, 10]];
+
+    var AREAS = [
+        { title: 'Career and reputation', ne: 'कर्म', houses: [10], noun: 'your work',
+            open: {
+                strong: 'Work is one of the bright parts of your chart. You are likely to be noticed for what you do, and responsibility tends to find you even when you do not ask for it. The more openly you own your work, the faster you rise.',
+                mixed: 'Your career is a steady build rather than a sudden leap. There is real ability here, along with a few turns in the road. People come to respect you once they have seen you stay with something.',
+                care: 'Your working life may not follow a straight line. There can be delays, changes of direction or times when effort goes unseen. This is not a sign of failure: many people with this pattern find their true work later and hold it more firmly.'
+            },
+            strong: 'Aim higher than feels comfortable. When responsibility is offered, take it, because people are ready to trust you with it.',
+            mixed: 'Pick one direction and give it a few years. Your career rewards consistency more than sudden jumps.',
+            care: 'Do not compare your timeline with others. Build one skill nobody can take from you, and let the title come later.' },
+        { title: 'Money and gains', ne: 'धन', houses: [2, 11], noun: 'the way you handle money',
+            open: {
+                strong: 'Money tends to respond to you. You have more than one way to earn, and useful people often appear at the right time. The real question is not whether it comes, but how much of it you keep.',
+                mixed: 'Money comes in waves for you. Some periods feel generous and others tight, yet the overall direction improves with planning. You do best when you know exactly where it goes.',
+                care: 'Money asks for care in your chart. It may arrive late, leave quickly or get tied up with other people. Good habits change this picture more than luck does, and they start to show within a few years.'
+            },
+            strong: 'You can build real savings. Set a fixed share aside first, and let the good flow become something permanent.',
+            mixed: 'Money comes, but it needs a plan. Keep a simple budget and avoid lending what you cannot afford to lose.',
+            care: 'Choose slow and safe over quick and exciting. Clear accounts and a small emergency fund will calm this whole area.' },
+        { title: 'Love and marriage', ne: 'विवाह', houses: [7], noun: 'your relationships', planet: 5,
+            open: {
+                strong: 'You are made for partnership. The right person brings out your best side, and life often becomes easier after you commit. You give and receive support naturally when there is respect on both sides.',
+                mixed: 'Love matters to you, and it teaches you a lot. You can have a warm and lasting bond, though not without honest conversations along the way. The relationship grows as both of you do.',
+                care: 'Relationships are where you learn the most. You may meet delay, distance or strong differences before things settle. A slow and honest beginning suits you far better than a quick and dazzling one.'
+            },
+            strong: 'Partnership is a blessing for you. Choose someone who respects your goals, and you will rise together.',
+            mixed: 'Love grows when both of you speak plainly. Small, regular honesty matters more than grand gestures.',
+            care: 'Take your time before a big commitment, and talk early about money, family and expectations. Patience brings a better match and a calmer bond.' },
+        { title: 'Home, mother and property', ne: 'सुख', houses: [4], noun: 'your home life',
+            open: {
+                strong: 'Home is a source of strength for you. Family, a place of your own or your mother’s influence gives you something solid under your feet. When life is noisy, you know where to return.',
+                mixed: 'Your home life has both comfort and movement. You value peace, but work, distance or family duties can disturb it now and then. A small corner that is truly yours makes a big difference.',
+                care: 'Peace at home may not have come easily. You might have moved, carried duties early or felt unsettled. The good part is that the home you create yourself can be calmer than the one you started in.'
+            },
+            strong: 'Home is where you recharge. Land, a house or family support can become a lasting source of comfort.',
+            mixed: 'Protect your peace at home by leaving work outside the door. Small daily habits matter more than a perfect house.',
+            care: 'Peace is something you will build rather than inherit. Give time to your mother or elders, and keep property papers clear.' },
+        { title: 'Learning, creativity and children', ne: 'विद्या', houses: [5], noun: 'your mind and creativity',
+            open: {
+                strong: 'You have a bright and creative mind. Ideas come to you easily, and people enjoy how you explain or make things. Children, students or your own creations can bring real joy.',
+                mixed: 'Your mind is capable and a little uneven. When a subject interests you, you go far, and when it does not, you drift. Finding what you love is half of your education.',
+                care: 'Study or creative work may have tested your confidence. You might learn in your own way, or more slowly than others expected. What you do understand, you understand deeply, and that becomes your advantage.'
+            },
+            strong: 'Trust your intelligence. Teach, create or keep studying, because this is one of your natural gifts.',
+            mixed: 'Your talent is real and needs routine. A little practice every day will take you further than waiting for the mood.',
+            care: 'Learning may take longer, but it goes deeper. Avoid gambling and shortcuts, and be patient with children and with yourself.' },
+        { title: 'Health, work habits and rivals', ne: 'स्वास्थ्य', houses: [6], noun: 'your daily routine',
+            open: {
+                strong: 'You are tougher than you may think. You bounce back from tiredness, handle pressure and usually outlast people who compete with you. Service and problem solving suit you.',
+                mixed: 'Your energy is good when your routine is good. You can handle pressure for a while, but your body keeps count. Rivals and small disputes come and go without leaving much behind.',
+                care: 'You tend to carry stress quietly, and it can wear you down. Too many duties, small conflicts or loans may drain you. Simple habits and clear limits protect you more than willpower does.'
+            },
+            strong: 'You recover well and outlast competition. Use that stamina wisely, and do not take on every fight.',
+            mixed: 'Regular sleep, food and movement decide a lot for you. Handle small problems before they grow.',
+            care: 'Stress shows in your body first, so slow down when it speaks. Keep debts small, and see a doctor about anything that lasts.' },
+        { title: 'Courage, siblings and skills', ne: 'पराक्रम', houses: [3], noun: 'the way you act and communicate',
+            open: {
+                strong: 'You have initiative. When something needs to be said or started, you are willing to go first. Your hands, your voice or your writing can open doors that qualifications cannot.',
+                mixed: 'Your courage comes in bursts. On a good day you can talk to anyone and try anything, and on others you wait for a sign. Siblings, friends or a deadline often give you the push.',
+                care: 'You may hold back more than you should. The skill is there, but doubt speaks first. Every small thing you finish makes the next step easier, and your confidence grows from evidence.'
+            },
+            strong: 'Back yourself. Writing, speaking, selling or making things with your hands can take you far.',
+            mixed: 'You have the courage and only need a deadline. Start before you feel ready.',
+            care: 'Confidence comes from small wins. Keep talking with siblings and neighbours, and do not let silence become distance.' },
+        { title: 'Luck, faith and teachers', ne: 'भाग्य', houses: [9], noun: 'your beliefs and your luck',
+            open: {
+                strong: 'You carry good fortune. Help often arrives through teachers, elders or a chance meeting, and you have a sense that life has meaning. Generosity keeps this luck flowing.',
+                mixed: 'Luck meets you halfway. It rarely falls from the sky, but it responds when you study, travel or ask for guidance. Your beliefs become more your own as you grow older.',
+                care: 'You may feel that others are luckier. Support from elders or teachers might have been missing, or beliefs you were given did not fit. What you build instead is a faith based on experience, and that is hard to shake.'
+            },
+            strong: 'Fortune supports you. Stay close to good teachers, travel when you can and share what you receive.',
+            mixed: 'Your luck wakes up when you move. Study, travel or a mentor can open a door that effort alone cannot.',
+            care: 'You make your own luck through honesty and effort. Question what you were taught, then keep the parts that hold true.' },
+        { title: 'Change and inner life', ne: 'परिवर्तन', houses: [8, 12], noun: 'the way you handle change and solitude',
+            open: {
+                strong: 'You handle life’s deep waters well. Change, solitude and endings teach you rather than break you. You may have a natural gift for research, healing or spiritual practice.',
+                mixed: 'You have a private side that few people see. Change can unsettle you at first, and later you often realise it was needed. Time alone helps you understand what you really feel.',
+                care: 'Some of your heaviest worries are ones nobody knows about. Sudden changes, poor sleep or unplanned spending can disturb your peace. You need rest and trusted company more than you admit.'
+            },
+            strong: 'You turn endings into beginnings better than most. Research, healing, meditation or life abroad can suit you.',
+            mixed: 'Leave space in your week for silence. What looks like an empty hour is where you understand things.',
+            care: 'Do not carry hidden worries alone. Rest, spend carefully and talk to someone you trust when life shifts.' }
+    ];
+
+    // The mahadasha of each graha.
+    var PERIOD = [
+        'A Sun period puts you in the light. Questions of confidence, authority and your relationship with your father or your seniors come forward. Recognition is possible when you lead with humility.',
+        'A Moon period turns life toward feeling, home and people. Your mood matters more than usual, and so do your mother, your rest and the public. Kindness brings support.',
+        'A Mars period raises the temperature. You have energy for bold steps, property, sport or technical work. It rewards courage and punishes haste.',
+        'A Mercury period wakes up the mind. Study, writing, trade and new contacts move quickly. It is an excellent time to learn a skill or start something of your own.',
+        'A Jupiter period is a time of growth. Teachers, learning, children, faith and good advice play a larger role. Say yes to what makes you wiser, not just bigger.',
+        'A Venus period sweetens life. Love, art, comfort and friendship come forward, and so does spending. Relationships formed or repaired now can last.',
+        'A Saturn period is slow and honest. It tests what you have built and rewards patience, routine and duty. What you earn in this time usually stays with you.',
+        'A Rahu period is a time of hunger and change. New places, unusual people and big ambition pull you forward. It can lift you quickly if you keep your feet on the ground.',
+        'A Ketu period turns you inward. Some things lose their shine so that what truly matters becomes clear. Simplicity, study and spiritual practice help.'
     ];
 
     function ordinal(n) { return n + (['th', 'st', 'nd', 'rd'][n] || 'th'); }
     function article(word) { return (/^[aeiou]/.test(word) ? 'an ' : 'a ') + word; }
     function list(items) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1]; }
-    function verb(items, one, many) { return items.length === 1 ? one : many; }
 
     // Rahu and Ketu take no article, but the Sun and Moon do.
     function planet(g) { return (/^(Sun|Moon)$/.test(g.graha.key) ? 'the ' : '') + g.graha.key; }
@@ -437,50 +596,123 @@
         var power = strength(g, i, rashiNames);
         if (power) lines.push(['Strength', power]);
         return {
-            graha: g.graha, planet: planet(g), title: title, easy: MEANING[i][g.house - 1][0] === '+', lines: lines,
+            graha: g.graha, title: title, lines: lines,
             note: rashiNames[kundali.lagna.rashi] + ' ascendant, ' + name + ' in ' + rashiNames[g.rashi] + (others.length ? ' with ' + list(others.map(function (o) { return planet(o.g); })) : '')
         };
     }
 
-    function concludePart(part, items) {
-        if (!items.length) return 'No planets sit here, which is common. This side of life tends to run quietly in the background.';
-        var easy = items.filter(function (i) { return i.easy; }).map(function (i) { return i.planet; });
-        var effort = items.filter(function (i) { return !i.easy; }).map(function (i) { return i.planet; });
-        if (!effort.length) return capital(list(easy)) + verb(easy, ' works', ' work') + ' in your favour here. ' + part.easy;
-        if (!easy.length) return capital(list(effort)) + verb(effort, ' asks', ' ask') + ' for patience here. ' + part.effort;
-        return capital(list(easy)) + verb(easy, ' helps', ' help') + ' you here, while ' + list(effort) + verb(effort, ' asks', ' ask') + ' for patience. ' + part.effort;
+    function isStrong(g, i) { return i < 7 && (g.rashi === EXALTED[i] || g.signLord === i); }
+    function isWeak(g, i) { return i < 7 && g.rashi === (EXALTED[i] + 6) % 12; }
+
+    /** Indexes of the grahas that aspect a house by the traditional full aspects. */
+    function aspecting(kundali, house) {
+        return ASPECT_HOUSES.map(function (_, i) { return i; }).filter(function (i) {
+            return ASPECT_HOUSES[i].some(function (n) { return (kundali.graha[i].house + n - 2) % 12 + 1 === house; });
+        });
+    }
+
+    /** How supported a house is: its lord, the grahas in it and the ones looking at it. */
+    function score(kundali, house) {
+        var total = 0, hard = [6, 8, 12], lordIndex = kundali.graha.findIndex(function (g) { return g.rules.indexOf(house) >= 0; }), lord = kundali.graha[lordIndex];
+        if (hard.indexOf(lord.house) >= 0) total += hard.indexOf(house) >= 0 ? 1 : -1; // lords of hard houses do well in hard houses
+        else if (lord.house !== 3) total += 1;
+        if (isStrong(lord, lordIndex)) total += 1;
+        if (isWeak(lord, lordIndex)) total -= 1;
+        kundali.graha.forEach(function (g, i) {
+            if (g.house !== house) return;
+            total += MEANING[i][house - 1][0] === '+' ? 1 : -1;
+            if (isWeak(g, i)) total -= .5;
+        });
+        aspecting(kundali, house).forEach(function (i) { total += [0, 0, -.5, 0, 1, .5, -.5][i]; });
+        return total;
+    }
+
+    function readArea(kundali, area, rashiNames) {
+        var paragraphs = [], noted = [];
+        area.houses.forEach(function (house) {
+            var sign = (kundali.lagna.rashi + house - 1) % 12, lordIndex = kundali.graha.findIndex(function (g) { return g.rules.indexOf(house) >= 0; }), lord = kundali.graha[lordIndex];
+            var text = 'Your ' + ordinal(house) + ' house' + (area.houses.length > 1 ? ', the house of ' + HOUSE[house - 1] + ',' : '') + ' falls in ' + rashiNames[sign] + '. It brings ' + BRINGS[sign] + ' to ' + area.noun + '. ' +
+                'Its lord, ' + planet(lord) + ', ' + (lord.house === house ? 'sits right here. ' : 'sits in the ' + ordinal(lord.house) + ' house. ') + LORD_IN[house - 1][lord.house - 1];
+            if (noted.indexOf(lordIndex) < 0) {
+                noted.push(lordIndex);
+                if (isStrong(lord, lordIndex)) text += ' ' + capital(planet(lord)) + ' is strong in ' + rashiNames[lord.rashi] + ', so these results come more easily.';
+                if (isWeak(lord, lordIndex)) text += ' ' + capital(planet(lord)) + ' is weak in ' + rashiNames[lord.rashi] + ', so give this extra time and patience.';
+            }
+            paragraphs.push(text);
+
+            var here = [];
+            kundali.graha.forEach(function (g, i) { if (g.house === house) here.push('With ' + planet(g) + ' here, ' + MEANING[i][house - 1][1].toLowerCase() + MEANING[i][house - 1].slice(2)); });
+            var looking = aspecting(kundali, house).map(function (i) { return planet(kundali.graha[i]) + ' adds ' + ASPECT[i]; });
+            if (looking.length) here.push('By aspect (दृष्टि), ' + looking.join('; ') + '.');
+            if (here.length) paragraphs.push(here.join(' '));
+        });
+        var karaka = area.planet && kundali.graha[area.planet];
+        if (karaka && area.houses.indexOf(karaka.house) < 0) paragraphs.push(karaka.graha.key + ', the planet of love, is in your ' + ordinal(karaka.house) + ' house. ' + MEANING[area.planet][karaka.house - 1].slice(1));
+
+        var value = area.houses.reduce(function (sum, house) { return sum + score(kundali, house); }, 0) / area.houses.length;
+        var level = value >= 1.5 ? 'strong' : value < 0 ? 'care' : 'mixed';
+        return { title: area.title, ne: area.ne, houses: 'house' + (area.houses.length > 1 ? 's ' : ' ') + list(area.houses), score: value, level: { strong: 'Strong', mixed: 'Balanced', care: 'Needs care' }[level], paragraphs: [area.open[level]].concat(paragraphs), advice: area[level] };
+    }
+
+    function monthYear(ts) {
+        var d = new Date(ts);
+        return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+    }
+
+    function readPeriod(kundali, now) {
+        var at = kundali.dasha.findIndex(function (p) { return p.start <= now && now < p.end; }), period = kundali.dasha[at], next = kundali.dasha[at + 1];
+        if (!period) return null;
+        var lord = kundali.graha[period.lord], sub = period.sub.find(function (s) { return s.start <= now && now < s.end; });
+        var paragraphs = [
+            PERIOD[period.lord] + ' Yours lasts until ' + monthYear(period.end) + '.',
+            (lord.rules.length ? 'In your chart ' + planet(lord) + ' is the ' + lordOf(lord.rules) + ' and sits' : 'In your chart ' + planet(lord) + ' sits') + ' in the ' + ordinal(lord.house) + ' house, so this period brings ' + HOUSE[lord.house - 1] + ' to the front. ' +
+                MEANING[period.lord][lord.house - 1].slice(1)
+        ];
+        if (sub && sub.lord !== period.lord) {
+            var subLord = kundali.graha[sub.lord];
+            paragraphs.push('Within it, the ' + subLord.graha.key + ' sub-period (antardasha) runs until ' + monthYear(sub.end) + ' and adds a focus on ' + HOUSE[subLord.house - 1] + '. It is a good time to ' + ADVICE[sub.lord] + '.');
+        } else if (sub) paragraphs.push('You are in its opening sub-period (antardasha) until ' + monthYear(sub.end) + ', when its themes are felt most directly.');
+        if (next) paragraphs.push('After that comes your ' + kundali.graha[next.lord].graha.key + ' period, a time to ' + ADVICE[next.lord] + '.');
+        return { lord: period.lord, name: lord.graha.key, paragraphs: paragraphs };
     }
 
     /** kundali: result of Kundali.compute, now: timestamp for the current dasha, rashiNames: Mesh to Meen. */
     function read(kundali, now, rashiNames) {
-        var lagna = NATURE[kundali.lagna.rashi], moon = NATURE[kundali.graha[1].rashi];
+        var moonAt = kundali.graha[1], lagna = NATURE[kundali.lagna.rashi], moon = NATURE[moonAt.rashi];
+        var areas = AREAS.map(function (area) { return readArea(kundali, area, rashiNames); });
+        var ranked = areas.slice().sort(function (a, b) { return b.score - a.score; }), best = ranked.slice(0, 2), care = ranked.slice(-2).reverse();
+        var period = readPeriod(kundali, now), rulerIndex = kundali.graha.findIndex(function (g) { return g.rules.indexOf(1) >= 0; }), ruler = kundali.graha[rulerIndex];
 
-        var parts = PARTS.map(function (part) {
-            var items = [];
-            part.houses.forEach(function (house) {
-                kundali.graha.forEach(function (g, i) {
-                    if (g.house !== house) return;
-                    items.push(detail(kundali, i, rashiNames));
-                });
-            });
-            return { title: part.title, aim: part.aim, houses: 'Houses ' + list(part.houses), items: items, conclusion: concludePart(part, items) };
+        var strengths = best.map(function (a) { return a.title; }), cautions = care.map(function (a) { return a.title; });
+        kundali.graha.forEach(function (g, i) {
+            if (i > 6) return;
+            if (g.rashi === EXALTED[i]) strengths.push(g.graha.key + ' is exalted (उच्च)');
+            else if (g.signLord === i) strengths.push(g.graha.key + ' is in its own rashi (स्वगृही)');
+            if (isWeak(g, i)) cautions.push(g.graha.key + ' is debilitated (नीच), so be patient with ' + HOUSE[g.house - 1]);
+            for (var j = 0; j < i; j++) {
+                if (kundali.graha[j].house === g.house && rajaYoga(kundali.graha[j], g)) strengths.push('Raja yoga (राजयोग) of ' + planet(kundali.graha[j]) + ' and ' + planet(g) + ' in the ' + ordinal(g.house) + ' house');
+            }
         });
 
-        var most = Math.max.apply(null, parts.map(function (p) { return p.items.length; }));
-        var busiest = parts.filter(function (p) { return p.items.length === most; }).map(function (p) { return p.title.toLowerCase(); });
-        var period = kundali.dasha.find(function (p) { return p.start <= now && now < p.end; });
         var conclusion = [
             (lagna === moon ? 'You are ' + article(lagna[1]) + ' person, inside and out.' : 'You are ' + article(lagna[1]) + ' person with ' + article(moon[1]) + ' heart.') +
-                ' Your planets gather most around ' + list(busiest) + ', so much of your story unfolds there.'
+                ' Your ascendant lord, ' + planet(ruler) + ', sits in the ' + ordinal(ruler.house) + ' house. ' + LORD_IN[0][ruler.house - 1],
+            'Life supports you most in ' + list(best.map(function (a) { return '“' + a.title.toLowerCase() + '”'; })) + ', so build from there. The area that asks most of your patience is “' + care[0].title.toLowerCase() + '”. ' + care[0].advice
         ];
-        var ruler = kundali.graha.find(function (g) { return g.rules.indexOf(1) >= 0; });
-        conclusion.push('Your ascendant lord, ' + planet(ruler) + ', sits in the ' + ordinal(ruler.house) + ' house. ' + LORD_IN[0][ruler.house - 1]);
-        if (period) {
-            var lord = kundali.graha[period.lord];
-            conclusion.push('You are now in your ' + lord.graha.key + ' period, which lasts until ' + new Date(period.end).getUTCFullYear() + '. ' + (lord.rules.length ? 'As ' + lordOf(lord.rules) + ' in the ' : 'From the ') + ordinal(lord.house) + ' house, it brings ' + HOUSE[lord.house - 1] +
-                ' to the front. The best use of this time is to ' + ADVICE[period.lord] + '.');
-        }
-        return { lagna: 'People see you as ' + lagna[0] + '.', moon: 'Inside, you are ' + moon[0] + '.', parts: parts, conclusion: conclusion };
+        if (period) conclusion.push('For now, the best use of your ' + period.name + ' period is to ' + ADVICE[period.lord] + '.');
+
+        return {
+            strengths: strengths, cautions: cautions,
+            nature: [
+                { title: rashiNames[kundali.lagna.rashi] + ' lagna', note: 'your ascendant, how people meet you', text: LAGNA[kundali.lagna.rashi] },
+                { title: rashiNames[moonAt.rashi] + ' rashi', note: 'your Moon sign, how you feel inside', text: MOON[moonAt.rashi] },
+                { title: 'Birth nakshatra', note: 'your star, pada ' + moonAt.pada, text: NAKSHATRA[moonAt.nakshatra] }
+            ],
+            areas: areas, period: period,
+            planets: kundali.graha.map(function (_, i) { return detail(kundali, i, rashiNames); }),
+            mantraFor: period && period.lord !== rulerIndex ? [period.lord, rulerIndex] : [rulerIndex],
+            conclusion: conclusion
+        };
     }
 
     return { read: read };

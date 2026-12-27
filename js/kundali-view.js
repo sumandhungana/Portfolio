@@ -208,45 +208,79 @@
 
     // ---- Reading ----
 
-    function readingRow(short, title, note, lines) {
+    function readingBlock(title, note, paragraphs) {
+        var block = el('div', 'reading-part'), heading = el('h4', '', title);
+        if (note) heading.append(el('small', '', note));
+        block.append(heading);
+        paragraphs.forEach(function (text) { block.append(el('p', '', text)); });
+        return block;
+    }
+
+    function glance(title, items) {
+        var box = el('div'), list = el('ul');
+        items.forEach(function (text) { list.append(el('li', '', text)); });
+        box.append(el('h4', '', title), list);
+        return box;
+    }
+
+    function planetRow(item) {
         var row = el('li'), body = el('div');
-        body.append(el('h5', '', title), el('small', '', note), factList(lines, 'reading-lines'));
-        row.append(el('span', 'badge', short, 'ne'), body);
+        body.append(el('h5', '', item.title), el('small', '', item.note), factList(item.lines, 'reading-lines'));
+        row.append(el('span', 'badge', item.graha.short, 'ne'), body);
         return row;
     }
 
-    function readingPart(title, note, rows, conclusion) {
-        var part = el('div', 'reading-part'), list = el('ul'), heading = el('h4', '', title);
-        if (note) heading.append(el('small', '', note));
-        list.append.apply(list, rows);
-        part.append(heading, list);
-        if (conclusion) part.append(el('p', 'takeaway', conclusion));
-        return part;
+    function mantraBlock(indexes) {
+        var block = readingBlock('Mantras for you', 'for your ' + (indexes.length > 1 ? 'current period and your ascendant lord' : 'ascendant lord'), []), more = el('a', '', 'See all mantras');
+        indexes.forEach(function (i) { block.append(window.Mantras.card(window.Mantras.planet(i))); });
+        more.href = '#mantra';
+        block.append(more);
+        return block;
     }
 
     function showReading(node, k) {
         var reading = window.KundaliReading.read(k, Date.now(), C.RASHI), end = el('div', 'conclusion');
-        end.append(el('h4', '', 'Conclusion'));
-        reading.conclusion.forEach(function (text) { end.append(el('p', '', text)); });
+        var overview = el('div', 'glance'), planets = el('details', 'planets'), list = el('ul');
+        overview.append(glance('Working for you', reading.strengths), glance('Give more care to', reading.cautions));
         node.replaceChildren(
             el('h3', '', 'What your kundali says'),
-            el('p', '', 'Each planet is read from your ascendant: its house, the houses it rules, who sits with it and how strong it is. These are traditional meanings, to reflect on rather than predict.'),
-            readingPart('Your nature', '', [
-                readingRow('ल', C.RASHI[k.lagna.rashi] + ' lagna', 'your ascendant, the face you show', [['Ascendant', reading.lagna]]),
-                readingRow(k.graha[1].graha.short, C.RASHI[k.graha[1].rashi] + ' rashi', 'your Moon sign, the mind within', [['Moon sign', reading.moon]])
-            ]));
-        reading.parts.forEach(function (part) {
-            node.append(readingPart(part.title, part.aim + ', ' + part.houses.toLowerCase(), part.items.map(function (item) {
-                return readingRow(item.graha.short, item.title, item.note, item.lines);
-            }), part.conclusion));
+            el('p', '', 'A traditional reading from your ascendant, to reflect on rather than predict.'),
+            overview, el('h3', 'reading-group', 'Who you are'));
+        reading.nature.forEach(function (n, i) {
+            node.append(readingBlock(i === 2 ? C.NAKSHATRA[k.graha[1].nakshatra] + ' nakshatra' : n.title, n.note, [n.text]));
         });
+        node.append(el('h3', 'reading-group', 'Your life, area by area'));
+        reading.areas.forEach(function (area) {
+            var block = readingBlock(area.title, area.ne + ', ' + area.houses, area.paragraphs);
+            block.firstChild.append(el('span', 'level' + (area.level === 'Needs care' ? ' care' : area.level === 'Strong' ? ' strong' : ''), area.level));
+            block.children[1].className = 'opening';
+            block.append(el('p', 'takeaway', area.advice));
+            node.append(block);
+        });
+        if (reading.period) node.append(el('h3', 'reading-group', 'Where you are now'), readingBlock(reading.period.name + ' period', 'your current mahadasha', reading.period.paragraphs));
+        node.append(mantraBlock(reading.mantraFor));
+
+        end.append(el('h4', '', 'Conclusion'));
+        reading.conclusion.forEach(function (text) { end.append(el('p', '', text)); });
         node.append(end);
+
+        reading.planets.forEach(function (item) { list.append(planetRow(item)); });
+        planets.append(el('summary', '', 'Planet by planet: house, lordship and strength'), list);
+        node.append(planets);
         node.focus({ preventScroll: true });
         node.scrollIntoView();
     }
 
+    // Closed sections are not printed, so open the planet details while printing.
+    window.addEventListener('beforeprint', function () {
+        document.querySelectorAll('.planets:not([open])').forEach(function (node) { node.open = true; node.dataset.printed = ''; });
+    });
+    window.addEventListener('afterprint', function () {
+        document.querySelectorAll('.planets[data-printed]').forEach(function (node) { node.open = false; delete node.dataset.printed; });
+    });
+
     function readingSection(k) {
-        var node = section('What your kundali says', 'See each planet explained by its house, lordship, company and strength.'), button = el('button', 'generate', 'Generate reading');
+        var node = section('What your kundali says', 'Your nature, career, money, love, home, health and current period, explained in plain words.'), button = el('button', 'generate', 'Generate reading');
         node.className = 'reading';
         node.tabIndex = -1;
         button.type = 'button';
