@@ -189,6 +189,46 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .kundali details.now > summary { font-weight: 700; }
 .kundali details table { margin: .5rem 0 .5rem 1.1rem; width: calc(100% - 1.1rem); }
 .kundali tr.now { background: #dcebe4; }
+
+/* Kundali reading */
+.kundali .reading { background: var(--tint); border-radius: .5rem; padding: 1.5rem; }
+.reading:focus, .conclusion:focus { outline: none; }
+.reading > .generate { margin: 0; }
+.reading-part { margin-top: 2rem; }
+.reading-part h4 small { margin-left: .6rem; font-weight: 400; color: var(--muted); font-size: .9375rem; }
+.reading-part ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+.reading-part li { display: grid; grid-template-columns: 2.25rem 14rem 1fr; gap: 0 1rem; align-items: start; border-top: 1px solid var(--line); padding: .75rem 0; }
+.reading-part li p { margin: 0; }
+.reading-part li small { display: block; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.badge { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--pine); color: #fff; font-weight: 700; }
+.takeaway { font-weight: 700; margin: .25rem 0 0; }
+.conclusion { background: var(--pine); color: #fff; border-radius: .5rem; padding: 1.5rem; margin-top: 2rem; }
+.conclusion h3, .conclusion h4 { font-size: 1.25rem; margin-bottom: .5rem; }
+.conclusion p:last-child { margin-bottom: 0; }
+
+/* Tarot */
+.tarot { background: #fff; border-radius: .5rem; padding: 1.5rem; }
+.tarot .field { max-width: 32rem; }
+#tarot-status { font-weight: 700; margin: 1.25rem 0; }
+#tarot-spread { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+#tarot-spread p { margin: 0; }
+#tarot-spread h3 { font-size: 1.25rem; }
+.tarot-card { width: 100%; max-width: 10rem; aspect-ratio: 5 / 8; display: grid; place-items: center; margin-bottom: .75rem; border-radius: .5rem; background: var(--pine); box-shadow: inset 0 0 0 5px var(--pine), inset 0 0 0 7px #f0c566; animation: turn .45s ease-out; }
+.tarot-card.empty { background: none; box-shadow: none; border: 2px dashed #9fb0a9; animation: none; }
+.tarot-card svg { width: 64%; fill: none; stroke: #f0c566; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.tarot-card.reversed svg { transform: rotate(180deg); }
+#tarot-spread .tarot-name { font-weight: 700; margin-top: .4rem; }
+@keyframes turn { from { transform: perspective(40rem) rotateY(90deg); } }
+#tarot-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: 1.75rem; }
+.tarot-back { width: 2.6rem; aspect-ratio: 5 / 8; padding: 0; border: 0; border-radius: .3rem; cursor: pointer; background: var(--pine); box-shadow: inset 0 0 0 3px var(--pine), inset 0 0 0 4px #f0c566; transition: transform .15s; }
+.tarot-back:hover { transform: translateY(-.35rem); }
+.tarot-back[aria-disabled] { opacity: .2; cursor: default; transform: none; }
+.conclusion .generate { background: #fff; color: var(--pine); }
+.conclusion .generate:hover { background: var(--tint); }
+.conclusion .takeaway { font-size: 1.25rem; margin: 0; }
+.tarot-asked { overflow-wrap: anywhere; }
+.tarot-note { margin: 1.5rem 0 0; }
+
 .rashi-finder output { margin: 0; min-height: 15rem; }
 .rashi-finder output strong.ne { font-size: 2.5rem; }
 .rashi-finder output .rashi-name { font-size: 1.25rem; }
@@ -219,6 +259,13 @@ footer li { margin-bottom: .35rem; }
   .converter, .calendar, .rashi-finder { padding: 1rem; }
   .kundali { padding: 1rem; }
   .charts { grid-template-columns: 1fr; }
+  .tarot, .kundali .reading, .conclusion { padding: 1rem; }
+  .reading-part h4 small { display: block; margin: 0; }
+  .reading-part li { grid-template-columns: 2.25rem 1fr; }
+  .reading-part li p { grid-column: 2; margin-top: .25rem; }
+  #tarot-spread { gap: .75rem; }
+  .tarot:has(#tarot-deck[hidden]) #tarot-spread { grid-template-columns: 1fr; gap: 1.25rem; }
+  .tarot:has(#tarot-deck[hidden]) #tarot-spread li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
   .rashi-finder { gap: 1.5rem; }
   .rashi-finder output { min-height: 0; }
   .calendar-controls { width: 100%; }
@@ -229,13 +276,20 @@ footer li { margin-bottom: .35rem; }
   .day .tithi { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tarot-card { animation: none; } .tarot-back { transition: none; } }
 
 @media print {
   .site-header, .tools, .rashi-finder, .patro h1, .kundali button { display: none; }
   .patro, .kundali { background: none; padding: 0; margin: 0; }
   body { font-size: 10pt; line-height: 1.4; }
   .charts { grid-template-columns: 1fr 1fr; }
+  .kundali .reading { background: none; padding: 0; }
+  .reading:has(> .generate) { display: none; } /* not generated yet */
+  .reading-part { margin-top: 1rem; }
+  .reading-part li { padding: .2rem 0; break-inside: avoid; }
+  .reading-part h4 { break-after: avoid; }
+  .badge, .conclusion { background: none; color: var(--ink); border: 1px solid var(--ink); }
+  .conclusion { padding: .75rem; margin-top: 1rem; break-inside: avoid; }
   .kundali section { margin-top: 1.25rem; }
   .kundali tr, .facts div, .kundali details:not([open]) { break-inside: avoid; }
   .kundali h3 { break-after: avoid; }

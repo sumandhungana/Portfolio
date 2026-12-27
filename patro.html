@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nepali Patro, date converter and rashi finder</title>
-    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, rashi and janma kundali.">
+    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, rashi, janma kundali with a plain-language reading, and tarot.">
     <link rel="canonical" href="https://sumandhungana.com.np/patro.html">
     <meta property="og:title" content="Nepali Patro, date converter and rashi finder">
     <meta property="og:description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
@@ -42,6 +42,7 @@
                 <a href="#calendar">Calendar</a>
                 <a href="#converter">Date converter</a>
                 <a href="#rashi">Rashi and Kundali</a>
+                <a href="#tarot">Tarot</a>
                 <a href="#sky-now">Sky now</a>
             </nav>
             <section class="panel" id="calendar" aria-label="Calendar">
@@ -138,6 +139,18 @@
                 <div class="kundali" id="kundali" tabindex="-1" hidden></div>
             </section>
 
+            <section class="panel" id="tarot" aria-label="Tarot">
+                <div class="tarot">
+                    <h2>Tarot reading</h2>
+                    <label class="field">Your question (optional) <input id="tarot-question" type="text" autocomplete="off" maxlength="120"></label>
+                    <p id="tarot-status" role="status"></p>
+                    <ol id="tarot-spread"></ol>
+                    <div id="tarot-deck" role="group" aria-label="Face-down cards"></div>
+                    <div class="conclusion" id="tarot-conclusion" tabindex="-1" hidden></div>
+                    <p class="meta tarot-note">Drawn at random from the 22 Major Arcana. For fun and reflection, not prediction. Your question stays in your browser.</p>
+                </div>
+            </section>
+
             <section class="panel" id="sky-now" aria-label="Sky now">
                 <figure class="sky" id="sky" hidden>
                     <svg id="sky-wheel" viewBox="0 0 400 400" role="img" aria-labelledby="sky-text"></svg>
@@ -160,7 +173,9 @@
     <script src="js/holidays.js"></script>
     <script src="lib/astronomy/astronomy.browser.min.js"></script>
     <script src="js/kundali.js"></script>
+    <script src="js/kundali-reading.js"></script>
     <script src="js/patro.js"></script>
     <script src="js/kundali-view.js"></script>
+    <script src="js/tarot.js"></script>
 </body>
 </html>

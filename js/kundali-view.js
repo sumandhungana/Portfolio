@@ -206,6 +206,55 @@
         return node;
     }
 
+    // ---- Reading ----
+
+    function readingRow(short, title, theme, text) {
+        var row = el('li'), name = el('div');
+        name.append(el('strong', '', title), el('small', '', theme));
+        row.append(el('span', 'badge', short, 'ne'), name, el('p', '', text));
+        return row;
+    }
+
+    function readingPart(title, note, rows, conclusion) {
+        var part = el('div', 'reading-part'), list = el('ul'), heading = el('h4', '', title);
+        if (note) heading.append(el('small', '', note));
+        list.append.apply(list, rows);
+        part.append(heading, list);
+        if (conclusion) part.append(el('p', 'takeaway', conclusion));
+        return part;
+    }
+
+    function showReading(node, k) {
+        var reading = window.KundaliReading.read(k, Date.now()), end = el('div', 'conclusion');
+        end.append(el('h4', '', 'Conclusion'));
+        reading.conclusion.forEach(function (text) { end.append(el('p', '', text)); });
+        node.replaceChildren(
+            el('h3', '', 'What your kundali says'),
+            el('p', '', 'Traditional meanings of each planet in its house, to reflect on rather than predict.'),
+            readingPart('Your nature', '', [
+                readingRow('ल', C.RASHI[k.lagna.rashi] + ' lagna', 'the face you show', reading.lagna),
+                readingRow(k.graha[1].graha.short, C.RASHI[k.graha[1].rashi] + ' rashi', 'the mind within', reading.moon)
+            ]));
+        reading.parts.forEach(function (part) {
+            node.append(readingPart(part.title, part.aim + ', ' + part.houses.toLowerCase(), part.items.map(function (item) {
+                return readingRow(item.graha.short, item.title, item.theme, item.text);
+            }), part.conclusion));
+        });
+        node.append(end);
+        node.focus({ preventScroll: true });
+        node.scrollIntoView();
+    }
+
+    function readingSection(k) {
+        var node = section('What your kundali says', 'See what each planet means in its house, in plain words.'), button = el('button', 'generate', 'Generate reading');
+        node.className = 'reading';
+        node.tabIndex = -1;
+        button.type = 'button';
+        button.addEventListener('click', function () { showReading(node, k); });
+        node.append(button);
+        return node;
+    }
+
     function render(birth, k) {
         var box = $('kundali'), local = clock(birth.place.offset === undefined ? C.nepalOffset(birth.ad) : birth.place.offset);
         var name = $('birth-name').value.trim(), limbs = k.limbs, traits = k.traits, moon = k.graha[1];
@@ -267,7 +316,7 @@
             return [g.retrograde && i < 7 ? [label, 'retrograde वक्री'] : label, rashi(g.rashi), degrees(g.degrees), nakshatra(g.nakshatra), String(g.pada), String(g.house)];
         }))));
 
-        box.replaceChildren(head, charts, time, panchanga, details, graha, dashaSection(k, local));
+        box.replaceChildren(head, charts, readingSection(k), time, panchanga, details, graha, dashaSection(k, local));
         box.hidden = false;
         box.focus({ preventScroll: true });
         box.scrollIntoView();
