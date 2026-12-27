@@ -1,4 +1,4 @@
-/* Reading: guides to the great Hindu texts, chapter by chapter, with the full Sanskrit Bhagavad Gita (js/gita.js). */
+/* Reading: guides to the great Hindu texts, chapter by chapter, with the full Bhagavad Gita (js/gita.js) and Ramayana (js/ramayana). */
 (function () {
     'use strict';
 
@@ -31,7 +31,7 @@
                 ['Freedom', 'मोक्षसंन्यासयोग', ['The last chapter gathers everything. Do not abandon your duty, only your grip on its results. Your own work, done with care, is itself worship.', 'Then Krishna does something remarkable: he tells Arjuna to think it over and do as he wishes. Arjuna’s confusion is gone, and he stands up. The Gita ends with a man ready to act.'], [[63, 'I have taught you the deepest wisdom. Reflect on it fully, then do as you choose.'], [66, 'Leave all other supports and take refuge in me alone. I will free you from all wrongs. Do not grieve.'], [78, 'Where there is Krishna, lord of yoga, and Arjuna with his bow, there will be fortune, victory, well-being and justice.']]]
             ] },
         { id: 'ramayana', name: 'Ramayana', ne: 'रामायण', unit: 'Book',
-            about: 'Valmiki’s poem of about 24,000 verses in seven books, called kandas. It follows Rama, Sita, Lakshmana and Hanuman through exile, loss and return. In Nepal it is best loved in the verse of Bhanubhakta Acharya, whose Nepali Ramayana is still sung in many homes.',
+            about: 'Valmiki’s poem of about 24,000 verses in seven books, called kandas. It follows Rama, Sita, Lakshmana and Hanuman through exile, loss and return. In Nepal it is best loved in the verse of Bhanubhakta Acharya, whose Nepali Ramayana is still sung in many homes. Each book here has a short guide and the full text, in Sanskrit and, for books 1 to 6, in English verse.',
             chapters: [
                 ['Bala Kanda, the early years', 'बालकाण्ड', ['King Dasharatha of Ayodhya has no heir. After a great sacrifice, four sons are born: Rama, Bharata, Lakshmana and Shatrughna. While still young, Rama and Lakshmana go with the sage Vishwamitra to protect his rites from demons.', 'He leads them to Mithila, where King Janaka will marry his daughter Sita only to a man who can string the bow of Shiva. Rama lifts it, bends it and breaks it. Rama and Sita are married, and Janakpur in Nepal still celebrates that day each year as Bibaha Panchami.', 'To remember: strength is worth having when it protects others.'], [['Valmiki’s first verse', ['मा निषाद प्रतिष्ठां त्वमगमः शाश्वतीः समाः ।', 'यत्क्रौञ्चमिथुनादेकमवधीः काममोहितम् ॥'], 'O hunter, may you find no rest for endless years, for you killed one of a pair of cranes lost in love. Valmiki’s sorrow for a bird became the first verse of the poem.']]],
                 ['Ayodhya Kanda, the exile', 'अयोध्याकाण्ड', ['Rama is about to be crowned. The night before, Queen Kaikeyi, stirred by her maid Manthara, claims two old promises from the king: the throne for her son Bharata, and fourteen years in the forest for Rama.', 'Rama accepts without anger so that his father’s word stays true. Sita and Lakshmana refuse to be left behind. Dasharatha dies of grief. Bharata, horrified, begs Rama to return, and when he will not, places Rama’s sandals on the throne and rules only in his name.', 'To remember: this book has no simple villain, only people choosing between love, promise and ambition.'], []],
@@ -102,22 +102,33 @@
             ] }
     ];
 
-    var book = BOOKS[0], chapter = 0, romanShown = true, waiting = null;
+    // Sargas and verses in each book of the Sanskrit Ramayana. The English has books 1 to 6.
+    var SARGAS = [[77, 2265], [119, 4307], [75, 2447], [67, 2461], [68, 2810], [131, 5839], [111, 3463]];
+    var SARGA_PLACE = 'reading-sarga';
 
-    // ---- The full Gita is loaded only when someone opens it ----
+    var book = BOOKS[0], chapter = 0, romanShown = true;
 
-    function withGita(done) {
-        if (window.GITA) return done();
-        if (waiting) return waiting.push(done);
-        waiting = [done];
+    // ---- Full texts are large, so each file is loaded only when someone opens it ----
+
+    var loading = {};
+
+    function load(file, done) {
+        if (loading[file]) return loading[file].push(done);
+        loading[file] = [done];
         var script = el('script');
-        script.src = 'js/gita.js';
+        script.src = 'js/' + file + '.js';
         script.onload = script.onerror = function () {
-            var queue = waiting;
-            waiting = null;
+            var queue = loading[file];
+            delete loading[file];
+            script.remove();
             queue.forEach(function (next) { next(); });
         };
         document.head.append(script);
+    }
+
+    function withGita(done) {
+        if (window.GITA) done();
+        else load('gita', done);
     }
 
     function verse(source, lines, meaning, roman) {
@@ -157,6 +168,96 @@
         });
     }
 
+    // ---- The full Ramayana ----
+
+    function savedSargas() {
+        try { return JSON.parse(localStorage.getItem(SARGA_PLACE)) || {}; } catch (error) { return {}; }
+    }
+
+    function ramayanaText(box, at) {
+        var saved = savedSargas(), language = saved.language === 'en' && at < 6 ? 'en' : 'sa', number = saved[at] || 1;
+        var full = el('details', 'full-text'), bar = el('div', 'sarga-bar'), select = el('select'), text = el('div', 'sarga'), moves = el('div', 'page-moves');
+        var languages = el('div', 'languages');
+        full.append(el('summary', '', 'Read the full book, ' + SARGAS[at][0] + ' chapters (sarga), ' + SARGAS[at][1].toLocaleString('en') + ' verses'));
+        select.setAttribute('aria-label', 'Chapter (sarga)');
+        text.tabIndex = -1;
+        languages.setAttribute('role', 'group');
+        languages.setAttribute('aria-label', 'Language');
+        [['sa', 'Sanskrit'], ['en', 'English']].forEach(function (item) {
+            if (item[0] === 'en' && at === 6) return;
+            var button = el('button', 'plain', item[1]);
+            button.type = 'button';
+            button.dataset.language = item[0];
+            button.addEventListener('click', function () {
+                language = item[0];
+                show();
+            });
+            languages.append(button);
+        });
+        bar.append(languages, select);
+        full.append(bar, text, moves);
+        if (at === 6) full.append(el('p', 'meta', 'Griffith did not translate this book, so it is in Sanskrit only.'));
+
+        function data() { return (window.RAMAYANA || {})[language + '-' + (at + 1)]; }
+
+        function remember() {
+            var places = savedSargas();
+            if (at < 6) places.language = language; // book 7 has no choice to remember
+            places[at] = number;
+            try { localStorage.setItem(SARGA_PLACE, JSON.stringify(places)); } catch (error) { /* the place is not remembered */ }
+        }
+
+        function show(move) {
+            var file = language + '-' + (at + 1);
+            Array.from(languages.children).forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.language === language)); });
+            if (!data()) {
+                text.replaceChildren(el('p', '', 'Loading…'));
+                select.replaceChildren();
+                moves.replaceChildren();
+                return load('ramayana/' + file, function () {
+                    if (!box.isConnected || file !== language + '-' + (at + 1)) return; // moved on while loading
+                    if (data()) show(move);
+                    else text.replaceChildren(el('p', '', 'The text could not be loaded. Check your connection and choose the language again.'));
+                });
+            }
+            // The English leaves out some cantos, so go to the nearest one at or before the number.
+            var english = language === 'en', all = data(), numbers = all.map(function (s, i) { return english ? s[0] : i + 1; }), index = 0;
+            numbers.forEach(function (n, i) { if (n <= number) index = i; });
+            select.replaceChildren();
+            UI.fillSelect(select, numbers.map(function (n, i) { return english ? 'Canto ' + n + '. ' + all[i][1] : 'Sarga ' + n; }), 0);
+            select.value = index;
+            text.className = 'sarga ' + (english ? 'english' : 'sanskrit');
+            text.lang = english ? 'en' : 'sa';
+            text.replaceChildren.apply(text, english ? [el('p', '', all[index][2])] : all[index].map(function (v) {
+                var row = el('div');
+                row.append(el('span', 'meta', v[0]), el('p', '', v[1]));
+                return row;
+            }));
+            moves.replaceChildren();
+            [[-1, 'Previous chapter'], [1, 'Next chapter']].forEach(function (step) {
+                if (numbers[index + step[0]] === undefined) return;
+                var button = el('button', 'plain', step[1]);
+                button.type = 'button';
+                button.addEventListener('click', function () { go(numbers[index + step[0]]); });
+                moves.append(button);
+            });
+            select.onchange = function () { go(numbers[select.value]); };
+            remember();
+            if (move) {
+                text.focus({ preventScroll: true });
+                bar.scrollIntoView();
+            }
+        }
+
+        function go(to) {
+            number = to;
+            show(true);
+        }
+
+        full.addEventListener('toggle', function () { if (full.open && !text.children.length) show(); });
+        box.append(full);
+    }
+
     // ---- Reader ----
 
     function render() {
@@ -174,6 +275,7 @@
         page.append(body);
         if (book.id === 'gita') gitaText(body, chapter);
         else data[3].forEach(function (v) { body.append(verse(v[0], v[1], v[2])); });
+        if (book.id === 'ramayana') ramayanaText(body, chapter);
 
         [[-1, 'Previous'], [1, 'Next']].forEach(function (move) {
             var to = book.chapters[chapter + move[0]];

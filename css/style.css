@@ -267,6 +267,15 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .full-text summary { cursor: pointer; font-weight: 700; color: var(--link); padding: .5rem 0; }
 .full-text label { display: block; font-size: 1rem; }
 .full-text input { min-height: 0; accent-color: var(--link); }
+.sarga-bar { display: flex; flex-wrap: wrap; gap: .75rem; margin: .75rem 0 1.25rem; scroll-margin-top: 5rem; }
+.sarga-bar select { flex: 1 1 14rem; min-width: 0; }
+.languages { display: flex; gap: .35rem; }
+.languages [aria-pressed="true"] { background: var(--pine); color: #fff; }
+.sarga:focus { outline: none; }
+.sarga p { white-space: pre-line; margin: 0; max-width: none; overflow-wrap: anywhere; }
+.sarga > div { display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline; padding: .5rem 0; }
+.sanskrit p { font-size: 1.25rem; line-height: 1.7; }
+.english p { line-height: 1.7; white-space: pre-wrap; }
 .page-moves { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
 .page-moves .generate { margin: 0 0 0 auto; }
 .library-note { margin: 2rem 0 0; }
@@ -364,7 +373,8 @@ footer li { margin-bottom: .35rem; }
   .reader { grid-template-columns: 1fr; gap: 1.25rem; }
   #contents { display: none; }
   #contents-select { display: block; }
-  #page { scroll-margin-top: 8rem; }
+  #page, .sarga-bar { scroll-margin-top: 8rem; }
+  .sarga > div { grid-template-columns: 2.75rem 1fr; }
   .quote { padding: 1rem; }
   .page-moves button { width: 100%; }
   .tarot, .bansawali, .mantras, .kundali .reading, .conclusion { padding: 1rem; }
