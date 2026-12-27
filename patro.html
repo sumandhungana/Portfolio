@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nepali Patro, date converter and rashi finder</title>
+    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
+    <link rel="canonical" href="https://sumandhungana.com.np/patro.html">
+    <meta property="og:title" content="Nepali Patro, date converter and rashi finder">
+    <meta property="og:description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
+    <meta property="og:image" content="https://sumandhungana.com.np/img/Portfolio.jpg">
+    <meta property="og:url" content="https://sumandhungana.com.np/patro.html">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312372f'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3ESD%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="index.html">Suman Dhungana</a>
+            <nav aria-label="Main">
+                <a href="index.html#experience">Experience</a>
+                <a href="index.html#projects">Projects</a>
+                <a href="index.html#skills">Skills</a>
+                <a href="index.html#education">Education</a>
+                <a href="index.html#contact">Contact</a>
+                <a href="patro.html" aria-current="page">Nepali Patro</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="patro">
+        <div class="wrap">
+            <h1>Nepali Patro <span lang="ne">नेपाली पात्रो</span></h1>
+            <noscript><p>These tools need JavaScript.</p></noscript>
+            <nav class="tools" aria-label="Tools">
+                <a href="#calendar">Calendar</a>
+                <a href="#converter">Date converter</a>
+                <a href="#rashi">Find your rashi</a>
+                <a href="#sky-now">Sky now</a>
+            </nav>
+            <section class="panel" id="calendar" aria-label="Calendar">
+                <div class="calendar-layout">
+                    <div class="calendar">
+                        <div class="calendar-bar">
+                            <div>
+                                <h3 id="month-title" aria-live="polite"></h3>
+                                <p id="month-ad"></p>
+                            </div>
+                            <div class="calendar-controls">
+                                <select id="cal-month" aria-label="Month"></select>
+                                <select id="cal-year" aria-label="Year"></select>
+                                <button type="button" id="prev" aria-label="Previous month">‹</button>
+                                <button type="button" id="next" aria-label="Next month">›</button>
+                                <button type="button" id="go-today">Today</button>
+                            </div>
+                        </div>
+                        <table aria-labelledby="month-title">
+                            <thead><tr id="weekdays"></tr></thead>
+                            <tbody id="days"></tbody>
+                        </table>
+                    </div>
+                    <aside>
+                        <div id="day-detail" aria-live="polite"></div>
+                        <h4>Holidays this month</h4>
+                        <ul id="holidays"></ul>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="panel" id="converter" aria-label="Date converter">
+                <div class="converter">
+                    <h2>Date converter</h2>
+                    <div class="converter-grid">
+                        <form id="ad-form" novalidate>
+                            <fieldset>
+                                <legend>English to Nepali</legend>
+                                <div class="fields">
+                                    <label>Year <input id="ad-year" type="number" inputmode="numeric" min="1943" max="2034"></label>
+                                    <label>Month <select id="ad-month"></select></label>
+                                    <label>Day <input id="ad-day" type="number" inputmode="numeric" min="1" max="31"></label>
+                                </div>
+                            </fieldset>
+                            <output id="ad-result" for="ad-year ad-month ad-day"></output>
+                        </form>
+                        <form id="bs-form" novalidate>
+                            <fieldset>
+                                <legend>Nepali to English</legend>
+                                <div class="fields">
+                                    <label>Year <input id="bs-year" type="number" inputmode="numeric" min="2000" max="2090"></label>
+                                    <label>Month <select id="bs-month"></select></label>
+                                    <label>Day <input id="bs-day" type="number" inputmode="numeric" min="1" max="32"></label>
+                                </div>
+                            </fieldset>
+                            <output id="bs-result" for="bs-year bs-month bs-day"></output>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" id="rashi" aria-label="Find your rashi">
+                <div class="rashi-finder">
+                    <div>
+                        <h2>Find your rashi</h2>
+                        <p>Your rashi is the sign the Moon was in when you were born. Use the time in Nepal. Nothing you enter leaves your browser.</p>
+                        <form id="birth-form" novalidate>
+                            <fieldset class="calendar-choice">
+                                <legend>Date of birth</legend>
+                                <label><input type="radio" name="birth-calendar" value="bs" checked> Nepali (BS)</label>
+                                <label><input type="radio" name="birth-calendar" value="ad"> English (AD)</label>
+                            </fieldset>
+                            <div class="fields">
+                                <label>Year <input id="birth-year" type="number" inputmode="numeric"></label>
+                                <label>Month <select id="birth-month"></select></label>
+                                <label>Day <input id="birth-day" type="number" inputmode="numeric" min="1" max="32"></label>
+                            </div>
+                            <div class="fields time-field">
+                                <label>Time of birth, if you know it <input id="birth-time" type="time"></label>
+                            </div>
+                        </form>
+                    </div>
+                    <output id="birth-result" for="birth-year birth-month birth-day birth-time"></output>
+                </div>
+            </section>
+
+            <section class="panel" id="sky-now" aria-label="Sky now">
+                <figure class="sky" id="sky" hidden>
+                    <svg id="sky-wheel" viewBox="0 0 400 400" role="img" aria-labelledby="sky-text"></svg>
+                    <figcaption>
+                        <strong id="sky-ne" lang="ne"></strong>
+                        <span id="sky-text"></span>
+                    </figcaption>
+                </figure>
+            </section>
+
+            <div class="about-data">
+                <h2>About Toyanath Patro and this data</h2>
+                <p>Toyanath Panchanga is one of Nepal’s well-known printed almanacs. Its official digital version is <a href="https://apps.apple.com/app/nepali-patro/id664588996">the Nepali Patro app</a>, and this site is not affiliated with either.</p>
+                <p>Tithi, nakshatra and rashi here are my own astronomical calculation for Kathmandu and can differ from a published almanac by a few minutes. For rituals and sait, follow the almanac. Dates after 2083 BS are projections.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/nepali-calendar.js"></script>
+    <script src="js/holidays.js"></script>
+    <script src="js/patro.js"></script>
+</body>
+</html>
