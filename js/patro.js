@@ -30,6 +30,11 @@
         return d.getUTCDate() === ad.day ? text : text + ', ' + d.getUTCDate() + ' ' + AD_MONTHS[d.getUTCMonth()].slice(0, 3);
     }
 
+    function formatGhadi(ms) {
+        var g = C.ghadiPala(ms);
+        return g.ghadi + ' ghadi ' + g.pala + ' pala';
+    }
+
     // ---- Converter ----
 
     function readDate(prefix) {
@@ -130,11 +135,14 @@
 
     function renderDetail() {
         var ad = C.toAD(selected), p = C.panchanga(ad), box = $('day-detail'), facts = el('dl');
+        function until(part) { return 'until ' + formatTime(part.end, ad) + ' (' + formatGhadi(part.end - p.sunrise) + ')'; }
         box.replaceChildren(el('p', 'detail-ne', formatBSNe(selected) + ', ' + C.WEEKDAYS_NE[ad.weekday], 'ne'), el('p', 'detail-ad', formatAD(ad)));
         holidaysOn(selected).forEach(function (h) { box.append(el('p', 'detail-holiday', holidayText(h))); });
         [
-            ['Tithi', p.tithi.paksha + ' ' + p.tithi.name, 'until about ' + formatTime(p.tithi.ends, ad)],
-            ['Nakshatra', p.nakshatra.name, 'until about ' + formatTime(p.nakshatra.ends, ad)],
+            ['Tithi', p.tithi.paksha + ' ' + p.tithi.name, until(p.tithi)],
+            ['Nakshatra', p.nakshatra.name, until(p.nakshatra)],
+            ['Yoga', p.yoga.name, until(p.yoga)],
+            ['Karana', p.karana.name, until(p.karana)],
             ['Sunrise', formatTime(p.sunrise, ad)],
             ['Sunset', formatTime(p.sunset, ad)]
         ].forEach(function (fact) {
@@ -214,54 +222,16 @@
         $('sky').hidden = false;
     }
 
-    // ---- Rashi finder ----
-
-    function birthCalendar() { return document.querySelector('[name="birth-calendar"]:checked').value; }
-
-    function fillBirthMonths() {
-        var month = $('birth-month').value || 1;
-        $('birth-month').replaceChildren();
-        fillSelect($('birth-month'), birthCalendar() === 'bs' ? monthLabels : AD_MONTHS, 1);
-        $('birth-month').value = month;
-    }
-
-    function names(indexes, list) { return indexes.map(function (i) { return list[i]; }).join(' or '); }
-
-    function showRashi() {
-        var output = $('birth-result'), date = readDate('birth'), isBS = birthCalendar() === 'bs';
-        if (!date.year || !date.day) return showResult(output, 'Enter your date of birth', 'Your rashi appears here.');
-
-        var bs = isBS ? date : C.toBS(date), ad = bs && C.toAD(bs), now = C.todayAD();
-        if (!ad || Date.UTC(ad.year, ad.month - 1, ad.day) > Date.UTC(now.year, now.month - 1, now.day)) {
-            return showResult(output, 'Check the date', 'Enter a past date from ' + (isBS ? '1 Baisakh 2000 BS.' : '14 April 1943.'));
-        }
-
-        var time = $('birth-time').value.split(':'), known = time.length > 1;
-        var chart = C.birthChart(ad, known ? time[0] * 60 + Number(time[1]) : null);
-        var ne = chart.rashis.map(function (i) { return C.RASHI_NE[i]; }).join(' वा ') + ' राशि';
-        output.replaceChildren(el('strong', 'ne', ne, 'ne'), el('span', 'rashi-name', names(chart.rashis, C.RASHI)));
-
-        var facts = el('dl');
-        [
-            ['Born', formatAD(ad) + ', ' + formatBS(bs) + ' BS'],
-            ['Nakshatra', chart.nakshatras.map(function (i) { return C.NAKSHATRA[i] + ' ' + C.NAKSHATRA_NE[i]; }).join(' or ') + (known ? ', pada ' + chart.pada : '')]
-        ].concat(known ? [['Name begins', chart.syllable]] : []).forEach(function (fact) {
-            var row = el('div');
-            row.append(el('dt', '', fact[0]), el('dd', '', fact[1]));
-            facts.append(row);
-        });
-        output.append(facts);
-
-        var note = '';
-        if (!known) note = chart.rashis.length > 1 ? 'The Moon changed rashi that day. Add your time of birth to see which is yours.' : 'The rashi was the same all day. Add your time of birth for the exact nakshatra.';
-        else if (chart.nearChange) note = 'You were born within minutes of a change, so a published almanac may differ. Ask an astrologer to confirm.';
-        if (note) output.append(el('p', '', note));
-    }
-
     // ---- Start ----
 
     var end = C.toAD({ year: C.LAST_YEAR, month: 12, day: C.daysInMonth(C.LAST_YEAR, 12) });
     var lastAD = end.day + ' ' + AD_MONTHS[end.month - 1] + ' ' + end.year;
+    // Shared with kundali-view.js.
+    window.PatroUI = {
+        el: el, svg: svg, fillSelect: fillSelect, readDate: readDate, showResult: showResult,
+        formatAD: formatAD, formatBS: formatBS, formatGhadi: formatGhadi, AD_MONTHS: AD_MONTHS
+    };
+
     var monthLabels = C.MONTHS.map(function (name, i) { return name + ' ' + C.MONTHS_NE[i]; });
     var years = [];
     for (var y = C.FIRST_YEAR; y <= C.LAST_YEAR; y++) years.push(y);
@@ -282,8 +252,6 @@
     convertAD();
     convertBS();
     renderMonth();
-    fillBirthMonths();
-    showRashi();
     renderSky();
     setInterval(renderSky, 60000);
 
@@ -304,11 +272,6 @@
         $(pair[0] + '-form').addEventListener('input', pair[1]);
         $(pair[0] + '-form').addEventListener('submit', function (event) { event.preventDefault(); });
     });
-    $('birth-form').addEventListener('input', function (event) {
-        if (event.target.name === 'birth-calendar') fillBirthMonths();
-        showRashi();
-    });
-    $('birth-form').addEventListener('submit', function (event) { event.preventDefault(); });
     $('prev').addEventListener('click', function () { step(-1); });
     $('next').addEventListener('click', function () { step(1); });
     $('go-today').addEventListener('click', function () { showMonth(today.year, today.month); });

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nepali Patro, date converter and rashi finder</title>
-    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
+    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, rashi and janma kundali.">
     <link rel="canonical" href="https://sumandhungana.com.np/patro.html">
     <meta property="og:title" content="Nepali Patro, date converter and rashi finder">
     <meta property="og:description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
@@ -41,7 +41,7 @@
             <nav class="tools" aria-label="Tools">
                 <a href="#calendar">Calendar</a>
                 <a href="#converter">Date converter</a>
-                <a href="#rashi">Find your rashi</a>
+                <a href="#rashi">Rashi and Kundali</a>
                 <a href="#sky-now">Sky now</a>
             </nav>
             <section class="panel" id="calendar" aria-label="Calendar">
@@ -103,12 +103,13 @@
                 </div>
             </section>
 
-            <section class="panel" id="rashi" aria-label="Find your rashi">
+            <section class="panel" id="rashi" aria-label="Rashi and Kundali">
                 <div class="rashi-finder">
                     <div>
-                        <h2>Find your rashi</h2>
-                        <p>Your rashi is the sign the Moon was in when you were born. Use the time in Nepal. Nothing you enter leaves your browser.</p>
+                        <h2>Rashi and Janma Kundali</h2>
+                        <p>Enter a birth date to see the rashi. Add the time and place to generate the full kundali. Nothing you enter leaves your browser.</p>
                         <form id="birth-form" novalidate>
+                            <label class="field">Name (optional) <input id="birth-name" type="text" autocomplete="off"></label>
                             <fieldset class="calendar-choice">
                                 <legend>Date of birth</legend>
                                 <label><input type="radio" name="birth-calendar" value="bs" checked> Nepali (BS)</label>
@@ -119,13 +120,22 @@
                                 <label>Month <select id="birth-month"></select></label>
                                 <label>Day <input id="birth-day" type="number" inputmode="numeric" min="1" max="32"></label>
                             </div>
-                            <div class="fields time-field">
-                                <label>Time of birth, if you know it <input id="birth-time" type="time"></label>
+                            <div class="fields two">
+                                <label>Time of birth <input id="birth-time" type="time"></label>
+                                <label>Place of birth <select id="birth-place"></select></label>
                             </div>
+                            <div class="fields" id="other-place" hidden>
+                                <label>Latitude <input id="birth-lat" type="number" step="any" placeholder="27.72"></label>
+                                <label>Longitude <input id="birth-lon" type="number" step="any" placeholder="85.32"></label>
+                                <label>UTC offset <input id="birth-offset" type="number" step="any" placeholder="5.75"></label>
+                            </div>
+                            <button class="generate" type="submit">Generate kundali</button>
+                            <p class="form-error" id="birth-error" role="alert"></p>
                         </form>
                     </div>
                     <output id="birth-result" for="birth-year birth-month birth-day birth-time"></output>
                 </div>
+                <div class="kundali" id="kundali" tabindex="-1" hidden></div>
             </section>
 
             <section class="panel" id="sky-now" aria-label="Sky now">
@@ -141,13 +151,16 @@
             <div class="about-data">
                 <h2>About Toyanath Patro and this data</h2>
                 <p>Toyanath Panchanga is one of Nepal’s well-known printed almanacs. Its official digital version is <a href="https://apps.apple.com/app/nepali-patro/id664588996">the Nepali Patro app</a>, and this site is not affiliated with either.</p>
-                <p>Tithi, nakshatra and rashi here are my own astronomical calculation for Kathmandu and can differ from a published almanac by a few minutes. For rituals and sait, follow the almanac. Dates after 2083 BS are projections.</p>
+                <p>Everything here is my own astronomical calculation, not data from Toyanath Patro. It uses the Lahiri ayanamsa and counts ghadi and pala from sunrise. A printed almanac may use other methods and differ, so follow the almanac for rituals and sait, and ask an astrologer to confirm a kundali. Dates after 2083 BS are projections.</p>
             </div>
         </div>
     </main>
 
     <script src="js/nepali-calendar.js"></script>
     <script src="js/holidays.js"></script>
+    <script src="lib/astronomy/astronomy.browser.min.js"></script>
+    <script src="js/kundali.js"></script>
     <script src="js/patro.js"></script>
+    <script src="js/kundali-view.js"></script>
 </body>
 </html>

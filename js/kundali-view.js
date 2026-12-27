@@ -1,0 +1,305 @@
+(function () {
+    'use strict';
+
+    var C = window.NepaliCalendar, K = window.Kundali, UI = window.PatroUI, el = UI.el;
+    var $ = function (id) { return document.getElementById(id); };
+
+    // [name, latitude, longitude]
+    var PLACES = [
+        ['Kathmandu', 27.7172, 85.3240], ['Lalitpur', 27.6766, 85.3142], ['Bhaktapur', 27.6710, 85.4298],
+        ['Baglung', 28.2719, 83.5898], ['Bhairahawa', 27.5000, 83.4500], ['Bharatpur (Chitwan)', 27.6833, 84.4333],
+        ['Biratnagar', 26.4525, 87.2718], ['Birgunj', 27.0104, 84.8770], ['Butwal', 27.7006, 83.4483],
+        ['Damak', 26.6592, 87.7026], ['Dhangadhi', 28.6833, 80.6000], ['Dhankuta', 26.9833, 87.3333],
+        ['Dharan', 26.8125, 87.2833], ['Ghorahi (Dang)', 28.0333, 82.4833], ['Gorkha', 28.0000, 84.6333],
+        ['Hetauda', 27.4287, 85.0322], ['Ilam', 26.9094, 87.9282], ['Itahari', 26.6646, 87.2718],
+        ['Janakpur', 26.7288, 85.9263], ['Jumla', 29.2747, 82.1838], ['Mahendranagar', 28.9640, 80.1772],
+        ['Nepalgunj', 28.0500, 81.6167], ['Nuwakot', 27.9130, 85.1640], ['Okhaldhunga', 27.3167, 86.5000], ['Pokhara', 28.2096, 83.9856],
+        ['Surkhet', 28.6019, 81.6339], ['Tansen (Palpa)', 27.8667, 83.5500]
+    ];
+
+    function both(item) { return item.name + ' ' + item.nameNe; }
+    function pair(names) { return names[0] + ' ' + names[1]; }
+    function rashi(i) { return C.RASHI[i] + ' ' + C.RASHI_NE[i]; }
+    function nakshatra(i) { return C.NAKSHATRA[i] + ' ' + C.NAKSHATRA_NE[i]; }
+    function join(indexes, list) { return indexes.map(function (i) { return list[i]; }).join(' or '); }
+
+    // ---- Form ----
+
+    function isBS() { return document.querySelector('[name="birth-calendar"]:checked').value === 'bs'; }
+
+    function fillMonths() {
+        var month = $('birth-month').value || 1;
+        $('birth-month').replaceChildren();
+        UI.fillSelect($('birth-month'), isBS() ? C.MONTHS.map(function (name, i) { return name + ' ' + C.MONTHS_NE[i]; }) : UI.AD_MONTHS, 1);
+        $('birth-month').value = month;
+    }
+
+    function readPlace() {
+        var place = PLACES[$('birth-place').value];
+        if (place) return { name: place[0] + ', Nepal', lat: place[1], lon: place[2] };
+        var values = ['birth-lat', 'birth-lon', 'birth-offset'].map(function (id) { return $(id).value === '' ? NaN : Number($(id).value); });
+        if (!(Math.abs(values[0]) <= 65 && Math.abs(values[1]) <= 180 && Math.abs(values[2]) <= 14)) return null;
+        return { name: 'latitude ' + values[0] + ', longitude ' + values[1], lat: values[0], lon: values[1], offset: values[2] * 60 };
+    }
+
+    /** What the form holds. `problem` is set when the date can't be used. */
+    function readBirth() {
+        var date = UI.readDate('birth'), time = $('birth-time').value.split(':');
+        var birth = { place: readPlace(), minutes: time.length > 1 ? time[0] * 60 + Number(time[1]) : null };
+        if (!date.year || !date.day) {
+            birth.problem = ['Enter a date of birth', 'The rashi appears here.'];
+            return birth;
+        }
+        birth.bs = isBS() ? date : C.toBS(date);
+        birth.ad = birth.bs && C.toAD(birth.bs);
+        var now = C.todayAD();
+        if (!birth.ad || Date.UTC(birth.ad.year, birth.ad.month - 1, birth.ad.day) > Date.UTC(now.year, now.month - 1, now.day)) {
+            birth.problem = ['Check the date', 'Enter a past date from ' + (isBS() ? '1 Baisakh 2000 BS.' : '14 April 1943.')];
+        }
+        return birth;
+    }
+
+    function factList(facts, className) {
+        var list = el('dl', className);
+        facts.forEach(function (fact) {
+            var row = el('div'), value = el('dd', '', fact[1]);
+            if (fact[2]) value.append(el('small', '', fact[2]));
+            row.append(el('dt', '', fact[0]), value);
+            list.append(row);
+        });
+        return list;
+    }
+
+    function showRashi() {
+        var output = $('birth-result'), birth = readBirth(), known = birth.minutes !== null;
+        if (birth.problem) return UI.showResult(output, birth.problem[0], birth.problem[1]);
+
+        var chart = C.birthChart(birth.ad, birth.minutes, birth.place ? birth.place.offset : undefined);
+        output.replaceChildren(
+            el('strong', 'ne', chart.rashis.map(function (i) { return C.RASHI_NE[i]; }).join(' वा ') + ' राशि', 'ne'),
+            el('span', 'rashi-name', join(chart.rashis, C.RASHI)),
+            factList([
+                ['Born', UI.formatAD(birth.ad) + ', ' + UI.formatBS(birth.bs) + ' BS'],
+                ['Nakshatra', chart.nakshatras.map(nakshatra).join(' or ') + (known ? ', pada ' + chart.pada : '')]
+            ].concat(known ? [['Name begins', chart.syllable]] : [])));
+
+        var note = '';
+        if (!known) note = chart.rashis.length > 1 ? 'The Moon changed rashi that day. Add the time of birth to see which it is.' : 'The rashi was the same all day. Add the time of birth for the exact nakshatra.';
+        else if (chart.nearChange) note = 'This birth is within minutes of a change, so a published almanac may differ. Ask an astrologer to confirm.';
+        if (note) output.append(el('p', '', note));
+    }
+
+    // ---- Chart ----
+
+    // House centres in a 400 square, anticlockwise from the top. kind: d = diamond, t/b/l/r = triangle on that edge.
+    var HOUSES = [
+        ['d', 200, 100], ['t', 100], ['l', 100], ['d', 100, 200], ['l', 300], ['b', 100],
+        ['d', 200, 300], ['b', 300], ['r', 300], ['d', 300, 200], ['r', 100], ['t', 300]
+    ];
+
+    // Positions for n labels in a house: rows of three in a diamond, two rows along the edge in a triangle.
+    function slots(house, n) {
+        var diamond = house[0] === 'd', perRow = diamond ? 3 : 4, rows = Math.ceil(n / perRow), result = [];
+        for (var i = 0; i < n; i++) {
+            var row = Math.floor(i / perRow), inRow = Math.min(perRow, n - row * perRow), along = (i % perRow - (inRow - 1) / 2) * 30;
+            if (diamond) result.push([house[1] + along, house[2] + (row - (rows - 1) / 2) * 26]);
+            else result.push(onEdge(house, along, 22 + row * 28));
+        }
+        return result;
+    }
+
+    function onEdge(house, along, depth) {
+        var a = house[1] + along;
+        return { t: [a, depth], b: [a, 400 - depth], l: [depth, a], r: [400 - depth, a] }[house[0]];
+    }
+
+    function numberSpot(house) {
+        if (house[0] !== 'd') return onEdge(house, 0, 82);
+        return [200 + (house[1] - 200) * .22, 200 + (house[2] - 200) * .22];
+    }
+
+    function chart(title, firstRashi, rashiOf, grahas) {
+        var figure = el('figure'), image = UI.svg('svg', { viewBox: '-2 -2 404 404', role: 'img', 'aria-label': title });
+        image.append(UI.svg('path', { 'class': 'chart-line', d: 'M0 0H400V400H0ZM0 0L400 400M400 0L0 400M200 0L400 200L200 400L0 200Z' }));
+        HOUSES.forEach(function (house, i) {
+            var sign = (firstRashi + i) % 12, at = numberSpot(house);
+            image.append(UI.svg('text', { 'class': 'chart-rashi', x: at[0], y: at[1] }, C.digits(sign + 1)));
+            var here = grahas.filter(function (g) { return rashiOf(g) === sign; });
+            slots(house, here.length).forEach(function (spot, k) {
+                image.append(UI.svg('text', { 'class': 'chart-graha', x: spot[0], y: spot[1], lang: 'ne' }, here[k].graha.short));
+            });
+        });
+        figure.append(image, el('figcaption', '', title));
+        return figure;
+    }
+
+    // ---- Kundali ----
+
+    function section(title, note) {
+        var node = el('section');
+        node.append(el('h3', '', title));
+        if (note) node.append(el('p', '', note));
+        return node;
+    }
+
+    function table(headings, rows) {
+        var wrap = el('div', 'table-scroll'), node = el('table'), head = el('tr'), body = el('tbody');
+        headings.forEach(function (text) { head.append(el('th', '', text)); });
+        rows.forEach(function (cells) {
+            var row = el('tr', cells.now ? 'now' : '');
+            cells.forEach(function (cell, i) {
+                var td = el(i ? 'td' : 'th', /^\d/.test([].concat(cell)[0]) ? 'number' : '', [].concat(cell)[0]);
+                if (Array.isArray(cell)) td.append(el('small', '', cell[1]));
+                row.append(td);
+            });
+            body.append(row);
+        });
+        var thead = el('thead');
+        thead.append(head);
+        node.append(thead, body);
+        wrap.append(node);
+        return wrap;
+    }
+
+    function shortGhadi(ms) {
+        var g = C.ghadiPala(ms);
+        return g.ghadi + ':' + String(g.pala).padStart(2, '0');
+    }
+
+    function degrees(value) {
+        var minutes = Math.floor(value * 60);
+        return Math.floor(minutes / 60) + '° ' + String(minutes % 60).padStart(2, '0') + '′';
+    }
+
+    // Local dates and times at the place of birth.
+    function clock(offset) {
+        function parts(ts) {
+            var d = new Date(ts + offset * 60000);
+            return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hours: d.getUTCHours(), minutes: d.getUTCMinutes() };
+        }
+        return {
+            time: function (ts) {
+                var p = parts(ts);
+                return (p.hours % 12 || 12) + ':' + String(p.minutes).padStart(2, '0') + (p.hours < 12 ? ' am' : ' pm');
+            },
+            date: function (ts) {
+                var p = parts(ts), bs = C.toBS(p);
+                return [p.day + ' ' + UI.AD_MONTHS[p.month - 1].slice(0, 3) + ' ' + p.year, bs ? UI.formatBS(bs) + ' BS' : ''];
+            }
+        };
+    }
+
+    function dashaSection(k, local) {
+        var first = k.dasha[0], months = Math.floor((first.end - k.birth) / (365.25 / 12 * 86400000)), now = Date.now();
+        var node = section('Vimshottari dasha', 'Balance at birth: ' + both(K.GRAHA[first.lord]) + ', ' + Math.floor(months / 12) + ' years ' + months % 12 + ' months. Open a period to see its antardasha.');
+        k.dasha.forEach(function (period) {
+            var current = period.start <= now && now < period.end, details = el('details', current ? 'now' : '');
+            details.append(
+                el('summary', '', both(K.GRAHA[period.lord]) + ', ' + local.date(Math.max(period.start, k.birth))[0] + ' to ' + local.date(period.end)[0] + (current ? ' (now)' : '')),
+                table(['Antardasha', 'From', 'To'], period.sub.filter(function (sub) { return sub.end > k.birth; }).map(function (sub) {
+                    var row = [both(K.GRAHA[sub.lord]), local.date(Math.max(sub.start, k.birth)), local.date(sub.end)];
+                    row.now = sub.start <= now && now < sub.end;
+                    return row;
+                })));
+            node.append(details);
+        });
+        return node;
+    }
+
+    function render(birth, k) {
+        var box = $('kundali'), local = clock(birth.place.offset === undefined ? C.nepalOffset(birth.ad) : birth.place.offset);
+        var name = $('birth-name').value.trim(), limbs = k.limbs, traits = k.traits, moon = k.graha[1];
+
+        var head = el('div', 'kundali-head'), title = el('div'), print = el('button', 'generate', 'Print or save as PDF');
+        title.append(el('h2', '', name ? 'Janma Kundali of ' + name : 'Janma Kundali'),
+            el('p', '', UI.formatAD(birth.ad) + ' (' + UI.formatBS(birth.bs) + ' BS), ' + local.time(k.birth) + ', ' + birth.place.name));
+        print.type = 'button';
+        print.addEventListener('click', function () { window.print(); });
+        head.append(title, print);
+
+        var charts = el('div', 'charts');
+        charts.append(
+            chart('Lagna kundali लग्न कुण्डली', k.lagna.rashi, function (g) { return g.rashi; }, k.graha),
+            chart('Navamsa kundali नवांश कुण्डली', k.lagna.navamsa, function (g) { return g.navamsa; }, k.graha));
+
+        var time = section('Birth time in ghadi and pala', '1 day is 60 ghadi. 1 ghadi is 60 pala, or 24 minutes. The day starts at sunrise.');
+        time.append(factList([
+            ['Ishta kaal इष्टकाल', UI.formatGhadi(k.ishta), 'from sunrise to birth'],
+            ['Day वार', C.WEEKDAYS[k.weekday] + ' ' + C.WEEKDAYS_NE[k.weekday], k.day.day !== birth.ad.day ? 'born before sunrise, so it is still the previous day' : ''],
+            ['Sunrise सूर्योदय', local.time(k.sunrise)],
+            ['Sunset सूर्यास्त', local.time(k.sunset)],
+            ['Dinaman दिनमान', UI.formatGhadi(k.dayLength), 'length of the day'],
+            ['Ratriman रात्रिमान', UI.formatGhadi(k.nightLength), 'length of the night']
+        ], 'facts'));
+
+        var panchanga = section('Panchanga at birth', 'Elapsed, remaining and total are in ghadi:pala. For the nakshatra, elapsed is the bhayat (भयात) and total is the bhabhog (भभोग).');
+        panchanga.append(table(['', 'At birth', 'Began', 'Ends', 'Elapsed गत', 'Remaining बाँकी', 'Total भोग'], [
+            ['Tithi तिथि', limbs.tithi, limbs.tithi.pakshaNe + ' ' + limbs.tithi.nameNe, limbs.tithi.paksha + ' ' + limbs.tithi.name],
+            ['Nakshatra नक्षत्र', limbs.nakshatra, limbs.nakshatra.nameNe, limbs.nakshatra.name + ', pada ' + moon.pada],
+            ['Yoga योग', limbs.yoga, limbs.yoga.nameNe, limbs.yoga.name],
+            ['Karana करण', limbs.karana, limbs.karana.nameNe, limbs.karana.name]
+        ].map(function (row) {
+            var part = row[1];
+            return [row[0], [row[2], row[3]], [local.time(part.start), local.date(part.start)[0]], [local.time(part.end), local.date(part.end)[0]],
+                shortGhadi(k.birth - part.start), shortGhadi(part.end - k.birth), shortGhadi(part.end - part.start)];
+        })));
+
+        var details = section('Birth details');
+        details.append(factList([
+            ['Lagna लग्न', rashi(k.lagna.rashi), degrees(k.lagna.degrees)],
+            ['Lagna lord', both(traits.lagnaLord)],
+            ['Rashi राशि', rashi(moon.rashi)],
+            ['Rashi lord', both(traits.rashiLord)],
+            ['Nakshatra lord', both(traits.nakshatraLord)],
+            ['Name begins नामाक्षर', traits.syllable],
+            ['Varna वर्ण', pair(traits.varna)],
+            ['Gana गण', pair(traits.gana)],
+            ['Yoni योनि', pair(traits.yoni)],
+            ['Nadi नाडी', pair(traits.nadi)]
+        ], 'facts'));
+
+        var graha = section('Planet positions', 'Sidereal, with a Lahiri ayanamsa of ' + degrees(k.ayanamsa) + '. Rahu and Ketu are the mean nodes.');
+        graha.append(table(['Graha', 'Rashi', 'Degrees', 'Nakshatra', 'Pada', 'House'], [
+            ['Lagna लग्न', rashi(k.lagna.rashi), degrees(k.lagna.degrees), nakshatra(k.lagna.nakshatra), String(k.lagna.pada), '1']
+        ].concat(k.graha.map(function (g, i) {
+            // Rahu and Ketu always move backwards, so only the planets are marked.
+            var label = both(g.graha);
+            return [g.retrograde && i < 7 ? [label, 'retrograde वक्री'] : label, rashi(g.rashi), degrees(g.degrees), nakshatra(g.nakshatra), String(g.pada), String(g.house)];
+        }))));
+
+        box.replaceChildren(head, charts, time, panchanga, details, graha, dashaSection(k, local));
+        box.hidden = false;
+        box.focus({ preventScroll: true });
+        box.scrollIntoView();
+    }
+
+    function generate() {
+        var birth = readBirth(), error = '';
+        if (birth.problem) error = birth.problem[0] + '.';
+        else if (birth.minutes === null) error = 'Enter the time of birth. The lagna depends on it.';
+        else if (!birth.place) error = 'Enter the latitude (up to 65), longitude and UTC offset of the place of birth.';
+        var kundali = !error && K.compute(birth.ad, birth.minutes, birth.place);
+        if (!error && !kundali) error = 'The sun does not rise there on that day, so ghadi and pala cannot be counted.';
+        $('birth-error').textContent = error;
+        if (kundali) render(birth, kundali);
+    }
+
+    // ---- Start ----
+
+    UI.fillSelect($('birth-place'), PLACES.map(function (place) { return place[0]; }), 0);
+    $('birth-place').add(new Option('Another place', 'other'));
+    fillMonths();
+    showRashi();
+
+    $('birth-form').addEventListener('input', function (event) {
+        if (event.target.name === 'birth-calendar') fillMonths();
+        $('other-place').hidden = $('birth-place').value !== 'other';
+        $('kundali').hidden = true; // it no longer matches the form
+        $('birth-error').textContent = '';
+        showRashi();
+    });
+    $('birth-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        generate();
+    });
+})();

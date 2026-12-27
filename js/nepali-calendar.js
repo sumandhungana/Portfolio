@@ -53,6 +53,12 @@
   var RASHI = ['Mesh', 'Vrish', 'Mithun', 'Karkat', 'Simha', 'Kanya', 'Tula', 'Vrishchik', 'Dhanu', 'Makar', 'Kumbha', 'Meen'];
   var RASHI_NE = ['मेष', 'वृष', 'मिथुन', 'कर्कट', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुम्भ', 'मीन'];
 
+  var YOGA = ['Vishkambha', 'Priti', 'Ayushman', 'Saubhagya', 'Shobhana', 'Atiganda', 'Sukarma', 'Dhriti', 'Shula', 'Ganda', 'Vriddhi', 'Dhruva', 'Vyaghata', 'Harshana', 'Vajra', 'Siddhi', 'Vyatipata', 'Variyana', 'Parigha', 'Shiva', 'Siddha', 'Sadhya', 'Shubha', 'Shukla', 'Brahma', 'Indra', 'Vaidhriti'];
+  var YOGA_NE = ['विष्कम्भ', 'प्रीति', 'आयुष्मान्', 'सौभाग्य', 'शोभन', 'अतिगण्ड', 'सुकर्मा', 'धृति', 'शूल', 'गण्ड', 'वृद्धि', 'ध्रुव', 'व्याघात', 'हर्षण', 'वज्र', 'सिद्धि', 'व्यतीपात', 'वरीयान्', 'परिघ', 'शिव', 'सिद्ध', 'साध्य', 'शुभ', 'शुक्ल', 'ब्रह्म', 'इन्द्र', 'वैधृति'];
+  // Seven that repeat, then the four that occur once a month.
+  var KARANA = ['Bava', 'Balava', 'Kaulava', 'Taitila', 'Gara', 'Vanija', 'Vishti (Bhadra)', 'Shakuni', 'Chatushpada', 'Naga', 'Kimstughna'];
+  var KARANA_NE = ['बव', 'बालव', 'कौलव', 'तैतिल', 'गर', 'वणिज', 'विष्टि (भद्रा)', 'शकुनि', 'चतुष्पद', 'नाग', 'किंस्तुघ्न'];
+
   // Traditional first syllables for a name, one for each of the four padas of a nakshatra.
   var SYLLABLES = ('चु चे चो ला|लि लु ले लो|अ इ उ ए|ओ वा वि वु|वे वो का कि|कु घ ङ छ|के को हा हि|हु हे हो डा|डि डु डे डो|' +
     'मा मि मु मे|मो टा टि टु|टे टो पा पि|पु ष ण ठ|पे पो रा रि|रु रे रो ता|ति तु ते तो|ना नि नु ने|नो या यि यु|' +
@@ -125,7 +131,14 @@
     [0.053322, 2, 0, 1, 0], [0.045758, 2, -1, 0, 0], [-0.040923, 0, 1, -1, 0], [-0.03472, 1, 0, 0, 0],
     [-0.030383, 0, 1, 1, 0], [0.015327, 2, 0, 0, -2], [-0.012528, 0, 0, 1, 2], [0.01098, 0, 0, 1, -2],
     [0.010675, 4, 0, -1, 0], [0.010034, 0, 0, 3, 0], [0.008548, 4, 0, -2, 0], [-0.007888, 2, 1, -1, 0],
-    [-0.006766, 2, 1, 0, 0], [-0.005163, 1, 0, -1, 0], [0.004987, 1, 1, 0, 0], [0.004036, 2, -1, 1, 0]
+    [-0.006766, 2, 1, 0, 0], [-0.005163, 1, 0, -1, 0], [0.004987, 1, 1, 0, 0], [0.004036, 2, -1, 1, 0],
+    [0.003994, 2, 0, 2, 0], [0.003861, 4, 0, 0, 0], [0.003665, 2, 0, -3, 0], [-0.002689, 0, 1, -2, 0],
+    [-0.002602, 2, 0, -1, 2], [0.00239, 2, -1, -2, 0], [-0.002348, 1, 0, 1, 0], [0.002236, 2, -2, 0, 0],
+    [-0.00212, 0, 1, 2, 0], [-0.002069, 0, 2, 0, 0], [0.002048, 2, -2, -1, 0], [-0.001773, 2, 0, 1, -2],
+    [-0.001595, 2, 0, 0, 2], [0.001215, 4, -1, -1, 0], [-0.00111, 0, 0, 2, 2], [-0.000892, 3, 0, -1, 0],
+    [-0.00081, 2, 1, 1, 0], [0.000759, 4, -1, -2, 0], [-0.000713, 0, 2, -1, 0], [-0.0007, 2, 2, -1, 0],
+    [0.000691, 2, 1, -2, 0], [0.000596, 2, -1, 0, -2], [0.000549, 4, 0, 1, 0], [0.000537, 0, 0, 4, 0],
+    [0.00052, 4, -1, 0, 0]
   ];
 
   function moonLongitude(T) {
@@ -133,7 +146,7 @@
     var Mp = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T;
     return norm(MOON.reduce(function (total, t) {
       return total + t[0] * sin(t[1] * D + t[2] * M + t[3] * Mp + t[4] * F);
-    }, 218.3164477 + 481267.88123421 * T));
+    }, 218.3164477 + 481267.88123421 * T + 0.003958 * sin(119.75 + 131.849 * T) + 0.001962 * sin(125.0445 - 1934.1363 * T)));
   }
 
   function elongation(ts) {
@@ -152,29 +165,70 @@
     return norm(sunLongitude(T) - ayanamsa(T));
   }
 
-  /** Sunrise and sunset in Kathmandu as UTC timestamps. */
-  function sunTimes(ad) {
-    var LAT = 27.7172, LON = 85.324;
-    var noon = Date.UTC(ad.year, ad.month - 1, ad.day, 12) - LON * 240000;
-    var T = centuries(noon), L = sunLongitude(T);
-    var tilt = 23.4393 - 0.013 * T;
-    var decl = Math.asin(sin(tilt) * sin(L)) / RAD;
-    var ra = Math.atan2(cos(tilt) * sin(L), cos(L)) / RAD;
-    var eqTime = norm(280.46646 + 36000.76983 * T - 0.0057 - ra + 180) - 180;
-    var half = Math.acos((sin(-0.833) - sin(LAT) * sin(decl)) / (cos(LAT) * cos(decl))) / RAD;
-    var transit = noon - eqTime * 240000;
-    return { sunrise: transit - half * 240000, sunset: transit + half * 240000 };
+  var KATHMANDU = { lat: 27.7172, lon: 85.324 };
+
+  /** Sunrise and sunset as UTC timestamps, for Kathmandu unless a {lat, lon} is given. */
+  function sunTimes(ad, place) {
+    var lat = (place || KATHMANDU).lat, lon = (place || KATHMANDU).lon;
+    var noon = Date.UTC(ad.year, ad.month - 1, ad.day, 12) - lon * 240000;
+
+    // side: -1 for sunrise, 1 for sunset. Repeated because the sun moves during the day.
+    function crossing(side) {
+      var ts = noon;
+      for (var i = 0; i < 4; i++) {
+        var T = centuries(ts), L = sunLongitude(T), tilt = 23.4393 - 0.013 * T;
+        var decl = Math.asin(sin(tilt) * sin(L)) / RAD;
+        var ra = Math.atan2(cos(tilt) * sin(L), cos(L)) / RAD;
+        var eqTime = norm(280.46646 + 36000.76983 * T - 0.0057 - ra + 180) - 180;
+        var half = Math.acos((sin(-0.833) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl))) / RAD;
+        ts = noon + (side * half - eqTime) * 240000;
+      }
+      return ts;
+    }
+    return { sunrise: crossing(-1), sunset: crossing(1) };
   }
 
-  // When a steadily increasing angle next crosses a multiple of `size` degrees.
-  function endOf(angle, size, start) {
-    var target = (Math.floor(angle(start) / size) + 1) * size;
-    var lo = start, hi = start + 30 * 3600000;
-    while (hi - lo > 20000) {
+  // When a steadily increasing angle crosses `target`, searching between two times.
+  function crossingOf(angle, target, lo, hi) {
+    while (hi - lo > 500) {
       var mid = (lo + hi) / 2;
       if (norm(angle(mid) - target + 180) < 180) lo = mid; else hi = mid;
     }
     return hi;
+  }
+
+  // The part of `size` degrees that an angle is in, with the times it began and ends.
+  function span(angle, size, ts) {
+    var index = Math.floor(angle(ts) / size), reach = 30 * 3600000;
+    return { index: index, start: crossingOf(angle, index * size, ts - reach, ts), end: crossingOf(angle, (index + 1) * size, ts, ts + reach) };
+  }
+
+  function named(part, name, nameNe) { part.name = name; part.nameNe = nameNe; return part; }
+
+  function karanaName(index, list) {
+    if (index === 0) return list[10];
+    return index > 56 ? list[index - 50] : list[(index - 1) % 7];
+  }
+
+  /** The tithi, nakshatra, yoga and karana at one moment, each with its start and end. */
+  function limbs(ts) {
+    var t = tithiAt(ts), tithi = span(elongation, 12, ts);
+    var nakshatra = span(siderealMoon, 360 / 27, ts), yoga = span(yogaAngle, 360 / 27, ts), karana = span(elongation, 6, ts);
+    named(tithi, t.name, t.nameNe);
+    tithi.paksha = t.paksha;
+    tithi.pakshaNe = t.pakshaNe;
+    return {
+      tithi: tithi,
+      nakshatra: named(nakshatra, NAKSHATRA[nakshatra.index], NAKSHATRA_NE[nakshatra.index]),
+      yoga: named(yoga, YOGA[yoga.index], YOGA_NE[yoga.index]),
+      karana: named(karana, karanaName(karana.index, KARANA), karanaName(karana.index, KARANA_NE))
+    };
+  }
+
+  /** A length of time as ghadi and pala: a day is 60 ghadi, a ghadi is 60 pala (24 minutes). */
+  function ghadiPala(ms) {
+    var pala = Math.round(ms / 24000);
+    return { ghadi: Math.floor(pala / 60), pala: pala % 60 };
   }
 
   function tithiAt(ts) {
@@ -189,6 +243,8 @@
     };
   }
 
+  function yogaAngle(ts) { return norm(siderealSun(ts) + siderealMoon(ts)); }
+
   /** Sidereal positions in degrees at one moment, with the rashi and nakshatra they fall in. */
   function sky(ts) {
     var sun = siderealSun(ts), moon = siderealMoon(ts);
@@ -198,27 +254,29 @@
     };
   }
 
-  /** UTC timestamp of a clock time in Nepal. The clock was UTC+5:30 until the end of 1985. */
-  function nepalTime(ad, minutes) {
-    var offset = ad.year < 1986 ? 330 * 60000 : NEPAL_OFFSET;
-    return Date.UTC(ad.year, ad.month - 1, ad.day) + minutes * 60000 - offset;
+  /** Minutes ahead of UTC in Nepal. The clock was UTC+5:30 until the end of 1985. */
+  function nepalOffset(ad) { return ad.year < 1986 ? 330 : 345; }
+
+  function birthTime(ad, minutes, offset) {
+    return Date.UTC(ad.year, ad.month - 1, ad.day) + (minutes - (offset === undefined ? nepalOffset(ad) : offset)) * 60000;
   }
 
   /**
    * Birth rashi and nakshatra. With minutes null the time is unknown, and every rashi and
    * nakshatra of that day is returned. nearChange: a boundary is within ten minutes.
+   * offset: minutes ahead of UTC at the place of birth, when it is not Nepal.
    */
-  function birthChart(ad, minutes) {
+  function birthChart(ad, minutes, offset) {
     var known = minutes !== null, rashis = [], nakshatras = [];
     var times = known ? [minutes] : Array.from({ length: 49 }, function (_, i) { return i * 30; });
     times.forEach(function (time) {
-      var s = sky(nepalTime(ad, time));
+      var s = sky(birthTime(ad, time, offset));
       if (rashis.indexOf(s.moonRashi) < 0) rashis.push(s.moonRashi);
       if (nakshatras.indexOf(s.nakshatra) < 0) nakshatras.push(s.nakshatra);
     });
     var result = { rashis: rashis, nakshatras: nakshatras };
     if (known) {
-      var ts = nepalTime(ad, minutes), pada = function (t) { return Math.floor(siderealMoon(t) / (10 / 3)); };
+      var ts = birthTime(ad, minutes, offset), pada = function (t) { return Math.floor(siderealMoon(t) / (10 / 3)); };
       result.pada = pada(ts) % 4 + 1;
       result.syllable = SYLLABLES[nakshatras[0]][result.pada - 1];
       result.nearChange = pada(ts - 600000) !== pada(ts + 600000);
@@ -226,22 +284,20 @@
     return result;
   }
 
-  /** Panchanga for one AD day: the tithi and nakshatra in force at sunrise in Kathmandu. */
+  /** Panchanga for one AD day in Kathmandu: what is in force at sunrise. */
   function panchanga(ad) {
-    var sun = sunTimes(ad);
-    var tithi = tithiAt(sun.sunrise);
-    tithi.ends = endOf(elongation, 12, sun.sunrise);
-    var n = Math.floor(siderealMoon(sun.sunrise) / (360 / 27));
-    return {
-      sunrise: sun.sunrise, sunset: sun.sunset, tithi: tithi,
-      nakshatra: { name: NAKSHATRA[n], nameNe: NAKSHATRA_NE[n], ends: endOf(siderealMoon, 360 / 27, sun.sunrise) }
-    };
+    var sun = sunTimes(ad), day = limbs(sun.sunrise);
+    day.sunrise = sun.sunrise;
+    day.sunset = sun.sunset;
+    return day;
   }
 
   return {
     FIRST_YEAR: FIRST_YEAR, LAST_YEAR: LAST_YEAR, LAST_OFFICIAL_YEAR: LAST_OFFICIAL_YEAR, NEPAL_OFFSET: NEPAL_OFFSET,
     MONTHS: MONTHS, MONTHS_NE: MONTHS_NE, WEEKDAYS: WEEKDAYS, WEEKDAYS_NE: WEEKDAYS_NE,
     RASHI: RASHI, RASHI_NE: RASHI_NE, NAKSHATRA: NAKSHATRA, NAKSHATRA_NE: NAKSHATRA_NE, sky: sky, birthChart: birthChart,
+    nepalOffset: nepalOffset, birthTime: birthTime, sunTimes: sunTimes, limbs: limbs, ghadiPala: ghadiPala,
+    ayanamsa: function (ts) { return ayanamsa(centuries(ts)); }, syllables: SYLLABLES,
     digits: digits, daysInMonth: daysInMonth, toBS: toBS, toAD: toAD, todayAD: todayAD,
     tithiAt: tithiAt, panchanga: panchanga
   };
