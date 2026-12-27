@@ -197,8 +197,12 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .reading-part { margin-top: 2rem; }
 .reading-part h4 small { margin-left: .6rem; font-weight: 400; color: var(--muted); font-size: .9375rem; }
 .reading-part ul { list-style: none; margin: .5rem 0 0; padding: 0; }
-.reading-part li { display: grid; grid-template-columns: 2.25rem 14rem 1fr; gap: 0 1rem; align-items: start; border-top: 1px solid var(--line); padding: .75rem 0; }
-.reading-part li p { margin: 0; }
+.reading-part li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0 1rem; align-items: start; border-top: 1px solid var(--line); padding: 1rem 0; }
+.reading-part h5 { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+.reading-lines { margin: .5rem 0 0; }
+.reading-lines div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1rem; padding: .2rem 0; }
+.reading-lines dt { color: var(--muted); }
+.reading-lines dd { margin: 0; max-width: 65ch; }
 .reading-part li small { display: block; color: var(--muted); font-size: .875rem; line-height: 1.4; }
 .badge { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--pine); color: #fff; font-weight: 700; }
 .takeaway { font-weight: 700; margin: .25rem 0 0; }
@@ -261,8 +265,8 @@ footer li { margin-bottom: .35rem; }
   .charts { grid-template-columns: 1fr; }
   .tarot, .kundali .reading, .conclusion { padding: 1rem; }
   .reading-part h4 small { display: block; margin: 0; }
-  .reading-part li { grid-template-columns: 2.25rem 1fr; }
-  .reading-part li p { grid-column: 2; margin-top: .25rem; }
+  .reading-lines div { grid-template-columns: 1fr; padding: .3rem 0; }
+  .reading-lines dt { font-size: .875rem; }
   #tarot-spread { gap: .75rem; }
   .tarot:has(#tarot-deck[hidden]) #tarot-spread { grid-template-columns: 1fr; gap: 1.25rem; }
   .tarot:has(#tarot-deck[hidden]) #tarot-spread li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }

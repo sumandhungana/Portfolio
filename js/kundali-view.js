@@ -208,10 +208,10 @@
 
     // ---- Reading ----
 
-    function readingRow(short, title, theme, text) {
-        var row = el('li'), name = el('div');
-        name.append(el('strong', '', title), el('small', '', theme));
-        row.append(el('span', 'badge', short, 'ne'), name, el('p', '', text));
+    function readingRow(short, title, note, lines) {
+        var row = el('li'), body = el('div');
+        body.append(el('h5', '', title), el('small', '', note), factList(lines, 'reading-lines'));
+        row.append(el('span', 'badge', short, 'ne'), body);
         return row;
     }
 
@@ -225,19 +225,19 @@
     }
 
     function showReading(node, k) {
-        var reading = window.KundaliReading.read(k, Date.now()), end = el('div', 'conclusion');
+        var reading = window.KundaliReading.read(k, Date.now(), C.RASHI), end = el('div', 'conclusion');
         end.append(el('h4', '', 'Conclusion'));
         reading.conclusion.forEach(function (text) { end.append(el('p', '', text)); });
         node.replaceChildren(
             el('h3', '', 'What your kundali says'),
-            el('p', '', 'Traditional meanings of each planet in its house, to reflect on rather than predict.'),
+            el('p', '', 'Each planet is read from your ascendant: its house, the houses it rules, who sits with it and how strong it is. These are traditional meanings, to reflect on rather than predict.'),
             readingPart('Your nature', '', [
-                readingRow('ल', C.RASHI[k.lagna.rashi] + ' lagna', 'the face you show', reading.lagna),
-                readingRow(k.graha[1].graha.short, C.RASHI[k.graha[1].rashi] + ' rashi', 'the mind within', reading.moon)
+                readingRow('ल', C.RASHI[k.lagna.rashi] + ' lagna', 'your ascendant, the face you show', [['Ascendant', reading.lagna]]),
+                readingRow(k.graha[1].graha.short, C.RASHI[k.graha[1].rashi] + ' rashi', 'your Moon sign, the mind within', [['Moon sign', reading.moon]])
             ]));
         reading.parts.forEach(function (part) {
             node.append(readingPart(part.title, part.aim + ', ' + part.houses.toLowerCase(), part.items.map(function (item) {
-                return readingRow(item.graha.short, item.title, item.theme, item.text);
+                return readingRow(item.graha.short, item.title, item.note, item.lines);
             }), part.conclusion));
         });
         node.append(end);
@@ -246,7 +246,7 @@
     }
 
     function readingSection(k) {
-        var node = section('What your kundali says', 'See what each planet means in its house, in plain words.'), button = el('button', 'generate', 'Generate reading');
+        var node = section('What your kundali says', 'See each planet explained by its house, lordship, company and strength.'), button = el('button', 'generate', 'Generate reading');
         node.className = 'reading';
         node.tabIndex = -1;
         button.type = 'button';

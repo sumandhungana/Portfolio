@@ -107,6 +107,10 @@
         var graha = GRAHA.map(function (g, i) {
             var position = describe(longitude(i, birth));
             position.graha = g;
+            position.signLord = RASHI_LORD[position.rashi];
+            // Houses this graha is lord of, counted from the lagna. Rahu and Ketu rule none.
+            position.rules = RASHI_LORD.map(function (lord, sign) { return lord === i ? (sign - lagna.rashi + 12) % 12 + 1 : 0; })
+                .filter(Boolean).sort(function (a, b) { return a - b; });
             position.house = (position.rashi - lagna.rashi + 12) % 12 + 1;
             position.retrograde = i >= RAHU || norm(longitude(i, birth + DAY / 4) - longitude(i, birth - DAY / 4)) > 180;
             return position;
