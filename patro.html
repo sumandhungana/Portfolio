@@ -30,6 +30,7 @@
             <nav aria-label="Main">
                 <a href="index.html#contact">Contact</a>
                 <a href="patro.html" aria-current="page">Nepali Patro</a>
+                <a href="converter.html">Converter</a>
             </nav>
         </div>
     </header>
@@ -42,10 +43,11 @@
                 <a href="#calendar">Calendar</a>
                 <a href="#converter">Date converter</a>
                 <a href="#rashi">Rashi and Kundali</a>
+                <a href="#palm">Palm Reading</a>
                 <a href="#bansawali">Bansawali</a>
                 <a href="#mantra">Mantra</a>
                 <a href="#reading">Reading</a>
-                <a href="#tarot">Tarot</a>
+                <a href="#tarot">Tarot and Numerology</a>
                 <a href="#sky-now">Sky now</a>
                 <a href="#universe">Universe</a>
             </nav>
@@ -346,15 +348,77 @@
                 </div>
             </section>
 
-            <section class="panel" id="tarot" aria-label="Tarot">
-                <div class="tarot">
+            <section class="panel" id="palm" aria-label="Palm Reading">
+                <div class="palm">
+                    <h2>Palm reading <span lang="ne">हस्तरेखा</span></h2>
+                    <div id="palm-form">
+                        <p class="meta" id="palm-step" role="status"></p>
+                        <div class="palm-layout">
+                            <svg id="palm-stage" viewBox="0 0 300 400" role="img" aria-label="A palm with its lines. The questions beside it do the same as dragging the dots."></svg>
+                            <div>
+                                <div id="palm-questions"></div>
+                                <div class="form-buttons">
+                                    <button type="button" class="generate" id="palm-next">Next</button>
+                                    <button type="button" class="plain" id="palm-back" hidden>Back</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reading" id="palm-reading" tabindex="-1" hidden></div>
+                    <details class="palm-map">
+                        <summary>What each line and mount means</summary>
+                        <dl id="palm-guide"></dl>
+                    </details>
+                </div>
+            </section>
+
+            <section class="panel" id="tarot" aria-label="Tarot and Numerology">
+                <div class="views" role="group" aria-label="Tarot and Numerology">
+                    <button type="button" class="plain" data-view="view-tarot" aria-pressed="true">Tarot cards</button>
+                    <button type="button" class="plain" data-view="view-numbers" aria-pressed="false">Numerology</button>
+                </div>
+                <div class="tarot" id="view-tarot">
                     <h2>Tarot reading</h2>
-                    <label class="field">Your question (optional) <input id="tarot-question" type="text" autocomplete="off" maxlength="120"></label>
-                    <p id="tarot-status" role="status"></p>
-                    <ol id="tarot-spread"></ol>
-                    <div id="tarot-deck" role="group" aria-label="Face-down cards"></div>
-                    <div class="conclusion" id="tarot-conclusion" tabindex="-1" hidden></div>
+                    <form id="tarot-form">
+                        <p>Think of one question. You will pick three cards, for the past, the present and the future.</p>
+                        <label class="field">Your question (optional) <input id="tarot-question" type="text" autocomplete="off" maxlength="120" placeholder="Should I change my job?"></label>
+                        <fieldset class="calendar-choice">
+                            <legend>It is about</legend>
+                            <label><input type="radio" name="tarot-topic" value="general" checked> Life in general</label>
+                            <label><input type="radio" name="tarot-topic" value="love"> Love and family</label>
+                            <label><input type="radio" name="tarot-topic" value="work"> Work and money</label>
+                        </fieldset>
+                        <button type="submit" class="generate">Start reading</button>
+                    </form>
+                    <div id="tarot-table" tabindex="-1" hidden>
+                        <p class="tarot-asked" id="tarot-asked"></p>
+                        <p id="tarot-status" role="status"></p>
+                        <div id="tarot-deck" role="group" aria-label="Face-down cards"></div>
+                        <ol id="tarot-spread"></ol>
+                    </div>
+                    <div class="conclusion" id="tarot-conclusion" hidden></div>
                     <p class="meta tarot-note">Drawn at random from the 22 Major Arcana. For fun and reflection, not prediction. Your question stays in your browser.</p>
+                </div>
+                <div class="tarot numbers" id="view-numbers" hidden>
+                    <h2>Numerology <span lang="ne">अङ्कज्योतिष</span></h2>
+                    <form id="num-form" novalidate>
+                        <p>Your birth date gives your Mulank and Bhagyank. Your name gives your Namank. Nothing you enter leaves your browser.</p>
+                        <fieldset class="calendar-choice">
+                            <legend>Date of birth</legend>
+                            <label><input type="radio" name="num-calendar" value="ad" checked> English (AD)</label>
+                            <label><input type="radio" name="num-calendar" value="bs"> Nepali (BS)</label>
+                        </fieldset>
+                        <div class="fields">
+                            <label>Year <input id="num-year" type="number" inputmode="numeric" placeholder="1998"></label>
+                            <label>Month <select id="num-month"></select></label>
+                            <label>Day <input id="num-day" type="number" inputmode="numeric" min="1" max="32"></label>
+                        </div>
+                        <label class="field">Name in English letters (optional) <input id="num-name" type="text" autocomplete="off" maxlength="80"></label>
+                        <button type="submit" class="generate">Read my numbers</button>
+                        <p class="form-error" id="num-error" role="alert"></p>
+                    </form>
+                    <div class="reading" id="num-reading" tabindex="-1" hidden></div>
+                    <p class="meta tarot-note">Letters are counted by the Chaldean system, which is common in South Asia. Numerology is a tradition, not a science. Enjoy it, and do not use it for decisions about health, money or marriage.</p>
                 </div>
             </section>
 
@@ -435,6 +499,8 @@
     <script src="js/samagri.js"></script>
     <script src="js/library.js"></script>
     <script src="js/tarot.js"></script>
+    <script src="js/numerology.js"></script>
+    <script src="js/palm.js"></script>
     <script src="js/bansawali.js"></script>
     <script src="js/universe.js"></script>
 </body>

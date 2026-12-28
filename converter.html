@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Converter: PDF to Word, image compressor, JPEG to PDF</title>
+    <meta name="description" content="Free PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <link rel="canonical" href="https://sumandhungana.com.np/converter.html">
+    <meta property="og:title" content="Converter: PDF to Word, image compressor, JPEG to PDF">
+    <meta property="og:description" content="Free PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <meta property="og:image" content="https://sumandhungana.com.np/img/card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Suman Dhungana, senior software engineer in Kathmandu">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://sumandhungana.com.np/converter.html">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312372f'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3ESD%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="index.html">Suman Dhungana</a>
+            <nav aria-label="Main">
+                <a href="index.html#contact">Contact</a>
+                <a href="patro.html">Nepali Patro</a>
+                <a href="converter.html" aria-current="page">Converter</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="patro">
+        <div class="wrap">
+            <h1>Converter</h1>
+            <p>Your files stay on your device. Everything happens in this browser and nothing is uploaded.</p>
+            <noscript><p>These tools need JavaScript.</p></noscript>
+            <nav class="tools" aria-label="Tools">
+                <a href="#pdf-to-word">PDF to Word</a>
+                <a href="#image-compressor">Image Compressor</a>
+                <a href="#jpeg-to-pdf">JPEG to PDF</a>
+            </nav>
+
+            <section class="panel converter files" id="pdf-to-word" aria-labelledby="word-title">
+                <h2 id="word-title">PDF to Word</h2>
+                <label class="drop" id="word-drop">
+                    <input type="file" accept="application/pdf,.pdf">
+                    <strong>Choose a PDF</strong>
+                    <span>or drop it here</span>
+                </label>
+                <form id="word-form" hidden>
+                    <p id="word-file" class="chosen"></p>
+                    <fieldset class="choices">
+                        <legend>Word file</legend>
+                        <label><input type="radio" name="look" value="text" checked> <span>Editable text<small>Text, tables and pictures you can change. The layout may shift a little.</small></span></label>
+                        <label><input type="radio" name="look" value="pictures"> <span>Exact look<small>Each page is one picture, so it looks the same but the words cannot be edited.</small></span></label>
+                    </fieldset>
+                    <label class="field" id="word-lock" hidden>PDF password <input id="word-password" type="password" autocomplete="off"></label>
+                    <button type="submit" class="generate" id="word-go">Convert to Word</button>
+                </form>
+                <p id="word-status" class="working" role="status"></p>
+                <p id="word-error" class="form-error" role="alert"></p>
+                <div class="done" id="word-result" hidden>
+                    <p id="word-name"></p>
+                    <a class="generate" id="word-download">Download Word file</a>
+                    <p id="word-notes"></p>
+                </div>
+                <p class="meta">Works best with PDFs made on a computer. Scanned pages are added as pictures. PDFs typed in Preeti or similar old Nepali fonts need that font installed to read correctly in Word.</p>
+            </section>
+
+            <section class="panel converter files" id="image-compressor" aria-labelledby="shrink-title" hidden>
+                <h2 id="shrink-title">Image Compressor</h2>
+                <label class="drop" id="shrink-drop">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                    <strong>Choose pictures</strong>
+                    <span>JPEG, PNG or WebP, or drop them here</span>
+                </label>
+                <p id="shrink-error" class="form-error" role="alert"></p>
+                <form id="shrink-form">
+                    <fieldset class="choices">
+                        <legend>Make them smaller by</legend>
+                        <label><input type="radio" name="goal" value="quality" checked> <span>Quality</span></label>
+                        <label><input type="radio" name="goal" value="size"> <span>File size limit</span></label>
+                    </fieldset>
+                    <div class="settings">
+                        <label class="field" id="shrink-quality-field">Quality <output id="shrink-quality-value">75%</output><input type="range" name="quality" min="20" max="95" step="5" value="75"></label>
+                        <label class="field" id="shrink-target-field" hidden>Largest size in KB <input type="number" name="target" inputmode="numeric" min="5" max="20000" value="100"></label>
+                        <label class="field">Longest side <select name="side"><option value="0">Keep as it is</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option><option value="400">400 px</option></select></label>
+                        <label class="field">Save as <select name="type"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label>
+                    </div>
+                </form>
+                <div id="shrink-work" hidden>
+                    <ul class="file-list" id="shrink-list"></ul>
+                    <p id="shrink-total" class="chosen" role="status"></p>
+                    <button type="button" class="generate" id="shrink-all" hidden>Download all as ZIP</button>
+                </div>
+                <p class="meta">Clear backgrounds turn white in JPEG. Choose WebP to keep them.</p>
+            </section>
+
+            <section class="panel converter files" id="jpeg-to-pdf" aria-labelledby="pdf-title" hidden>
+                <h2 id="pdf-title">JPEG to PDF</h2>
+                <label class="drop" id="pdf-drop">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                    <strong>Choose pictures</strong>
+                    <span>JPEG, PNG or WebP, or drop them here</span>
+                </label>
+                <p id="pdf-error" class="form-error" role="alert"></p>
+                <form id="pdf-form" hidden>
+                    <fieldset id="pdf-fields">
+                        <ul class="file-list" id="pdf-list"></ul>
+                        <div class="settings">
+                            <label class="field">Page size <select name="paper"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Same as picture</option></select></label>
+                            <label class="field">Margin <select name="margin"><option value="0">None</option><option value="18">Small</option><option value="36">Wide</option></select></label>
+                        </div>
+                        <button type="submit" class="generate">Make PDF</button>
+                    </fieldset>
+                </form>
+                <p id="pdf-status" class="working" role="status"></p>
+                <div class="done" id="pdf-result" hidden>
+                    <p id="pdf-name"></p>
+                    <a class="generate" id="pdf-download">Download PDF</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/image-tools.js"></script>
+    <script src="js/pdf-to-word.js"></script>
+    <script src="js/converter.js"></script>
+</body>
+</html>

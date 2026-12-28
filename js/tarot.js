@@ -55,9 +55,34 @@
         ['The World', 'M50 8C78 8 84 30 84 50S78 92 50 92S16 70 16 50S22 8 50 8Z' + star(50, 50, 22, 9, 5), 'completion', 'A full circle. Something is whole, earned and worth celebrating.', 'a loose end', 'Nearly there, with one last piece missing.', 'Finish it properly, then celebrate.']
     ];
 
-    var POSITIONS = [['Past', 'what brought you here'], ['Present', 'where you stand'], ['Future', 'where this is heading']];
+    // For each card: love upright, love reversed, work and money upright, work and money reversed, and how it leans (1 yes, 0 open, -1 wait).
+    var TOPICS = {
+        'The Fool': ['Someone or something new is worth an open heart. Keep it light and see where it goes.', 'Fear of being hurt is holding you back, or someone is not serious yet. Go slowly and ask.', 'A new job, course or idea is worth trying. Start small so a mistake costs little.', 'Do not jump without checking the details. Read the contract and count the money first.', 1],
+        'The Magician': ['You can make this happen. Say clearly what you feel and what you want.', 'Watch for charming words with nothing behind them, your own included.', 'You have the skill already. Pitch it, sell it or apply for it.', 'Too many half-done things. Finish one, and be careful with offers that sound too good.', 1],
+        'The High Priestess': ['There is more feeling here than anyone is saying. Listen before you speak.', 'You already sense what is wrong. Something needs to be said out loud.', 'Not all the facts are out. Wait, watch and keep your plans to yourself for now.', 'You ignored a warning sign. Go back and look at it.', 0],
+        'The Empress': ['Warmth, affection and family grow here. Give it time and comfort.', 'One of you gives more than the other. Look after yourself too.', 'Steady work bears fruit. A good time to grow what already earns.', 'You are worn out or spending to feel better. Rest and set a budget.', 1],
+        'The Emperor': ['Commitment and reliability matter most now. Say what you can promise.', 'Someone wants to be in control. Love needs room as well as rules.', 'Plans, rules and a clear budget bring success. Someone senior can help.', 'A strict boss, or no plan at all. Put a structure in place yourself.', 1],
+        'The Hierophant': ['A serious bond, shared values or a family blessing. Marriage talk fits this card.', 'You and your family may want different things. Decide what you believe.', 'Learn from someone experienced, and follow the proper process.', 'The usual path does not suit you. Find another way, but keep it honest.', 1],
+        'The Lovers': ['A true connection, and a choice to make about it. Choose with your whole heart.', 'You want different things right now. Talk about it before it grows.', 'Choose work that matches your values. A good partnership is possible.', 'You are torn between two options. Write down what each one costs you.', 1],
+        'The Chariot': ['Go after what you want, with respect. Effort will be noticed.', 'You are pulling in different directions. Agree on where you are heading.', 'Focus wins. Push the main goal and let the side ones wait.', 'You are busy but not moving forward. Pick one direction.', 1],
+        'Strength': ['Patience and kindness will bring you closer than pressure will.', 'You doubt that you are enough. You are, so stop testing the other person.', 'Stay calm and steady. You can handle a difficult person or a long task.', 'Your confidence is low, but the ability is there. Ask for one small win first.', 1],
+        'The Hermit': ['Take time to know what you want. Being alone for a while is fine.', 'You have pulled away too far. Call the person you miss.', 'Study, research or quiet work pays off. Do not rush a decision.', 'You are trying to do it all alone. Ask for advice.', 0],
+        'Wheel of Fortune': ['Luck is turning in love. Be open to a chance meeting or a change of heart.', 'The same argument keeps coming back. Change your part in it.', 'A turn of luck. Be ready to act when the chance comes.', 'A slow spell, but it will pass. Save money until the wheel turns.', 1],
+        'Justice': ['Be fair and be honest. What you both put in is what you will get.', 'Something is one-sided or unsaid. Clear it up.', 'Contracts, results and official matters come out fairly. Keep your papers in order.', 'Something is unfair, or a paper has a mistake. Check everything twice.', 0],
+        'The Hanged Man': ['Pause before you decide. Try to see it from the other side.', 'You have waited long enough. Ask for a clear answer.', 'A delay is useful this time. Rethink the plan.', 'You are giving a lot for little return. Stop and renegotiate.', 0],
+        'Death': ['An old pattern, or an old love, is ending. That makes room for something better.', 'You are holding on to something that has finished. Let it go gently.', 'One job, role or habit ends and a better one can begin.', 'You are staying where nothing grows. Plan your way out.', 0],
+        'Temperance': ['A calm, balanced bond. Meet in the middle and be patient.', 'Too much too fast, or too little. Find an even pace.', 'Steady progress and careful spending work best. Mix the old with the new.', 'Work and life are out of balance, or money is leaking. Adjust one thing.', 1],
+        'The Devil': ['Strong attraction, but check that it is healthy. Jealousy is not love.', 'You are breaking free of an unhealthy tie. Keep going.', 'Beware of debt, overwork or a deal that traps you.', 'You are getting out of a trap, such as a debt or a bad habit. Do not turn back.', -1],
+        'The Tower': ['A truth comes out suddenly. It hurts, then it helps.', 'You feel the break coming and avoid it. An honest talk now will hurt less.', 'A sudden change at work. Keep savings, and do not build on weak ground.', 'You avoided the worst, or put it off. Fix the weak spot now.', -1],
+        'The Star': ['Hope returns. Healing and an honest new beginning are possible.', 'You have lost some faith in love. Start by being kind to yourself.', 'Your work will be noticed in time. Keep the bigger dream in view.', 'You feel discouraged, but the goal is still good. Take a break, then go on.', 1],
+        'The Moon': ['Things are unclear. Do not act on fear or guesses. Ask.', 'A misunderstanding is lifting. You will soon see how things really are.', 'You do not have the full picture. Do not sign or lend yet.', 'Confusion is clearing. Check the facts and then decide.', -1],
+        'The Sun': ['Happiness, openness and warmth. A very good card for love.', 'The love is there, but tiredness hides it. Do something fun together.', 'Success and recognition. Show your work.', 'Good results are coming a little late. Stay positive and keep going.', 1],
+        'Judgement': ['A second chance, or a clear decision about the past. Forgive, and then choose.', 'You judge yourself, or them, too harshly. Let the old mistake rest.', 'A calling, a result or an important review. Answer it honestly.', 'You keep going over an old mistake. Learn from it and apply again.', 1],
+        'The World': ['Something is complete. A bond becomes whole or official.', 'One last thing is left unsaid. Say it, and you can move on.', 'You finish something big and are rewarded. Travel or a wider field may follow.', 'You are nearly there. Finish the last piece before you start anything new.', 1]
+    };
 
-    var picked;
+    var POSITIONS = [['Past', 'what brought you here'], ['Present', 'where you stand'], ['Future', 'where this is heading']];
+    var picked = [], deck = [];
 
     function picture(card) {
         var image = UI.svg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
@@ -75,65 +100,109 @@
         return order;
     }
 
+    function topic() { return $('tarot-form').elements['tarot-topic'].value; }
+
+    /** Shuffles and lays the cards out. The deck comes first on the page, so the next thing to do is always in view. */
     function start() {
-        picked = [];
-        $('tarot-status').textContent = 'Think of your question, then pick three cards.';
-        $('tarot-spread').replaceChildren.apply($('tarot-spread'), POSITIONS.map(function (position) {
-            var slot = el('li'), text = el('div', 'tarot-text');
-            text.append(el('h3', '', position[0]), el('p', 'meta', position[1]));
-            slot.append(el('div', 'tarot-card empty'), text);
-            return slot;
-        }));
-        $('tarot-deck').replaceChildren.apply($('tarot-deck'), shuffled().map(function (draw, i) {
+        var question = $('tarot-question').value.trim();
+        picked = []; deck = shuffled();
+        $('tarot-form').hidden = true; $('tarot-conclusion').hidden = true; $('tarot-table').hidden = false;
+        $('tarot-asked').textContent = question ? 'Your question: ' + question : '';
+        $('tarot-deck').replaceChildren.apply($('tarot-deck'), deck.map(function (draw, i) {
             var button = el('button', 'tarot-back');
             button.type = 'button';
             button.setAttribute('aria-label', 'Card ' + (i + 1) + ' of ' + CARDS.length + ', face down');
-            button.addEventListener('click', function () { pick(button, draw); });
+            button.addEventListener('click', function () { pick(i); });
             return button;
         }));
+        $('tarot-spread').replaceChildren.apply($('tarot-spread'), POSITIONS.map(function (position) {
+            var slot = el('li'), text = el('div', 'tarot-text'), empty = el('button', 'tarot-card empty', 'Tap to draw');
+            empty.type = 'button';
+            empty.setAttribute('aria-label', position[0] + ': draw a card for me');
+            empty.addEventListener('click', function () { // an empty place draws a card too
+                var left = deck.map(function (_, i) { return i; }).filter(function (i) { return !deck[i].taken; });
+                pick(left[Math.floor(Math.random() * left.length)]);
+            });
+            text.append(el('h3', '', position[0]), el('p', 'meta', position[1]));
+            slot.append(empty, text);
+            return slot;
+        }));
         $('tarot-deck').hidden = false;
-        $('tarot-conclusion').hidden = true;
+        $('tarot-status').textContent = 'Think of your question and pick a card for the past.';
+        $('tarot-table').focus({ preventScroll: true });
+        show($('tarot-table'));
     }
 
-    function pick(button, draw) {
-        if (button.getAttribute('aria-disabled') || picked.length === 3) return;
-        button.setAttribute('aria-disabled', 'true'); // stays focusable, so the keyboard keeps its place
+    /** Scrolls only when the top of the node is out of sight. */
+    function show(node) {
+        var top = node.getBoundingClientRect().top;
+        if (top < 90 || top > innerHeight * .5) node.scrollIntoView({ block: 'start' });
+    }
+
+    function pick(i) {
+        var draw = deck[i];
+        if (!draw || draw.taken || picked.length === 3) return;
+        draw.taken = true;
+        $('tarot-deck').children[i].setAttribute('aria-disabled', 'true'); // stays focusable, so the keyboard keeps its place
         var slot = $('tarot-spread').children[picked.length], face = el('div', 'tarot-card' + (draw.reversed ? ' reversed' : ''));
+        var held = slot.contains(document.activeElement);
         picked.push(draw);
         face.append(picture(draw.card));
         slot.firstChild.replaceWith(face);
         slot.lastChild.append(el('p', 'tarot-name', draw.card[0] + (draw.reversed ? ', reversed' : '')));
-        var left = 3 - picked.length;
-        $('tarot-status').textContent = left ? draw.card[0] + '. Pick ' + left + ' more.' : 'Your three cards';
-        if (!left) finish();
+        if (picked.length === 3) { finish(); return; }
+        if (held) $('tarot-spread').children[picked.length].firstChild.focus({ preventScroll: true });
+        $('tarot-status').textContent = 'You drew ' + draw.card[0] + (draw.reversed ? ', reversed' : '') + '. Now pick a card for the ' + POSITIONS[picked.length][0].toLowerCase() + '.';
     }
 
     function theme(draw) { return draw.card[draw.reversed ? 4 : 2]; }
 
-    function finish() {
-        picked.forEach(function (draw, i) {
-            $('tarot-spread').children[i].lastChild.append(el('p', '', draw.card[draw.reversed ? 5 : 3]));
-        });
-        var reversed = picked.filter(function (draw) { return draw.reversed; }).length, question = $('tarot-question').value.trim();
-        var box = $('tarot-conclusion'), again = el('button', 'generate', 'Shuffle again');
-        again.type = 'button';
-        again.addEventListener('click', function () {
-            start();
-            $('tarot-deck').firstChild.focus({ preventScroll: true });
-            $('tarot').querySelector('.tarot').scrollIntoView({ block: 'nearest' });
-        });
-        box.replaceChildren(el('h3', '', 'Conclusion'));
-        if (question) box.append(el('p', 'tarot-asked', 'You asked: ' + question));
-        box.append(
-            el('p', '', 'The story moves from ' + theme(picked[0]) + ', through ' + theme(picked[1]) + ', toward ' + theme(picked[2]) + '. ' +
-                ['All three cards are upright, so things are free to move.', 'One reversed card shows where to slow down.', 'Two reversed cards suggest looking inward before you act.',
-                    'All three cards are reversed, so rest and rethink before you push.'][reversed]),
-            el('p', 'takeaway', picked[1].card[6]), again);
-        $('tarot-deck').hidden = true;
-        box.hidden = false;
-        box.focus({ preventScroll: true });
-        $('tarot-spread').scrollIntoView({ block: 'nearest' });
+    /** What the card says about the chosen topic, or its advice for a general reading. */
+    function about(draw) {
+        var t = TOPICS[draw.card[0]], kind = topic();
+        return kind === 'general' ? draw.card[6] : t[(kind === 'love' ? 0 : 2) + (draw.reversed ? 1 : 0)];
     }
 
-    start();
+    /** 1 leans yes, -1 asks to wait. A reversed good card is a delay, and a reversed hard card is a relief. */
+    function lean(draw) {
+        var way = TOPICS[draw.card[0]][4];
+        return draw.reversed ? (way > 0 ? -.5 : way < 0 ? .5 : -.25) : way;
+    }
+
+    function finish() {
+        picked.forEach(function (draw, i) {
+            $('tarot-spread').children[i].lastChild.append(el('p', '', draw.card[draw.reversed ? 5 : 3]), el('p', 'tarot-about', about(draw)));
+        });
+        var reversed = picked.filter(function (draw) { return draw.reversed; }).length, question = $('tarot-question').value.trim();
+        // The present and future say more about an open question than the past does.
+        var score = lean(picked[0]) * .5 + lean(picked[1]) + lean(picked[2]) * 1.5;
+        var answer = score >= 1.25 ? ['The cards lean toward yes.', 'The way looks open, so take the next step.'] : score <= -.75 ? ['The cards say not yet.', 'Something needs to be settled first.'] : ['The cards are mixed.', 'It can go either way, and what you do next matters most.'];
+        var box = $('tarot-conclusion'), buttons = el('div', 'form-buttons'), again = el('button', 'generate', 'Shuffle again'), fresh = el('button', 'generate quiet', 'Ask something else');
+        again.type = fresh.type = 'button';
+        again.addEventListener('click', start);
+        fresh.addEventListener('click', function () { home(); $('tarot-question').focus({ preventScroll: true }); });
+        buttons.append(again, fresh);
+        box.replaceChildren(
+            el('h3', '', question ? 'Your answer' : 'Conclusion'),
+            el('p', 'takeaway', answer[0] + ' ' + answer[1]),
+            el('p', '', 'You come from ' + theme(picked[0]) + '. Now there is ' + theme(picked[1]) + ', and it is moving toward ' + theme(picked[2]) + '. ' +
+                ['All three cards are upright, so things are free to move.', 'The reversed card shows where to slow down.', 'Two reversed cards suggest looking inward before you act.',
+                    'All three cards are reversed, so rest and rethink before you push.'][reversed]),
+            el('p', '', 'What to do: ' + picked[1].card[6] + ' ' + picked[2].card[6]), buttons);
+        $('tarot-status').textContent = 'Your reading';
+        $('tarot-deck').hidden = true;
+        box.hidden = false;
+        $('tarot-table').focus({ preventScroll: true });
+        show($('tarot-table'));
+    }
+
+    function home() {
+        $('tarot-form').hidden = false; $('tarot-table').hidden = true; $('tarot-conclusion').hidden = true;
+        show($('tarot-form'));
+    }
+
+    $('tarot-form').addEventListener('submit', function (event) { event.preventDefault(); start(); });
+
+    // Shared with numerology.js, which names a birth card.
+    window.Tarot = { cards: CARDS, picture: picture };
 })();
