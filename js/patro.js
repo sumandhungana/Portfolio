@@ -211,8 +211,10 @@
         for (i = 0; i < 27; i++) wheel.append(segment(i * 360 / 27, (i + 1) * 360 / 27, 182, 196, i === s.nakshatra ? 'slice on' : 'slice'));
         for (i = 0; i < 12; i++) {
             at = point(i * 30 + 15, 154).split(' ');
+            var icon = window.RashiIcon(i, i === s.moonRashi ? 'on' : '');
+            [['x', at[0] - 9], ['y', at[1] - 19], ['width', 18], ['height', 18]].forEach(function (a) { icon.setAttribute(a[0], a[1]); });
             wheel.append(segment(i * 30, i * 30 + 30, 128, 180, i === s.moonRashi ? 'slice on' : 'slice'),
-                svg('text', { 'class': i === s.moonRashi ? 'rashi on' : 'rashi', x: at[0], y: at[1], lang: 'ne' }, C.RASHI_NE[i]));
+                svg('text', { 'class': i === s.moonRashi ? 'rashi on' : 'rashi', x: at[0], y: Number(at[1]) + 10, lang: 'ne' }, C.RASHI_NE[i]), icon);
         }
         wheel.append(svg('circle', { 'class': 'moon-dark', cx: 200, cy: 200, r: 56 }), moonPhase(s.elongation, 56),
             body(s.sun, 'sun', 'सू'), body(s.moon, 'moon', 'चं'));
@@ -266,6 +268,18 @@
         });
     }
     showTool();
+
+    // Tools that share a tab: each button shows the view it names.
+    document.querySelectorAll('.views').forEach(function (group) {
+        group.addEventListener('click', function (event) {
+            var chosen = event.target.closest('button');
+            if (!chosen) return;
+            group.querySelectorAll('button').forEach(function (button) {
+                button.setAttribute('aria-pressed', button === chosen);
+                $(button.dataset.view).hidden = button !== chosen;
+            });
+        });
+    });
     window.addEventListener('hashchange', function () { showTool(); window.scrollTo(0, 0); });
 
     [['ad', convertAD], ['bs', convertBS]].forEach(function (pair) {

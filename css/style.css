@@ -87,7 +87,7 @@ figure { margin: 0; }
 .sky text { text-anchor: middle; dominant-baseline: central; font-weight: 700; }
 .slice { fill: #1a473d; stroke: var(--pine); stroke-width: 2; }
 .slice.on { fill: #f0c566; }
-.rashi { fill: #e3ece8; font-size: 16px; }
+.rashi { fill: #e3ece8; font-size: 14px; }
 .rashi.on { fill: var(--pine); }
 .moon-dark { fill: #0b261f; }
 .moon-lit { fill: #f3efe2; }
@@ -96,6 +96,19 @@ figure { margin: 0; }
 .sun text, .moon text { fill: #17211e; font-size: 14px; }
 .converter, .calendar, .rashi-finder { background: #fff; border-radius: .5rem; padding: 1.5rem; }
 .converter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 1rem; }
+.converter h3 { font-size: 1.125rem; margin-bottom: .75rem; }
+.converter .field select { display: block; width: 100%; }
+.converter-grid > * { min-width: 0; }
+.converter-grid > div > output { margin-top: 0; }
+.form-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.span-dates { display: grid; gap: 1.25rem; }
+.result-list { margin: .75rem 0 0; }
+.result-list div { display: grid; grid-template-columns: 7rem 1fr; align-items: center; border-top: 1px solid var(--line); padding: .4rem 0; min-height: 2.75rem; }
+.result-list dt { color: var(--muted); }
+.result-list dd { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 0; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.result-list .copy { flex: none; font-size: .875rem; min-height: 2rem; padding: .1rem .6rem; }
+#zone-also { margin-top: 1rem; }
+#zone-also summary { cursor: pointer; color: var(--link); font-weight: 700; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; font-weight: 700; margin-bottom: .5rem; }
 .fields { display: grid; grid-template-columns: 1fr 1.7fr .8fr; gap: .75rem; }
@@ -187,6 +200,47 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .kundali details table { margin: .5rem 0 .5rem 1.1rem; width: calc(100% - 1.1rem); }
 .kundali tr.now { background: #dcebe4; }
 
+/* Rashi icons */
+.rashi-icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.25em; }
+.rashi-icon.medal { flex: none; width: 4rem; height: 4rem; padding: .9rem; border-radius: 50%; background: var(--pine); color: #f0c566; }
+.sky .rashi-icon { display: inline; max-width: none; margin: 0; stroke: #f0c566; }
+.sky .rashi-icon.on { stroke: var(--pine); }
+.uni-table .rashi-icon { margin-right: .5rem; color: var(--link); }
+.rashi-icons { display: flex; gap: .5rem; margin-bottom: .75rem; }
+.signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.signs > div { display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: .5rem; background: var(--tint); }
+.signs small, .signs strong { display: block; line-height: 1.4; }
+.signs small { color: var(--muted); }
+.signs strong { font-size: 1.25rem; }
+.rashi-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.rashi-picker label { position: relative; display: grid; justify-items: center; padding: .7rem .25rem .5rem; border-radius: .5rem; background: var(--tint); color: var(--pine); line-height: 1.3; cursor: pointer; }
+.rashi-picker label:hover { background: var(--line); }
+.rashi-picker label:has(:checked) { background: var(--pine); color: #f0c566; }
+.rashi-picker label:has(:focus-visible) { outline: 3px solid #d99a2b; outline-offset: 2px; }
+.rashi-picker input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.rashi-picker .rashi-icon { width: 2rem; height: 2rem; margin-bottom: .3rem; }
+.rashi-picker span { font-weight: 700; }
+
+/* Buttons that switch views inside a tab */
+.views { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.views button { background: #fff; }
+.views button:hover { background: var(--line); }
+.views [aria-pressed="true"] { background: var(--pine); color: #fff; }
+
+/* Milan */
+.milan { background: #fff; border-radius: .5rem; padding: 1.5rem; }
+.milan-people { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; }
+.milan-people h3 { font-size: 1.25rem; margin-bottom: .75rem; }
+.milan-people .field { margin-bottom: .75rem; }
+.milan-people .field select { display: block; width: 100%; }
+.milan-score { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-bottom: 1.5rem; padding: 1.25rem 1.5rem; border-radius: .5rem; background: var(--pine); color: #fff; }
+.milan-score strong { font-size: 2.5rem; line-height: 1; white-space: nowrap; }
+.milan-score div { flex: 1 1 15rem; }
+.milan-score h3 { margin-bottom: .25rem; }
+.milan-score p { margin: 0; }
+.milan-notes p { margin: .75rem 0 0; }
+.milan-note { margin: 1.5rem 0 0; }
+
 /* Kundali reading */
 .kundali .reading { background: var(--tint); border-radius: .5rem; padding: 1.5rem; }
 .reading:focus, .conclusion:focus { outline: none; }
@@ -236,6 +290,40 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .verse .stanza:not(:last-child) { margin-bottom: .6rem; }
 .mantra .latin { font-style: italic; }
 .mantra .when { color: var(--muted); font-size: .9375rem; }
+.pictured { overflow: hidden; }
+.pictured > svg { display: block; width: calc(100% + 2.5rem); margin: -1.25rem -1.25rem 1.25rem; }
+.puja-facts { margin: 1rem 0 0; }
+.puja-facts div { display: grid; grid-template-columns: 7rem 1fr; border-top: 1px solid var(--line); padding: .35rem 0; }
+.puja-facts dt { color: var(--muted); }
+.puja-facts dd { margin: 0; }
+.mandala { display: grid; grid-template-columns: minmax(0, 20rem) 1fr; gap: 1.5rem 2rem; align-items: center; margin-bottom: 1.5rem; }
+.mandala svg { display: block; width: 100%; }
+.mandala h3 { margin: 0 0 .5rem; }
+.puja-item { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.25rem; align-items: center; }
+.puja-item svg { display: block; width: 100%; padding: .6rem; border-radius: .5rem; background: #fff; }
+.puja-item p { margin: .35rem 0 0; }
+.samagri-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-bottom: 1.5rem; }
+.samagri-tiles button { display: grid; justify-items: center; align-content: start; font: inherit; line-height: 1.3; color: var(--ink); background: var(--tint); border: 0; border-radius: .5rem; padding: .75rem .4rem .6rem; cursor: pointer; }
+.samagri-tiles button:hover { background: var(--line); }
+.samagri-tiles [aria-pressed="true"] { background: var(--pine); color: #fff; }
+.samagri-tiles svg { width: 4rem; height: 4rem; padding: .4rem; margin-bottom: .4rem; border-radius: 50%; background: #fff; }
+.samagri-tiles span { font-weight: 700; }
+.graha-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 1rem; }
+.puja-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr)); gap: 1rem; }
+.samagri-head { display: grid; grid-template-columns: 10rem 1fr; gap: 1.75rem; align-items: center; background: var(--tint); border-radius: .5rem; padding: 1.5rem; }
+.samagri-head > svg { display: block; width: 100%; padding: 1rem; border-radius: .5rem; background: #fff; }
+.samagri-head h3 { margin: 0; font-size: 1.5rem; }
+.samagri-head p { margin: .25rem 0 0; }
+.samagri-head .plain { background: #fff; }
+.samagri-head .plain:hover { background: var(--line); }
+.samagri-head .samagri-count { margin-top: .75rem; font-weight: 700; }
+.samagri-lists { columns: 2; column-gap: 2.5rem; margin-top: 1.5rem; }
+.samagri-lists fieldset { margin-bottom: 1.5rem; }
+.samagri-lists legend { font-size: 1.125rem; break-after: avoid; }
+.samagri-lists label { display: flex; gap: .75rem; align-items: baseline; padding: .4rem 0; border-top: 1px solid var(--line); cursor: pointer; break-inside: avoid; }
+.samagri-lists input { flex: none; width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; accent-color: var(--link); transform: translateY(.15rem); }
+.samagri-lists label:has(:checked) { color: var(--muted); text-decoration: line-through; }
+.samagri-note { margin: 0; }
 .mantra-note { margin: 1.5rem 0 0; }
 .reading .mantra { background: #fff; margin: .75rem 0; }
 
@@ -394,7 +482,10 @@ footer li { margin-bottom: .35rem; }
   .site-header nav { gap: 0 1.1rem; font-size: .9375rem; }
   html { scroll-padding-top: 7rem; }
   .converter, .calendar, .rashi-finder { padding: 1rem; }
-  .kundali { padding: 1rem; }
+  .kundali, .milan { padding: 1rem; }
+  .milan-people { grid-template-columns: 1fr; }
+  #clock-form .fields { grid-template-columns: 1fr; }
+  #milan-result th, #milan-result td, #rashi-milan-result th, #rashi-milan-result td { padding-right: .4rem; font-size: .9375rem; }
   .charts { grid-template-columns: 1fr; }
   .glance { grid-template-columns: 1fr; }
   .library { padding: 1rem; }
@@ -423,6 +514,11 @@ footer li { margin-bottom: .35rem; }
   .universe { padding: 1rem; }
   #uni-stage { height: 60vh; }
   .uni-details { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .mandala { grid-template-columns: 1fr; }
+  .samagri-tiles { grid-template-columns: repeat(3, 1fr); }
+  .samagri-head { grid-template-columns: 1fr; padding: 1rem; }
+  .samagri-head > svg { width: 8rem; }
+  .samagri-lists { columns: 1; }
   .rashi-finder { gap: 1.5rem; }
   .rashi-finder output { min-height: 0; }
   .calendar-controls { width: 100%; }
@@ -436,7 +532,7 @@ footer li { margin-bottom: .35rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tarot-card { animation: none; } .tarot-back { transition: none; } }
 
 @media print {
-  .site-header, .tools, .rashi-finder, .patro h1, .kundali button { display: none; }
+  .site-header, .tools, .rashi-finder, .views, .milan, #view-puja > :not(.samagri), .samagri-tiles, .samagri .form-buttons, .patro h1, .kundali button { display: none; }
   .patro, .kundali { background: none; padding: 0; margin: 0; }
   body { font-size: 10pt; line-height: 1.4; }
   .charts { grid-template-columns: 1fr 1fr; }
@@ -452,11 +548,19 @@ footer li { margin-bottom: .35rem; }
   .reading-part > p { margin-bottom: .4rem; }
   .kundali .reading-group { margin-top: 1.25rem; break-after: avoid; }
   .planets li, .mantra { break-inside: avoid; }
+  .pictured > svg { width: 14rem; margin: 0 0 .5rem; }
   .level, .level.strong { background: none; color: var(--ink); }
   .glance > div, .mantra, .reading .mantra { padding: 0; background: none; }
   .reading a[href="#mantra"] { display: none; }
   .reading-part h4 { break-after: avoid; }
-  .badge, .conclusion { background: none; color: var(--ink); border: 1px solid var(--ink); }
+  .signs { grid-template-columns: repeat(3, 1fr); }
+  .signs > div { padding: 0; background: none; break-inside: avoid; }
+  .mantras, .samagri-head { background: none; padding: 0; }
+  .samagri-head { grid-template-columns: 6rem 1fr; }
+  .samagri-lists { columns: 2; margin-top: 1rem; }
+  .samagri-lists label { padding: .1rem 0; }
+  .samagri-lists fieldset { margin-bottom: .75rem; }
+  .badge, .conclusion, .milan-score, .rashi-icon.medal { background: none; color: var(--ink); border: 1px solid var(--ink); }
   .conclusion { padding: .75rem; margin-top: 1rem; break-inside: avoid; }
   .kundali section { margin-top: 1.25rem; }
   .kundali tr, .facts div, .kundali details:not([open]) { break-inside: avoid; }

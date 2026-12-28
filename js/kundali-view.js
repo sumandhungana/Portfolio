@@ -23,38 +23,43 @@
     function nakshatra(i) { return C.NAKSHATRA[i] + ' ' + C.NAKSHATRA_NE[i]; }
     function join(indexes, list) { return indexes.map(function (i) { return list[i]; }).join(' or '); }
 
-    // ---- Form ----
+    // ---- Form. `who` is the id prefix: birth, or bride and groom in milan.js. ----
 
-    function isBS() { return document.querySelector('[name="birth-calendar"]:checked').value === 'bs'; }
+    function isBS(who) { return document.querySelector('[name="' + who + '-calendar"]:checked').value === 'bs'; }
 
-    function fillMonths() {
-        var month = $('birth-month').value || 1;
-        $('birth-month').replaceChildren();
-        UI.fillSelect($('birth-month'), isBS() ? C.MONTHS.map(function (name, i) { return name + ' ' + C.MONTHS_NE[i]; }) : UI.AD_MONTHS, 1);
-        $('birth-month').value = month;
+    function fillMonths(who) {
+        var select = $(who + '-month'), month = select.value || 1;
+        select.replaceChildren();
+        UI.fillSelect(select, isBS(who) ? C.MONTHS.map(function (name, i) { return name + ' ' + C.MONTHS_NE[i]; }) : UI.AD_MONTHS, 1);
+        select.value = month;
     }
 
-    function readPlace() {
-        var place = PLACES[$('birth-place').value];
+    function formChanged(who, event) {
+        if (event.target.name === who + '-calendar') fillMonths(who);
+        $(who + '-other-place').hidden = $(who + '-place').value !== 'other';
+    }
+
+    function readPlace(who) {
+        var place = PLACES[$(who + '-place').value];
         if (place) return { name: place[0] + ', Nepal', lat: place[1], lon: place[2] };
-        var values = ['birth-lat', 'birth-lon', 'birth-offset'].map(function (id) { return $(id).value === '' ? NaN : Number($(id).value); });
+        var values = ['-lat', '-lon', '-offset'].map(function (id) { return $(who + id).value === '' ? NaN : Number($(who + id).value); });
         if (!(Math.abs(values[0]) <= 65 && Math.abs(values[1]) <= 180 && Math.abs(values[2]) <= 14)) return null;
         return { name: 'latitude ' + values[0] + ', longitude ' + values[1], lat: values[0], lon: values[1], offset: values[2] * 60 };
     }
 
     /** What the form holds. `problem` is set when the date can't be used. */
-    function readBirth() {
-        var date = UI.readDate('birth'), time = $('birth-time').value.split(':');
-        var birth = { place: readPlace(), minutes: time.length > 1 ? time[0] * 60 + Number(time[1]) : null };
+    function readBirth(who) {
+        var date = UI.readDate(who), time = $(who + '-time').value.split(':');
+        var birth = { place: readPlace(who), minutes: time.length > 1 ? time[0] * 60 + Number(time[1]) : null };
         if (!date.year || !date.day) {
             birth.problem = ['Enter a date of birth', 'The rashi appears here.'];
             return birth;
         }
-        birth.bs = isBS() ? date : C.toBS(date);
+        birth.bs = isBS(who) ? date : C.toBS(date);
         birth.ad = birth.bs && C.toAD(birth.bs);
         var now = C.todayAD();
         if (!birth.ad || Date.UTC(birth.ad.year, birth.ad.month - 1, birth.ad.day) > Date.UTC(now.year, now.month - 1, now.day)) {
-            birth.problem = ['Check the date', 'Enter a past date from ' + (isBS() ? '1 Baisakh 2000 BS.' : '14 April 1943.')];
+            birth.problem = ['Check the date', 'Enter a past date from ' + (isBS(who) ? '1 Baisakh 2000 BS.' : '14 April 1943.')];
         }
         return birth;
     }
@@ -71,11 +76,14 @@
     }
 
     function showRashi() {
-        var output = $('birth-result'), birth = readBirth(), known = birth.minutes !== null;
+        var output = $('birth-result'), birth = readBirth('birth'), known = birth.minutes !== null;
         if (birth.problem) return UI.showResult(output, birth.problem[0], birth.problem[1]);
 
         var chart = C.birthChart(birth.ad, birth.minutes, birth.place ? birth.place.offset : undefined);
+        var icons = el('div', 'rashi-icons');
+        chart.rashis.forEach(function (i) { icons.append(window.RashiIcon(i, 'medal')); });
         output.replaceChildren(
+            icons,
             el('strong', 'ne', chart.rashis.map(function (i) { return C.RASHI_NE[i]; }).join(' वा ') + ' राशि', 'ne'),
             el('span', 'rashi-name', join(chart.rashis, C.RASHI)),
             factList([
@@ -87,6 +95,19 @@
         if (!known) note = chart.rashis.length > 1 ? 'The Moon changed rashi that day. Add the time of birth to see which it is.' : 'The rashi was the same all day. Add the time of birth for the exact nakshatra.';
         else if (chart.nearChange) note = 'This birth is within minutes of a change, so a published almanac may differ. Ask an astrologer to confirm.';
         if (note) output.append(el('p', '', note));
+    }
+
+    /** Cards with an icon each, from rows of [label, rashi, note]. */
+    function signCards(cards) {
+        var box = el('div', 'signs');
+        cards.forEach(function (card) {
+            var node = el('div'), text = el('div');
+            text.append(el('small', '', card[0]), el('strong', '', rashi(card[1])));
+            if (card[2]) text.append(el('small', '', card[2]));
+            node.append(window.RashiIcon(card[1], 'medal'), text);
+            box.append(node);
+        });
+        return box;
     }
 
     // ---- Chart ----
@@ -234,6 +255,7 @@
         var block = readingBlock('Mantras for you', 'for your ' + (indexes.length > 1 ? 'current period and your ascendant lord' : 'ascendant lord'), []), more = el('a', '', 'See all mantras');
         indexes.forEach(function (i) { block.append(window.Mantras.card(window.Mantras.planet(i))); });
         more.href = '#mantra';
+        more.addEventListener('click', function () { document.querySelector('[data-view="view-mantras"]').click(); });
         block.append(more);
         return block;
     }
@@ -350,14 +372,19 @@
             return [g.retrograde && i < 7 ? [label, 'retrograde वक्री'] : label, rashi(g.rashi), degrees(g.degrees), nakshatra(g.nakshatra), String(g.pada), String(g.house)];
         }))));
 
-        box.replaceChildren(head, charts, readingSection(k), time, panchanga, details, graha, dashaSection(k, local));
+        var signs = signCards([
+            ['Lagna लग्न', k.lagna.rashi, 'Lord ' + both(traits.lagnaLord)],
+            ['Rashi राशि', moon.rashi, 'Lord ' + both(traits.rashiLord)],
+            ['Sun सूर्य', k.graha[0].rashi, 'Sun sign in the kundali']
+        ]);
+        box.replaceChildren(head, signs, charts, readingSection(k), time, panchanga, details, graha, dashaSection(k, local));
         box.hidden = false;
         box.focus({ preventScroll: true });
         box.scrollIntoView();
     }
 
     function generate() {
-        var birth = readBirth(), error = '';
+        var birth = readBirth('birth'), error = '';
         if (birth.problem) error = birth.problem[0] + '.';
         else if (birth.minutes === null) error = 'Enter the time of birth. The lagna depends on it.';
         else if (!birth.place) error = 'Enter the latitude (up to 65), longitude and UTC offset of the place of birth.';
@@ -367,16 +394,21 @@
         if (kundali) render(birth, kundali);
     }
 
+    // Shared with milan.js.
+    window.KundaliUI = {
+        readBirth: readBirth, fillMonths: fillMonths, formChanged: formChanged, section: section, table: table, signCards: signCards,
+        names: function (graha) { return [K.GRAHA[graha].name, K.GRAHA[graha].nameNe]; }
+    };
+
     // ---- Start ----
 
     UI.fillSelect($('birth-place'), PLACES.map(function (place) { return place[0]; }), 0);
     $('birth-place').add(new Option('Another place', 'other'));
-    fillMonths();
+    fillMonths('birth');
     showRashi();
 
     $('birth-form').addEventListener('input', function (event) {
-        if (event.target.name === 'birth-calendar') fillMonths();
-        $('other-place').hidden = $('birth-place').value !== 'other';
+        formChanged('birth', event);
         $('kundali').hidden = true; // it no longer matches the form
         $('birth-error').textContent = '';
         showRashi();

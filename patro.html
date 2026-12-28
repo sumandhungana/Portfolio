@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nepali Patro, date converter and rashi finder</title>
-    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, rashi, janma kundali with a plain-language reading, bansawali (family tree), mantras, guides to the Gita, Ramayana and Vedas, tarot, and a zoomable map of the universe with planet positions.">
+    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, time zone and Unix timestamp converter, age calculator, rashi, janma kundali with a plain-language reading, kundali and rashi milan, bansawali (family tree), mantras, puja samagri lists, guides to the Gita, Ramayana and Vedas, tarot, and a zoomable map of the universe with planet positions.">
     <link rel="canonical" href="https://sumandhungana.com.np/patro.html">
     <meta property="og:title" content="Nepali Patro, date converter and rashi finder">
     <meta property="og:description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
@@ -79,7 +79,13 @@
             </section>
 
             <section class="panel" id="converter" aria-label="Date converter">
-                <div class="converter">
+                <div class="views" role="group" aria-label="Date and time tools">
+                    <button type="button" class="plain" data-view="view-date" aria-pressed="true">Date</button>
+                    <button type="button" class="plain" data-view="view-zone" aria-pressed="false">Time zone</button>
+                    <button type="button" class="plain" data-view="view-unix" aria-pressed="false">Unix timestamp</button>
+                    <button type="button" class="plain" data-view="view-span" aria-pressed="false">Age and days</button>
+                </div>
+                <div class="converter" id="view-date">
                     <h2>Date converter</h2>
                     <div class="converter-grid">
                         <form id="ad-form" novalidate>
@@ -106,9 +112,95 @@
                         </form>
                     </div>
                 </div>
+
+                <div class="converter" id="view-zone" hidden>
+                    <h2>Time zone converter</h2>
+                    <form class="converter-grid" id="zone-form" novalidate>
+                        <div>
+                            <label class="field">Date and time <input id="zone-time" type="datetime-local"></label>
+                            <label class="field">From <select id="zone-from"></select></label>
+                            <label class="field">To <select id="zone-to"></select></label>
+                            <div class="form-buttons">
+                                <button type="button" class="plain" id="zone-swap">Swap</button>
+                                <button type="button" class="plain" id="zone-now">Use current time</button>
+                            </div>
+                        </div>
+                        <div>
+                            <output id="zone-result" for="zone-time zone-from zone-to"></output>
+                            <details id="zone-also">
+                                <summary>Same moment in other places</summary>
+                                <dl class="result-list" id="zone-list"></dl>
+                            </details>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="converter" id="view-unix" hidden>
+                    <h2>Unix timestamp converter</h2>
+                    <div class="converter-grid">
+                        <form id="stamp-form" novalidate>
+                            <h3>Timestamp to date</h3>
+                            <label class="field">Timestamp <input id="unix-stamp" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+                            <div class="form-buttons"><button type="button" class="plain" id="stamp-now">Use current time</button></div>
+                            <output id="unix-result" for="unix-stamp"></output>
+                            <dl class="result-list" id="unix-list"></dl>
+                        </form>
+                        <form id="clock-form" novalidate>
+                            <h3>Date to timestamp</h3>
+                            <div class="fields two-equal">
+                                <label>Date and time <input id="unix-time" type="datetime-local" step="1"></label>
+                                <label>Time zone <select id="unix-zone"></select></label>
+                            </div>
+                            <div class="form-buttons"><button type="button" class="plain" id="clock-now">Use current time</button></div>
+                            <output id="stamp-result" for="unix-time unix-zone"></output>
+                            <dl class="result-list" id="stamp-list"></dl>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="converter" id="view-span" hidden>
+                    <h2>Age and days between dates</h2>
+                    <form class="converter-grid" id="span-form" novalidate>
+                        <div>
+                            <fieldset class="calendar-choice">
+                                <legend>Calendar</legend>
+                                <label><input type="radio" name="span-calendar" value="bs" checked> Nepali (BS)</label>
+                                <label><input type="radio" name="span-calendar" value="ad"> English (AD)</label>
+                            </fieldset>
+                            <div class="span-dates">
+                                <fieldset>
+                                    <legend>Start or date of birth</legend>
+                                    <div class="fields">
+                                        <label>Year <input id="start-year" type="number" inputmode="numeric"></label>
+                                        <label>Month <select id="start-month"></select></label>
+                                        <label>Day <input id="start-day" type="number" inputmode="numeric" min="1" max="32"></label>
+                                    </div>
+                                </fieldset>
+                                <fieldset>
+                                    <legend>End</legend>
+                                    <div class="fields">
+                                        <label>Year <input id="end-year" type="number" inputmode="numeric"></label>
+                                        <label>Month <select id="end-month"></select></label>
+                                        <label>Day <input id="end-day" type="number" inputmode="numeric" min="1" max="32"></label>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                        <div>
+                            <output id="span-result"></output>
+                            <dl class="result-list" id="span-list"></dl>
+                        </div>
+                    </form>
+                </div>
             </section>
 
             <section class="panel" id="rashi" aria-label="Rashi and Kundali">
+                <div class="views" role="group" aria-label="Rashi and Kundali tools">
+                    <button type="button" class="plain" data-view="view-kundali" aria-pressed="true">Rashi and Kundali</button>
+                    <button type="button" class="plain" data-view="view-milan" aria-pressed="false">Kundali milan</button>
+                    <button type="button" class="plain" data-view="view-rashi-milan" aria-pressed="false">Rashi milan</button>
+                </div>
+                <div id="view-kundali">
                 <div class="rashi-finder">
                     <div>
                         <h2>Rashi and Janma Kundali</h2>
@@ -129,7 +221,7 @@
                                 <label>Time of birth <input id="birth-time" type="time"></label>
                                 <label>Place of birth <select id="birth-place"></select></label>
                             </div>
-                            <div class="fields" id="other-place" hidden>
+                            <div class="fields" id="birth-other-place" hidden>
                                 <label>Latitude <input id="birth-lat" type="number" step="any" placeholder="27.72"></label>
                                 <label>Longitude <input id="birth-lon" type="number" step="any" placeholder="85.32"></label>
                                 <label>UTC offset <input id="birth-offset" type="number" step="any" placeholder="5.75"></label>
@@ -141,6 +233,31 @@
                     <output id="birth-result" for="birth-year birth-month birth-day birth-time"></output>
                 </div>
                 <div class="kundali" id="kundali" tabindex="-1" hidden></div>
+                </div>
+                <div id="view-milan" hidden>
+                    <form class="milan" id="milan-form" novalidate>
+                        <h2>Kundali milan <span lang="ne">कुण्डली मिलान</span></h2>
+                        <p>Enter both births to compare them by the 36 guna and check Mangal dosha. Nothing you enter leaves your browser.</p>
+                        <div class="milan-people">
+                            <div id="milan-bride" role="group" aria-labelledby="bride-title"><h3 id="bride-title">Bride <span lang="ne">वधू</span></h3></div>
+                            <div id="milan-groom" role="group" aria-labelledby="groom-title"><h3 id="groom-title">Groom <span lang="ne">वर</span></h3></div>
+                        </div>
+                        <button class="generate" type="submit">Match kundali</button>
+                        <p class="form-error" id="milan-error" role="alert"></p>
+                    </form>
+                    <div class="kundali" id="milan-result" tabindex="-1" hidden></div>
+                </div>
+                <div id="view-rashi-milan" hidden>
+                    <div class="milan">
+                        <h2>Rashi milan <span lang="ne">राशि मिलान</span></h2>
+                        <p>A quick match when you know only the rashi of each person. Choose one for each.</p>
+                        <div class="milan-people">
+                            <fieldset><legend>Bride <span lang="ne">वधू</span></legend><div class="rashi-picker" id="rashi-bride"></div></fieldset>
+                            <fieldset><legend>Groom <span lang="ne">वर</span></legend><div class="rashi-picker" id="rashi-groom"></div></fieldset>
+                        </div>
+                    </div>
+                    <div class="kundali" id="rashi-milan-result" aria-live="polite" hidden></div>
+                </div>
             </section>
 
             <section class="panel" id="bansawali" aria-label="Bansawali">
@@ -194,13 +311,22 @@
                 </dialog>
             </section>
 
-            <section class="panel" id="mantra" aria-label="Mantra">
-                <div class="mantras">
+            <section class="panel" id="mantra" aria-label="Mantra and puja">
+                <div class="views" role="group" aria-label="Mantra and puja">
+                    <button type="button" class="plain" data-view="view-mantras" aria-pressed="true">Mantras</button>
+                    <button type="button" class="plain" data-view="view-puja" aria-pressed="false">Puja and samagri</button>
+                </div>
+                <div class="mantras" id="view-mantras">
                     <h2>Mantra <span lang="ne">मन्त्र</span></h2>
                     <div id="mantra-categories" role="group" aria-label="Categories"></div>
                     <p id="mantra-intro" aria-live="polite"></p>
                     <div id="mantra-list"></div>
                     <p class="meta mantra-note">Mantras are commonly repeated 3, 11 or 108 times. Wording and custom vary between families, so follow your guru or priest where they differ.</p>
+                </div>
+                <div class="mantras" id="view-puja" hidden>
+                    <h2>Puja and samagri <span lang="ne">पूजा सामग्री</span></h2>
+                    <p>Choose a puja to see what to prepare. In the ceremony lists, tick things off as you collect them.</p>
+                    <div class="samagri" id="samagri"></div>
                 </div>
             </section>
 
@@ -298,9 +424,15 @@
     <script src="lib/astronomy/astronomy.browser.min.js"></script>
     <script src="js/kundali.js"></script>
     <script src="js/kundali-reading.js"></script>
+    <script src="js/rashi-icons.js"></script>
     <script src="js/patro.js"></script>
+    <script src="js/time-converter.js"></script>
     <script src="js/kundali-view.js"></script>
+    <script src="js/milan.js"></script>
+    <script src="js/puja-art.js"></script>
+    <script src="js/mantra-art.js"></script>
     <script src="js/mantras.js"></script>
+    <script src="js/samagri.js"></script>
     <script src="js/library.js"></script>
     <script src="js/tarot.js"></script>
     <script src="js/bansawali.js"></script>

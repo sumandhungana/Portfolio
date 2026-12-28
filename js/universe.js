@@ -558,7 +558,7 @@
         rows.forEach(function (row) {
             var body = row.body, lon = longitude(body, now), rashi = Math.floor(lon / 30);
             var back = body.kind === 'planet' && norm(longitude(body, now + DAY / 4) - longitude(body, now - DAY / 4)) > 180;
-            row.cells[0].replaceChildren(C.RASHI[rashi] + ' ', el('span', '', C.RASHI_NE[rashi], 'ne'), ' ' + Math.floor(lon % 30) + '°' + (back ? ', retrograde' : ''));
+            row.cells[0].replaceChildren(window.RashiIcon(rashi), C.RASHI[rashi] + ' ', el('span', '', C.RASHI_NE[rashi], 'ne'), ' ' + Math.floor(lon % 30) + '°' + (back ? ', retrograde' : ''));
             row.cells[1].textContent = distance(size(sub(body.pos, EARTH.pos)));
             row.cells[2].textContent = body === SUN ? '' : distance(size(body.pos));
         });

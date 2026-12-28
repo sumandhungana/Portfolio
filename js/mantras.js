@@ -90,10 +90,12 @@
             ['Ketu केतु', ['पलाशपुष्पसङ्काशं तारकाग्रहमस्तकम् ।', 'रौद्रं रौद्रात्मकं घोरं तं केतुं प्रणमाम्यहम् ॥'], 'Palasha-pushpa-sankasham, taraka-graha-mastakam, raudram raudratmakam ghoram, tam ketum pranamamy aham', 'I bow to Ketu, red as the palash flower, head of stars and planets, fierce and awe-inspiring.', 'Often Tuesday. Short form: ॐ केतवे नमः']
         ] }
     ];
+    var PLANETS = CATEGORIES.find(function (category) { return category.name === 'Nine planets'; });
 
     function card(mantra) {
-        var node = el('article', 'mantra'), verse = el('p', 'verse', undefined, 'sa');
+        var node = el('article', 'mantra pictured'), art = window.MantraArt(mantra[0]), verse = el('p', 'verse', undefined, 'sa');
         mantra[1].forEach(function (line) { verse.append(el('span', line.slice(-1) === '॥' ? 'stanza' : '', line)); });
+        if (art) node.append(art);
         node.append(el('h4', '', mantra[0]), verse, el('p', 'latin', mantra[2]), el('p', '', mantra[3]), el('p', 'when', mantra[4]));
         return node;
     }
@@ -115,5 +117,5 @@
     show(0);
 
     // The kundali reading shows the mantra of a graha, Sun to Ketu.
-    window.Mantras = { card: card, planet: function (i) { return CATEGORIES[CATEGORIES.length - 1].mantras[i]; } };
+    window.Mantras = { card: card, planet: function (i) { return PLANETS.mantras[i]; } };
 })();
