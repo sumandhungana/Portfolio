@@ -80,9 +80,6 @@ dl.rows > * { padding: .75rem 0; }
 .tools a[aria-current] { background: var(--pine); color: #fff; }
 figure { margin: 0; }
 .panel { scroll-margin-top: 100vh; } /* keeps the title and tabs in view when a tool is opened by link */
-.about-data { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
-.about-data h2 { font-size: 1.125rem; }
-.about-data p { color: var(--muted); }
 .sky { text-align: center; background: var(--pine); border-radius: .5rem; padding: 2rem 1.5rem; }
 .sky svg { display: block; width: 100%; max-width: 27rem; margin-inline: auto; }
 .sky figcaption { color: #e3ece8; margin-top: 1.25rem; text-wrap: balance; }
@@ -346,6 +343,37 @@ dialog h3 { margin-bottom: 1rem; overflow-wrap: anywhere; }
 .rashi-finder dt { color: var(--muted); }
 .rashi-finder dd { margin: 0; }
 
+/* Universe */
+.universe { background: #fff; border-radius: .5rem; padding: 1.5rem; }
+#uni-stops { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+#uni-stage { position: relative; height: min(40rem, 72vh); border-radius: .5rem; overflow: hidden; background: #060a14; }
+#uni-stage:fullscreen { height: 100%; border-radius: 0; }
+#uni-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#uni-canvas:active { cursor: grabbing; }
+#uni-canvas:focus-visible { outline-offset: -3px; }
+#uni-scale { position: absolute; left: 1rem; top: .75rem; margin: 0; color: #cdd6e6; font-size: .9375rem; pointer-events: none; }
+.uni-zoom { position: absolute; right: .75rem; bottom: .75rem; display: flex; gap: .4rem; }
+.uni-zoom button { font: inherit; font-weight: 700; color: #fff; background: #26324a; border: 0; border-radius: .375rem; min-width: 2.75rem; min-height: 2.75rem; padding: .35rem .8rem; cursor: pointer; }
+.uni-zoom button:hover { background: #3a4a69; }
+.uni-time { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: 1rem; }
+.uni-time .generate { margin: 0; min-width: 6rem; }
+.uni-time label { color: var(--muted); font-size: .9375rem; }
+.uni-time select, .uni-time input { display: block; }
+#uni-when { margin: 0 0 .5rem; font-variant-numeric: tabular-nums; }
+.uni-details { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 2.5rem; margin-top: 2rem; }
+#uni-goto { display: block; width: 100%; }
+#uni-name { margin: 1.25rem 0 .5rem; }
+#uni-facts { margin: 0; }
+#uni-facts div { display: grid; grid-template-columns: 7rem 1fr; border-top: 1px solid var(--line); padding: .4rem 0; }
+#uni-facts dt { color: var(--muted); }
+#uni-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.uni-table { overflow-x: auto; margin-top: .75rem; }
+.uni-table table { width: 100%; border-collapse: collapse; }
+.uni-table th, .uni-table td { text-align: left; border-top: 1px solid var(--line); padding: .3rem 1rem .3rem 0; white-space: nowrap; }
+.uni-table thead th { border-top: 0; color: var(--muted); font-weight: 500; }
+.uni-table .number { font-variant-numeric: tabular-nums; }
+.uni-note { margin: 1.5rem 0 0; }
+
 /* Footer */
 footer { background: var(--pine); color: #e3ece8; padding: 4rem 0; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem 4rem; }
@@ -392,6 +420,9 @@ footer li { margin-bottom: .35rem; }
   #tarot-spread { gap: .75rem; }
   .tarot:has(#tarot-deck[hidden]) #tarot-spread { grid-template-columns: 1fr; gap: 1.25rem; }
   .tarot:has(#tarot-deck[hidden]) #tarot-spread li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
+  .universe { padding: 1rem; }
+  #uni-stage { height: 60vh; }
+  .uni-details { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .rashi-finder { gap: 1.5rem; }
   .rashi-finder output { min-height: 0; }
   .calendar-controls { width: 100%; }
@@ -410,7 +441,7 @@ footer li { margin-bottom: .35rem; }
   body { font-size: 10pt; line-height: 1.4; }
   .charts { grid-template-columns: 1fr 1fr; }
   .bansawali { padding: 0; }
-  .bansawali button, .ban-intro, #ban-family, #ban-status, .patro:has(#bansawali:not([hidden])) .about-data { display: none; }
+  .bansawali button, .ban-intro, #ban-family, #ban-status { display: none; }
   #ban-facts { display: grid; margin-bottom: 1rem; }
   .family-tree { overflow: visible; }
   .person { padding: .25rem 0; break-inside: avoid; }
@@ -431,5 +462,4 @@ footer li { margin-bottom: .35rem; }
   .kundali tr, .facts div, .kundali details:not([open]) { break-inside: avoid; }
   .kundali h3 { break-after: avoid; }
   .kundali th, .kundali td, .kundali details, .facts div { padding-top: .2rem; padding-bottom: .2rem; }
-  .about-data { margin-top: 1rem; break-inside: avoid; }
 }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nepali Patro, date converter and rashi finder</title>
-    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, rashi, janma kundali with a plain-language reading, bansawali (family tree), mantras, guides to the Gita, Ramayana and Vedas, and tarot.">
+    <meta name="description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, rashi, janma kundali with a plain-language reading, bansawali (family tree), mantras, guides to the Gita, Ramayana and Vedas, tarot, and a zoomable map of the universe with planet positions.">
     <link rel="canonical" href="https://sumandhungana.com.np/patro.html">
     <meta property="og:title" content="Nepali Patro, date converter and rashi finder">
     <meta property="og:description" content="Nepali calendar with tithi and public holidays, English to Nepali date converter, and rashi finder.">
@@ -47,6 +47,7 @@
                 <a href="#reading">Reading</a>
                 <a href="#tarot">Tarot</a>
                 <a href="#sky-now">Sky now</a>
+                <a href="#universe">Universe</a>
             </nav>
             <section class="panel" id="calendar" aria-label="Calendar">
                 <div class="calendar-layout">
@@ -241,11 +242,54 @@
                 </figure>
             </section>
 
-            <div class="about-data">
-                <h2>About Toyanath Patro and this data</h2>
-                <p>Toyanath Panchanga is one of Nepal’s well-known printed almanacs. Its official digital version is <a href="https://apps.apple.com/app/nepali-patro/id664588996">the Nepali Patro app</a>, and this site is not affiliated with either.</p>
-                <p>Everything here is my own astronomical calculation, not data from Toyanath Patro. It uses the Lahiri ayanamsa and counts ghadi and pala from sunrise. A printed almanac may use other methods and differ, so follow the almanac for rituals and sait, and ask an astrologer to confirm a kundali. Dates after 2083 BS are projections.</p>
-            </div>
+            <section class="panel" id="universe" aria-label="Universe">
+                <div class="universe">
+                    <h2>Universe <span lang="ne">ब्रह्माण्ड</span></h2>
+                    <p>Drag to turn, scroll or pinch to zoom, and select any object to fly to it.</p>
+                    <div id="uni-stops" role="group" aria-label="Jump to a scale"></div>
+                    <div id="uni-stage">
+                        <canvas id="uni-canvas" tabindex="0" role="img" aria-label="3D map of the universe. Arrow keys turn it, plus and minus zoom. Planet positions are in the table below."></canvas>
+                        <p id="uni-scale"></p>
+                        <div class="uni-zoom">
+                            <button type="button" id="uni-full">Full screen</button>
+                            <button type="button" id="uni-out" aria-label="Zoom out">−</button>
+                            <button type="button" id="uni-in" aria-label="Zoom in">+</button>
+                        </div>
+                    </div>
+                    <div class="uni-time">
+                        <button type="button" class="generate" id="uni-play">Play</button>
+                        <label>Speed <select id="uni-speed">
+                            <option value="1">Real time</option>
+                            <option value="3600">1 hour a second</option>
+                            <option value="86400" selected>1 day a second</option>
+                            <option value="604800">1 week a second</option>
+                            <option value="2629800">1 month a second</option>
+                            <option value="31557600">1 year a second</option>
+                        </select></label>
+                        <label>Date (AD) <input id="uni-date" type="date" min="1700-01-02" max="2299-12-31"></label>
+                        <button type="button" class="plain" id="uni-now">Now</button>
+                        <p id="uni-when"></p>
+                    </div>
+                    <div class="uni-details">
+                        <div>
+                            <label class="field">Go to <select id="uni-goto"></select></label>
+                            <h3 id="uni-name"></h3>
+                            <p id="uni-about"></p>
+                            <dl id="uni-facts"></dl>
+                        </div>
+                        <div>
+                            <h3>Planetary positions</h3>
+                            <div class="uni-table">
+                                <table>
+                                    <thead><tr><th scope="col">Graha</th><th scope="col">Rashi from Earth</th><th scope="col">From Earth</th><th scope="col">From the Sun</th></tr></thead>
+                                    <tbody id="uni-positions"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="meta uni-note">Planets and moons are at their calculated positions, and named stars and galaxies are at their approximate real distances. Small objects are drawn larger so you can see them. The look of each planet and galaxy, and the unnamed galaxies in the widest view, are illustrations. Rashi uses the Lahiri ayanamsa.</p>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -260,5 +304,6 @@
     <script src="js/library.js"></script>
     <script src="js/tarot.js"></script>
     <script src="js/bansawali.js"></script>
+    <script src="js/universe.js"></script>
 </body>
 </html>
