@@ -267,7 +267,7 @@
             <section class="panel" id="bansawali" aria-label="Bansawali">
                 <div class="bansawali">
                     <h2><span id="ban-title">Bansawali</span> <span lang="ne">वंशावली</span></h2>
-                    <p class="ban-intro">Record your family from the oldest known ancestor down. It is saved only in this browser, so download a backup to keep it safe or share it with relatives.</p>
+                    <p class="ban-intro">Record your family from the oldest known ancestor down. It is saved only in this browser, so download a backup to keep it safe or share it with relatives. Add brothers and sisters from the eldest down. Then open About on your own name and choose “This is me” to see what everyone is to you.</p>
                     <form id="ban-family" autocomplete="off">
                         <label>Thar (surname) <input id="ban-thar" type="text" maxlength="100"></label>
                         <label>Gotra <input id="ban-gotra" type="text" maxlength="100"></label>
@@ -283,13 +283,35 @@
                         <div class="ban-bar">
                             <p id="ban-count"></p>
                             <div>
+                                <button type="button" class="plain" id="ban-undo" disabled>Undo</button>
                                 <button type="button" class="plain" id="ban-earlier">Add earlier ancestor</button>
                                 <button type="button" class="plain" id="ban-download">Download backup</button>
                                 <button type="button" class="plain ban-open">Open a backup</button>
                                 <button type="button" class="plain" id="ban-print">Print or save as PDF</button>
                             </div>
                         </div>
+                        <p id="ban-remind" class="ban-remind" role="status"></p>
+                        <div id="ban-coming" class="ban-box" hidden><h3>Coming up <span lang="ne">आउँदै</span></h3><ul></ul></div>
+                        <div class="ban-tools">
+                            <div id="ban-views" role="group" aria-label="View">
+                                <button type="button" class="plain" data-show="list" aria-pressed="true">List</button>
+                                <button type="button" class="plain" data-show="chart" aria-pressed="false">Chart</button>
+                            </div>
+                            <label>Find a person <input type="search" id="ban-search" autocomplete="off"></label>
+                            <div id="ban-folds"><button type="button" class="plain" id="ban-close">Close branches</button> <button type="button" class="plain" id="ban-open-all">Open all</button></div>
+                        </div>
+                        <div id="ban-found"></div>
                         <ul class="family-tree" id="ban-tree"></ul>
+                        <div id="ban-chart-view" hidden>
+                            <p class="ban-intro"><button type="button" class="plain" id="ban-picture">Download as picture</button> The picture shows names and years. Ask living relatives before you post it in public.</p>
+                            <div id="ban-chart" tabindex="0" role="group" aria-label="Chart, scroll to see all of it"></div>
+                        </div>
+                        <div class="ban-pair ban-box">
+                            <h3>How are two people related? <span lang="ne">नाता</span></h3>
+                            <div class="ban-pair-fields"><label>First person <select id="pair-a"></select></label><label>Second person <select id="pair-b"></select></label></div>
+                            <div id="pair-result" aria-live="polite"></div>
+                        </div>
+                        <details class="ban-more"><summary>The family in numbers</summary><ul id="ban-numbers"></ul></details>
                     </div>
                     <p id="ban-status" role="status"></p>
                     <input id="ban-file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
@@ -298,20 +320,43 @@
                     <form id="person-form" autocomplete="off" novalidate>
                         <h3 id="person-title"></h3>
                         <label class="field">Name <input id="person-name" type="text" maxlength="100"></label>
-                        <label class="field">Husband or wife (optional) <input id="person-spouse" type="text" maxlength="200"></label>
                         <div class="fields two-equal">
-                            <label>Born, BS year (optional) <input id="person-born" type="number" inputmode="numeric" min="1"></label>
-                            <label>Died, BS year (optional) <input id="person-died" type="number" inputmode="numeric" min="1"></label>
+                            <label>Man or woman <select id="person-sex"><option value="">Not marked</option><option value="m">Man पुरुष</option><option value="f">Woman महिला</option></select></label>
+                            <label>Husband or wife (optional) <input id="person-spouse" type="text" maxlength="200"></label>
                         </div>
+                        <fieldset><legend>Born, in BS (optional)</legend><div class="fields ban-date">
+                            <label>Year <input id="person-born" type="number" inputmode="numeric" min="1"></label>
+                            <label>Month <select id="person-bornMonth"></select></label>
+                            <label>Day <input id="person-bornDay" type="number" inputmode="numeric" min="1" max="32"></label>
+                        </div></fieldset>
+                        <label class="ban-check"><input type="checkbox" id="person-dead"> Has passed away</label>
+                        <fieldset><legend>Date of death, in BS (optional)</legend><div class="fields ban-date">
+                            <label>Year <input id="person-died" type="number" inputmode="numeric" min="1"></label>
+                            <label>Month <select id="person-diedMonth"></select></label>
+                            <label>Day <input id="person-diedDay" type="number" inputmode="numeric" min="1" max="32"></label>
+                        </div></fieldset>
+                        <p class="meta">With the full date from 2000 BS on, the tithi and the next shraddha are worked out.</p>
+                        <label class="field">Lives or lived in (optional) <input id="person-place" type="text" maxlength="100"></label>
+                        <label class="field" id="person-parent-field">Child of <select id="person-parent"></select></label>
                         <label class="field">Note (optional) <input id="person-note" type="text" maxlength="300"></label>
                         <p class="form-error" id="person-error" role="alert"></p>
                         <div class="dialog-actions">
                             <button type="submit" class="generate">Save</button>
                             <button type="button" class="plain" id="person-cancel">Cancel</button>
                             <button type="button" class="plain" id="person-up">Move up</button>
+                            <button type="button" class="plain" id="person-down">Move down</button>
                             <button type="button" class="plain danger" id="person-delete">Delete</button>
                         </div>
                     </form>
+                </dialog>
+                <dialog id="about-dialog" aria-labelledby="about-title">
+                    <h3 id="about-title"></h3>
+                    <div id="about-body"></div>
+                    <div class="dialog-actions">
+                        <button type="button" class="generate" id="about-close">Close</button>
+                        <button type="button" class="plain" id="about-me">This is me</button>
+                        <button type="button" class="plain" id="about-copy">Copy three generations</button>
+                    </div>
                 </dialog>
             </section>
 
@@ -547,6 +592,7 @@
     <script src="js/tarot.js"></script>
     <script src="js/numerology.js"></script>
     <script src="js/palm.js"></script>
+    <script src="js/kinship.js"></script>
     <script src="js/bansawali.js"></script>
     <script src="js/universe.js"></script>
 </body>

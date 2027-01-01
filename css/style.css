@@ -452,6 +452,40 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .who .spouse { margin-left: .5rem; }
 .who small { display: block; color: var(--muted); font-size: .9375rem; }
 .person-actions { display: flex; gap: .35rem; }
+.person.found { background: #fdf3d8; border-radius: .375rem; }
+.tie { display: inline-block; margin-left: .5rem; padding: 0 .5rem; border-radius: .375rem; background: var(--tint); color: var(--link); font-size: .9375rem; }
+.who .fold { display: inline-block; margin-top: .25rem; min-height: 1.75rem; padding: 0 .6rem; font-size: .9375rem; }
+.ban-remind { color: var(--red); }
+.ban-remind:empty { display: none; }
+.ban-box { background: var(--tint); border-radius: .5rem; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.ban-box h3 { font-size: 1.125rem; margin-bottom: .5rem; }
+.ban-box ul, .ban-more ul { margin: 0; padding-left: 1.2rem; }
+.ban-box p { margin: .5rem 0 0; }
+.ban-tools { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+#ban-views { display: flex; gap: .5rem; }
+#ban-views [aria-pressed="true"] { background: var(--pine); color: #fff; }
+.ban-tools label { flex: 1 1 12rem; max-width: 20rem; color: var(--muted); font-size: .9375rem; }
+.ban-tools input { display: block; width: 100%; }
+#ban-found { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+#ban-found:empty { display: none; }
+#ban-found p { width: 100%; margin: 0; }
+#ban-chart { overflow: auto; max-height: 80vh; border: 1px solid var(--line); border-radius: .5rem; }
+#ban-chart svg { display: block; }
+.ban-pair { margin-top: 2rem; }
+.ban-pair-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.ban-pair-fields label { color: var(--muted); font-size: .9375rem; min-width: 0; }
+.ban-pair-fields select, #person-parent { display: block; width: 100%; }
+.ban-more summary { cursor: pointer; color: var(--link); font-weight: 700; }
+.ban-more ul { margin-top: .5rem; }
+#person-form fieldset { margin: .75rem 0; }
+#person-form legend { font-size: .9375rem; margin-bottom: .25rem; }
+.fields.ban-date { grid-template-columns: 1fr 1.5fr .8fr; }
+.ban-check { display: flex; align-items: center; gap: .5rem; }
+.ban-check input { min-height: 0; accent-color: var(--link); }
+#about-dialog h4 { margin-top: 1rem; }
+#about-dialog ol { margin: .4rem 0; padding-left: 1.3rem; }
+#about-dialog .reading-lines { margin: 0; }
+#about-dialog p { overflow-wrap: anywhere; }
 .person-actions .plain { font-size: .9375rem; min-height: 2.25rem; padding: .2rem .65rem; white-space: nowrap; }
 dialog { width: min(32rem, 100% - 2rem); border: 0; border-radius: .5rem; padding: 1.5rem; color: var(--ink); }
 dialog::backdrop { background: rgb(11 38 31 / .55); }
@@ -769,6 +803,7 @@ a.generate { display: inline-block; text-decoration: none; }
   .page-moves button { width: 100%; }
   .tarot, .bansawali, .mantras, .kundali .reading, .conclusion { padding: 1rem; }
   #ban-family { grid-template-columns: 1fr 1fr; }
+  .ban-pair-fields { grid-template-columns: 1fr; }
   .family-tree ul { margin-left: .5rem; }
   .family-tree ul > li { padding-left: 1rem; }
   .family-tree ul > li::before { width: .8rem; }
@@ -818,7 +853,9 @@ a.generate { display: inline-block; text-decoration: none; }
   body { font-size: 10pt; line-height: 1.4; }
   .charts { grid-template-columns: 1fr 1fr; }
   .bansawali { padding: 0; }
-  .bansawali button, .ban-intro, #ban-family, #ban-status { display: none; }
+  .bansawali button, .ban-intro, #ban-family, #ban-status, .ban-remind, .ban-tools, #ban-found, .ban-box, .ban-more { display: none; }
+  #ban-chart { overflow: visible; max-height: none; border: 0; }
+  #ban-chart svg { max-width: 100%; height: auto; }
   #ban-facts { display: grid; margin-bottom: 1rem; }
   .family-tree { overflow: visible; }
   .person { padding: .25rem 0; break-inside: avoid; }

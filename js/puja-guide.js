@@ -61,7 +61,7 @@
     };
 
     function after(ad, days) { var d = new Date(Date.UTC(ad.year, ad.month - 1, ad.day + days)); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; }
-    function moment(ad, at) { var sun = C.sunTimes(ad); return at === 'sunrise' ? sun.sunrise : at === 'sunset' ? sun.sunset : C.birthTime(ad, 1440); }
+    function moment(ad, at) { var sun = C.sunTimes(ad); return at === 'sunrise' ? sun.sunrise : at === 'sunset' ? sun.sunset : at === 'afternoon' ? sun.sunrise + .7 * (sun.sunset - sun.sunrise) : C.birthTime(ad, 1440); }
 
     /** The new moon nearest to a moment. */
     function newMoon(ts) {
@@ -74,20 +74,26 @@
         return C.sky(newMoon(start + 29.53 * DAY)).sunRashi === rashi ? -1 : rashi;
     }
 
-    /** The next day of a festival or a repeating day, from today: { name, ad, days }. */
+    /** The tithi around noon of a day, with the lunar month it belongs to: { index, rashi, tithi }. */
+    function tithiOf(ad) {
+        var ts = C.birthTime(ad, 720), t = C.tithiAt(ts);
+        return { index: t.index, rashi: C.sky(newMoon(ts - C.sky(ts).elongation / 12.19075 * DAY)).sunRashi, tithi: t };
+    }
+
+    /** The next day of a festival or a repeating day, from today: { name, ad, days }. key: a name, or a row like those in FESTIVAL. */
     function next(key, today) {
         for (var days = 0; days < 800; days++) {
-            var ad = after(today, days), f = FESTIVAL[key];
+            var ad = after(today, days), f = Array.isArray(key) ? key : FESTIVAL[key];
             if (key === 'monday') { if (new Date(Date.UTC(ad.year, ad.month - 1, ad.day)).getUTCDay() === 1) return { name: 'Monday', ad: ad, days: days }; continue; }
             var ts = moment(ad, f ? f[3] : 'sunrise'), i = C.tithiAt(ts).index;
             if (!f) { if (key === 'purnima' ? i === 14 : i % 15 === 10) return { name: key === 'purnima' ? 'Purnima' : 'Ekadashi', ad: ad, days: days }; continue; }
             // A short tithi can fall between two days, so the day after it counts when the tithi itself was skipped.
             var before = C.tithiAt(moment(after(ad, -1), f[3])).index, hit = i === f[2] && before !== f[2] || i === (f[2] + 1) % 30 && before === (f[2] + 29) % 30;
             if (!hit) continue;
-            if (lunarMonth(i === f[2] ? ts : ts - DAY) === f[1]) return { name: f[0], ad: ad, days: days };
+            if (lunarMonth(f[2] === 29 && i === 0 ? ts - DAY : ts) === f[1]) return { name: f[0], ad: ad, days: days };
         }
         return null;
     }
 
-    return { guide: GUIDE, next: next, FESTIVAL: FESTIVAL };
+    return { guide: GUIDE, next: next, tithiOf: tithiOf, FESTIVAL: FESTIVAL };
 });
