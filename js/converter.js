@@ -1,4 +1,4 @@
-/* The Converter page: choosing files, settings and downloads. The work is in pdf-to-word.js and image-tools.js. */
+/* The Converter page: choosing files, settings and downloads. The work is in pdf-to-word.js, pdf-editor.js and image-tools.js. */
 (function () {
     'use strict';
 
@@ -53,13 +53,63 @@
         return good;
     }
 
+    function isPdf(file) { return file.type === 'application/pdf' || /\.pdf$/i.test(file.name); }
+
+    // ---- PDF editor ----
+
+    var edit = { name: '', busy: false };
+
+    drop('edit-drop', async function (files) {
+        if (edit.busy) return;
+        var file = files[0];
+        $('edit-error').textContent = isPdf(file) ? '' : file.name + ' is not a PDF.';
+        if (!isPdf(file)) return;
+        edit.busy = true; $('edit-status').textContent = 'Opening the PDF…';
+        try {
+            var bytes = new Uint8Array(await file.arrayBuffer());
+            $('edit-drop').hidden = true; $('edit-work').hidden = false;
+            await window.PdfEditor.open(bytes);
+            edit.name = base(file.name);
+            $('edit-file').textContent = file.name + ', ' + size(file.size);
+        } catch (error) {
+            console.error(error);
+            $('edit-drop').hidden = false; $('edit-work').hidden = true;
+            $('edit-error').textContent = error.locked ? 'This PDF is protected with a password or a lock, so it cannot be edited here.' : 'This PDF could not be opened. It may be damaged.';
+        } finally { edit.busy = false; $('edit-status').textContent = ''; }
+    });
+    $('edit-other').addEventListener('click', function () {
+        if (edit.busy || (window.PdfEditor.changed() && !confirm('Your changes have not been downloaded. Open another PDF anyway?'))) return;
+        window.PdfEditor.close();
+        $('edit-work').hidden = true; $('edit-drop').hidden = false; $('edit-status').textContent = $('edit-error').textContent = '';
+        $('edit-drop').querySelector('input').focus();
+    });
+    $('edit-picture').addEventListener('change', async function (e) {
+        var good = pictures(Array.from(e.target.files), $('edit-error'));
+        e.target.value = '';
+        if (!good.length) return;
+        try { await window.PdfEditor.addPicture(good[0]); } catch (error) { console.error(error); $('edit-error').textContent = good[0].name + ' could not be opened.'; }
+    });
+    $('edit-save').addEventListener('click', async function () {
+        if (edit.busy) return;
+        edit.busy = true; $('edit-save').disabled = true; $('edit-error').textContent = ''; $('edit-status').textContent = 'Making the PDF…';
+        try {
+            var out = await window.PdfEditor.save(), name = edit.name + '-edited.pdf';
+            offer($('edit-download'), out.blob, name);
+            $('edit-download').click();
+            $('edit-status').textContent = 'Downloaded ' + name + ', ' + size(out.blob.size) + ', ' + plural(out.pages, 'page') + '.';
+        } catch (error) { console.error(error); $('edit-status').textContent = ''; $('edit-error').textContent = 'The PDF could not be made. Your changes are still here, so you can try again.'; }
+        finally { edit.busy = false; $('edit-save').disabled = false; }
+    });
+    // The tools stay in view just below the site header.
+    new ResizeObserver(function (entries) { $('edit-bar').style.top = entries[0].target.offsetHeight + 'px'; }).observe(document.querySelector('.site-header'));
+
     // ---- PDF to Word ----
 
     var word = { file: null, busy: false };
 
     drop('word-drop', function (files) {
         if (word.busy) return;
-        var file = files[0], ok = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        var file = files[0], ok = isPdf(file);
         $('word-error').textContent = ok ? '' : file.name + ' is not a PDF.';
         if (!ok) return;
         word.file = file;

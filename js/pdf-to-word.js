@@ -33,7 +33,7 @@
         var known = KNOWN.find(function (k) { return plain.indexOf(k.toLowerCase().replace(/[^a-z]/g, '')) === 0; });
         if (known === 'Helvetica') known = 'Arial';
         return {
-            font: known || (/courier|mono/i.test(real + family) ? 'Courier New' : /times|roman|serif/i.test(real + family) && !/sans/i.test(real + family) ? 'Times New Roman' : 'Arial'),
+            name: real, font: known || (/courier|mono/i.test(real + family) ? 'Courier New' : /times|roman|serif/i.test(real + family) && !/sans/i.test(real + family) ? 'Times New Roman' : 'Arial'),
             bold: /bold|black|heavy|semibd|demi/i.test(real) || !!(data.bold || data.black), italic: /italic|oblique/i.test(real) || !!data.italic
         };
     }
@@ -413,10 +413,15 @@
         return out;
     }
 
+    /** Starts opening a PDF with the letter shapes and decoders it may need. */
+    function source(lib, bytes, password) {
+        return lib.getDocument({ data: bytes.slice(), password: password || undefined, cMapUrl: LIB + 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: LIB + 'pdfjs/standard_fonts/', wasmUrl: LIB + 'pdfjs/wasm/', fontExtraProperties: true, verbosity: 0 });
+    }
+
     /** Converts a PDF. Options: `password`, `pictures` (every page as a picture) and `onPage(n, total)`. */
     async function convert(bytes, options) {
         var lib = await load(), doc = new Doc(), scanned = 0, broken = false;
-        var task = lib.getDocument({ data: bytes.slice(), password: options.password || undefined, cMapUrl: LIB + 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: LIB + 'pdfjs/standard_fonts/', wasmUrl: LIB + 'pdfjs/wasm/', fontExtraProperties: true, verbosity: 0 });
+        var task = source(lib, bytes, options.password);
         try {
             var pdf = await task.promise, pages = [];
             for (var n = 1; n <= pdf.numPages; n++) {
@@ -438,5 +443,5 @@
         } finally { task.destroy(); }
     }
 
-    window.PdfToWord = { convert: convert };
+    window.PdfToWord = { convert: convert, load: load, source: source, readText: readText, toRows: toRows }; // the PDF editor uses the last four
 })();

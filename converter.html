@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Converter: PDF to Word, image compressor, JPEG to PDF</title>
-    <meta name="description" content="Free PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <title>Converter: PDF editor, PDF to Word, image compressor, JPEG to PDF</title>
+    <meta name="description" content="Free PDF editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
     <link rel="canonical" href="https://sumandhungana.com.np/converter.html">
-    <meta property="og:title" content="Converter: PDF to Word, image compressor, JPEG to PDF">
-    <meta property="og:description" content="Free PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <meta property="og:title" content="Converter: PDF editor, PDF to Word, image compressor, JPEG to PDF">
+    <meta property="og:description" content="Free PDF editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
     <meta property="og:image" content="https://sumandhungana.com.np/img/card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -44,6 +44,7 @@
             <noscript><p>These tools need JavaScript.</p></noscript>
             <nav class="tools" aria-label="Tools">
                 <a href="#pdf-to-word">PDF to Word</a>
+                <a href="#pdf-editor">PDF Editor</a>
                 <a href="#image-compressor">Image Compressor</a>
                 <a href="#jpeg-to-pdf">JPEG to PDF</a>
             </nav>
@@ -73,6 +74,55 @@
                     <p id="word-notes"></p>
                 </div>
                 <p class="meta">Works best with PDFs made on a computer. Scanned pages are added as pictures. PDFs typed in Preeti or similar old Nepali fonts need that font installed to read correctly in Word.</p>
+            </section>
+
+            <section class="panel converter files" id="pdf-editor" aria-labelledby="edit-title" hidden>
+                <h2 id="edit-title">PDF Editor</h2>
+                <label class="drop" id="edit-drop">
+                    <input type="file" accept="application/pdf,.pdf">
+                    <strong>Choose a PDF</strong>
+                    <span>or drop it here</span>
+                </label>
+                <div id="edit-work" hidden>
+                    <div class="ed-file">
+                        <p id="edit-file" class="chosen"></p>
+                        <button type="button" class="plain" id="edit-other">Open another PDF</button>
+                    </div>
+                    <div class="ed-bar" id="edit-bar">
+                        <div class="ed-tools" id="edit-tools" role="group" aria-label="Editing tools">
+                            <button type="button" class="plain" data-mode="edit" aria-pressed="true">Edit text</button>
+                            <button type="button" class="plain" data-mode="text" aria-pressed="false">Add text</button>
+                            <label class="plain ed-pick">Add picture<input type="file" id="edit-picture" accept="image/jpeg,image/png,image/webp"></label>
+                            <button type="button" class="plain" data-mode="draw" aria-pressed="false">Draw or sign</button>
+                            <button type="button" class="plain" data-mode="mark" aria-pressed="false">Highlight</button>
+                            <button type="button" class="plain" data-mode="cover" aria-pressed="false">Cover up</button>
+                            <button type="button" class="plain" id="edit-undo" disabled>Undo</button>
+                            <button type="button" class="plain" id="edit-redo" disabled>Redo</button>
+                            <button type="button" class="generate" id="edit-save">Download PDF</button>
+                        </div>
+                        <div class="ed-tools ed-style" id="edit-style" role="group" aria-label="Style" hidden>
+                            <label class="for-text">Font <select id="edit-font"><option value="sans">Arial</option><option value="serif">Times</option><option value="mono">Courier</option></select></label>
+                            <label class="for-text">Size <input type="number" id="edit-size" min="4" max="200" step="any" inputmode="decimal"></label>
+                            <button type="button" class="plain for-text" id="edit-bold" aria-pressed="false"><b>Bold</b></button>
+                            <button type="button" class="plain for-text" id="edit-italic" aria-pressed="false"><i>Italic</i></button>
+                            <label id="edit-width-field">Thickness <input type="number" id="edit-width" min="0.5" max="30" step="any" inputmode="decimal"></label>
+                            <label>Colour <input type="color" id="edit-color"></label>
+                        </div>
+                    </div>
+                    <div class="ed-view">
+                        <p id="edit-hint" class="meta"></p>
+                        <div class="ed-tools" role="group" aria-label="Zoom">
+                            <button type="button" class="plain" id="edit-out" aria-label="Zoom out">−</button>
+                            <span id="edit-zoom">100%</span>
+                            <button type="button" class="plain" id="edit-in" aria-label="Zoom in">+</button>
+                        </div>
+                    </div>
+                    <div class="ed-pages" id="edit-pages" data-mode="edit"></div>
+                </div>
+                <p id="edit-status" class="working" role="status"></p>
+                <p id="edit-error" class="form-error" role="alert"></p>
+                <a id="edit-download" hidden></a>
+                <p class="meta">Changed lines use Arial, Times or Courier, so the letters may look a little different. Nepali text is saved as a sharp picture. Changing or covering words hides them on the page, but the old words stay inside the file and can still be found or copied, so do not use this to hide private details.</p>
             </section>
 
             <section class="panel converter files" id="image-compressor" aria-labelledby="shrink-title" hidden>
@@ -133,6 +183,7 @@
 
     <script src="js/image-tools.js"></script>
     <script src="js/pdf-to-word.js"></script>
+    <script src="js/pdf-editor.js"></script>
     <script src="js/converter.js"></script>
 </body>
 </html>
