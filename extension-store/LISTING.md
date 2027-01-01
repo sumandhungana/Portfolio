@@ -1,11 +1,13 @@
-# Chrome Web Store listing for Miti Bar
+# Store listings for Miti Bar
 
-Copy these into the [Developer Dashboard](https://chrome.google.com/webstore/devconsole).
+The same zip and description work for both stores. The sections below follow the Chrome
+[Developer Dashboard](https://chrome.google.com/webstore/devconsole); Firefox is at the end.
 
 ## Package
 
 Upload `miti-bar-1.0.0.zip`. For a later release, raise `version` in
 `extension/manifest.json`, run `node extension-store/pack.js`, and upload the new zip.
+Also update the "Download extension" link in `index.html`, `portfolio.html` and `converter.html`.
 
 ## Store listing
 
@@ -55,3 +57,18 @@ The title and short summary come from `manifest.json`.
 nothing. Then tick the certification statements after reading them.
 
 **Privacy policy**, if the dashboard asks for one: the extension collects, stores and sends no data.
+
+## Firefox
+
+Submit at [addons.mozilla.org](https://addons.mozilla.org/developers/) and choose to list it on the site.
+
+- **Package:** the same zip as Chrome.
+- **Platform:** Firefox for desktop. It has not been tested on Android.
+- **Source code:** answer No. The code is not minified, bundled or generated.
+- **Summary:** the `description` in `manifest.json`.
+- **Description and screenshots:** the same as above.
+- **Data collection:** none, already declared in the manifest.
+- **Validation:** two warnings are expected. One says Firefox ignores `service_worker`, which is there for Chrome. The other is about Firefox for Android.
+
+Do not change the add-on ID (`miti-bar@sumandhungana.com.np`) in the manifest after publishing, or
+Firefox will treat it as a different add-on.

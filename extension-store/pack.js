@@ -1,4 +1,4 @@
-/* Builds the zip to upload to the Chrome Web Store. Run: node extension-store/pack.js */
+/* Builds the zip to upload to the Chrome Web Store and addons.mozilla.org. Run: node extension-store/pack.js */
 const fs = require('fs'), path = require('path'), JSZip = require('../lib/jszip/jszip.min.js');
 
 const root = path.join(__dirname, '..'), source = path.join(root, 'extension');

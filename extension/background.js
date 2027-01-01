@@ -1,5 +1,6 @@
 /* Draws today's Nepali date on the toolbar icon and redraws it at midnight in Nepal. */
-importScripts('nepali-calendar.js', 'holidays.js', 'days.js');
+// Chrome runs this as a service worker. Firefox runs it as a page and loads these files from the manifest.
+if (typeof importScripts === 'function') importScripts('nepali-calendar.js', 'holidays.js', 'days.js');
 
 var DAY = 86400000;
 
