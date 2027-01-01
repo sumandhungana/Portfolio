@@ -368,6 +368,21 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .samagri-lists input { flex: none; width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; accent-color: var(--link); transform: translateY(.15rem); }
 .samagri-lists label:has(:checked) { color: var(--muted); text-decoration: line-through; }
 .samagri-note { margin: 0; }
+.samagri-lists.only-left label:has(:checked), .samagri-lists.only-left .samagri-line:has(:checked) { display: none; }
+.samagri-line { display: flex; align-items: center; gap: .5rem; border-top: 1px solid var(--line); break-inside: avoid; }
+.samagri-line label { flex: 1; min-width: 0; border: 0; overflow-wrap: anywhere; }
+.samagri-line .plain { flex: none; min-height: 2rem; padding: .1rem .6rem; }
+.samagri .samagri-add { display: flex; gap: .5rem; margin: .5rem 0 0; }
+.samagri .samagri-add input { flex: 1; width: auto; min-width: 0; height: auto; min-height: 2.75rem; transform: none; }
+.puja-dates { margin-top: 1.25rem; }
+.puja-dates p { margin: 0 0 .25rem; }
+.puja-care { margin-top: 1.25rem; padding: 1rem 1.25rem; border-left: 4px solid var(--red); background: var(--tint); border-radius: .25rem .5rem .5rem .25rem; }
+.puja-care ul, .puja-before { margin: .4rem 0 0; padding-left: 1.2rem; max-width: 70ch; }
+.puja-heading { margin: 2rem 0 .75rem; font-size: 1.375rem; }
+.puja-before { margin-bottom: 1rem; }
+.puja-steps { margin: .4rem 0 0; padding-left: 1.5rem; max-width: 70ch; }
+.puja-steps li { margin-bottom: .5rem; }
+.puja-steps strong::after { content: "."; }
 .mantra-note { margin: 1.5rem 0 0; }
 .reading .mantra { background: #fff; margin: .75rem 0; }
 
@@ -827,6 +842,7 @@ a.generate { display: inline-block; text-decoration: none; }
   .samagri-lists { columns: 2; margin-top: 1rem; }
   .samagri-lists label { padding: .1rem 0; }
   .samagri-lists fieldset { margin-bottom: .75rem; }
+  .samagri-add, .samagri-line .plain, .samagri .graha-cards, .samagri .graha-cards + .puja-heading { display: none; }
   .badge, .conclusion, .milan-score, .rashi-icon.medal { background: none; color: var(--ink); border: 1px solid var(--ink); }
   .conclusion { padding: .75rem; margin-top: 1rem; break-inside: avoid; }
   .kundali section { margin-top: 1.25rem; }

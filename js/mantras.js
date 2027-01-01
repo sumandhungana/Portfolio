@@ -324,5 +324,5 @@
     tabs(); refresh();
 
     // The kundali reading shows the mantra of a graha, Sun to Ketu.
-    window.Mantras = { all: ALL, needs: NEEDS, words: WORDS, weekdays: WEEKDAY, forTithi: forTithi, card: card, planet: function (i) { return PLANETS.mantras[i]; } };
+    window.Mantras = { full: fullCard, all: ALL, needs: NEEDS, words: WORDS, weekdays: WEEKDAY, forTithi: forTithi, card: card, planet: function (i) { return PLANETS.mantras[i]; } };
 })();

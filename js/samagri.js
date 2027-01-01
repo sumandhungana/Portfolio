@@ -1,8 +1,8 @@
-/* Puja: illustrated daily items, the graha puja, and a checklist for each ceremony. Ticks are saved in this browser. */
+/* Puja: illustrated daily items, the graha puja, and a checklist and guide for each ceremony. The guides are in puja-guide.js. Ticks and added items are saved in this browser. */
 (function () {
     'use strict';
 
-    var el = window.PatroUI.el, Art = window.PujaArt, KEY = 'samagri-ticks';
+    var UI = window.PatroUI, el = UI.el, Art = window.PujaArt, Guide = window.PujaGuide, C = window.NepaliCalendar, KEY = 'samagri-ticks', EXTRA = 'samagri-extra';
 
     var BASE = ['For the puja', ['Diyo and cotton wicks दियो, बत्ती', 'Ghee and oil घिउ, तेल', 'Kalash and water कलश, जल', 'Dhup and camphor धूप, कपुर', 'Achheta अक्षता', 'Abir, kesari and chandan अबिर, केसरी, चन्दन',
         'Flowers and garlands फूल, माला', 'Dubo दुबो', 'Kush कुश', 'Barley and sesame जौ, तिल', 'Betel nut and paan सुपारी, पान', 'Janai जनै', 'Panchamrit पञ्चामृत', 'Fruit and sweets फलफूल, मिठाई', 'Tapari and duna टपरी, दुना', 'Coins and dakshina भेटी, दक्षिणा']];
@@ -11,7 +11,7 @@
     // key, name, Nepali, when, about, groups of [title, items]
     var CEREMONIES = [
         ['nwaran', 'Nwaran', 'न्वारान', 'Usually on the 11th day after birth', 'The baby is given a name, chosen from the nakshatra at birth, and the home is purified.', [
-            ['Special for Nwaran', ['Panchagavya for purifying पञ्चगव्य', 'Pipal leaf to write the name on पिपलको पात', 'New clothes for the baby and mother नयाँ लुगा', 'Yellow cloth पहेँलो कपडा', 'Honey and ghee for the ritual मह, घिउ', 'Thread for the waist and wrists धागो', 'Birth date and time for the priest जन्म मिति, समय']], BASE, HOM]],
+            ['Special for Nwaran', ['Panchagavya for purifying पञ्चगव्य', 'Pipal leaf to write the name on पिपलको पात', 'New clothes for the baby and mother नयाँ लुगा', 'Yellow cloth पहेँलो कपडा', 'Honey and ghee for the priest to offer, never to feed the baby मह, घिउ', 'Thread for the waist and wrists धागो', 'Birth date and time for the priest जन्म मिति, समय']], BASE, HOM]],
         ['pasni', 'Pasni', 'पास्नी', 'Often the 5th month for a girl and the 6th for a boy', 'The baby eats rice for the first time, fed in turn by the family.', [
             ['Special for Pasni', ['Kheer खीर', 'Bowl, plate and spoon, often silver कचौरा, थाल, चम्चा', 'Gold or silver coin to feed with असर्फी वा चाँदीको सिक्का', 'New clothes and a cap for the baby नयाँ लुगा, टोपी', 'Garland for the baby माला', 'Dahi, rice and abir for tika दही, चामल, अबिर', 'Cooked dishes for the first meal परिकार', 'Book, pen, soil and jewellery for the baby to choose from किताब, कलम, माटो, गहना']], BASE]],
         ['gunyo', 'Gunyo Cholo', 'गुन्यू चोलो', 'Often at 7, 9 or 11 years', 'A girl receives her first traditional dress as she grows up.', [
@@ -34,7 +34,23 @@
         ['shraddha', 'Shraddha', 'श्राद्ध', 'On the tithi of death, and in Sorha Shraddha', 'Food, water and prayers are offered to parents and ancestors with gratitude.', [
             ['For the pinda', ['Cooked rice or barley flour भात वा जौको पिठो', 'Black sesame कालो तिल', 'Milk, curd, ghee and honey दूध, दही, घिउ, मह', 'Banana केरा', 'Jaggery or sugar सक्खर वा चिनी']],
             ['For the shraddha', ['Kush कुश', 'Barley जौ', 'Tapari and duna टपरी, दुना', 'White flowers सेतो फूल', 'Tulsi leaves तुलसीपत्र', 'White chandan श्रीखण्ड', 'Diyo, wicks and dhup दियो, बत्ती, धूप', 'Janai जनै', 'Betel nut सुपारी', 'Copper vessel and water for tarpan तामाको भाँडो, जल', 'Clean white dhoti सेतो धोती', 'Names and gotra of three generations तीन पुस्ताको नाम, गोत्र']],
-            ['To give and share', ['Rice, lentils, vegetables and salt सिधा', 'Clothes वस्त्र', 'Dakshina दक्षिणा', 'Food for the cow, crow and dog गाई, काग, कुकुरको भाग', 'Food the person liked मन पर्ने खाना']]]]
+            ['To give and share', ['Rice, lentils, vegetables and salt सिधा', 'Clothes वस्त्र', 'Dakshina दक्षिणा', 'Food for the cow, crow and dog गाई, काग, कुकुरको भाग', 'Food the person liked मन पर्ने खाना']]]],
+        ['laxmi', 'Laxmi Puja', 'लक्ष्मी पूजा', 'The evening of Kartik Aunsi, in Tihar', 'Lamps are lit across the house to welcome Lakshmi, goddess of light and plenty.', [
+            ['Special for Laxmi Puja', ['Many diyo and wicks दियो, बत्ती', 'Mustard oil or ghee तोरीको तेल, घिउ', 'Picture or statue of Lakshmi and Ganesh लक्ष्मी, गणेशको तस्बिर', 'Sayapatri and makhamali garlands सयपत्री, मखमलीको माला', 'Rice flour, red clay and colours for the path चामलको पिठो, रातो माटो, रङ', 'Coins, notes and the account book सिक्का, नोट, खाता', 'Sel roti and sweets सेल रोटी, मिठाई', 'Red cloth for the altar रातो कपडा', 'Conch and bell शङ्ख, घण्टी']], BASE]],
+        ['bhaitika', 'Bhai Tika', 'भाइटीका', 'Kartik Shukla Dwitiya, the last day of Tihar', 'Sisters put the seven-coloured tika on their brothers, and both promise to stand by each other.', [
+            ['For the tika', ['Seven colours for the tika सप्तरङ्गी टीका', 'White base for the tika सेतो टीका', 'Makhamali garland मखमलीको माला', 'Dubo garland दुबोको माला', 'Mustard oil तोरीको तेल', 'Walnuts ओखर', 'Water in a kalash जल, कलश', 'Diyo, dhup and wicks दियो, धूप, बत्ती', 'Achheta and flowers अक्षता, फूल']],
+            ['To share', ['Sel roti and sweets सेल रोटी, मिठाई', 'Masala of nuts and dried fruit मसला', 'Fruit फलफूल', 'Gift and dakshina उपहार, दक्षिणा', 'Cap for the brother टोपी']]]],
+        ['saraswati', 'Saraswati Puja', 'सरस्वती पूजा', 'Magh Shukla Panchami, called Basanta Panchami', 'Students honour the goddess of learning and music, and young children write their first letters.', [
+            ['Special for Saraswati Puja', ['Picture or statue of Saraswati सरस्वतीको तस्बिर', 'White or yellow cloth सेतो वा पहेँलो कपडा', 'White and yellow flowers सेतो, पहेँलो फूल', 'Books, notebooks and pens किताब, कापी, कलम', 'Musical instruments बाजा', 'Slate and chalk for first letters पाटी, खरी', 'White chandan श्रीखण्ड', 'Fruit and sweets फलफूल, मिठाई']], BASE]],
+        ['teej', 'Haritalika Teej', 'हरितालिका तीज', 'Bhadra Shukla Tritiya', 'Women worship Shiva and Parvati, and sing and dance together. Many also fast.', [
+            ['For the puja', ['Picture or linga of Shiva and Parvati शिव, पार्वतीको तस्बिर', 'Bel leaves बेलपत्र', 'Flowers and garlands फूल, माला', 'Diyo, wicks and dhup दियो, बत्ती, धूप', 'Panchamrit पञ्चामृत', 'Fruit and sweets फलफूल, मिठाई', 'Achheta and chandan अक्षता, चन्दन', 'Book of the story कथा पुस्तक']],
+            ['To wear and share', ['Red sari or dress रातो सारी', 'Green pote and bangles हरियो पोते, चुरा', 'Sindur and tika, for those who wear them सिन्दूर, टीका', 'Food for dar दर', 'Water and fruit for the fast पानी, फलफूल']]]],
+        ['janai', 'Janai Purnima', 'जनै पूर्णिमा', 'The full moon of Shrawan', 'The janai is changed, the protective doro is tied, and families eat kwati.', [
+            ['Special for Janai Purnima', ['New janai नयाँ जनै', 'Doro for everyone डोरो', 'Kush कुश', 'Barley and sesame जौ, तिल', 'Achheta and chandan अक्षता, चन्दन', 'Flowers and dubo फूल, दुबो', 'Panchamrit पञ्चामृत', 'Dakshina दक्षिणा']],
+            ['For kwati', ['Nine kinds of beans नौ थरी गेडागुडी', 'Jwano and ghee ज्वानो, घिउ', 'Ginger, garlic and spices अदुवा, लसुन, मसला']]]],
+        ['chhath', 'Chhath', 'छठ', 'Kartik Shukla Shashthi, over four days', 'Arghya is offered to the setting and the rising Sun, with thanks for life and health.', [
+            ['For the arghya', ['Bamboo baskets and nanglo ढाकी, नाङ्लो, सुप', 'Sugarcane उखु', 'Coconut नरिवल', 'Banana bunch केराको घरी', 'Thekuwa ठेकुवा', 'Citrus and seasonal fruit निबुवा, मौसमी फलफूल', 'Turmeric and ginger plants बेसार, अदुवाको बोट', 'Radish and sweet potato मूला, सखरखण्ड', 'Diyo and wicks दियो, बत्ती', 'Sindur सिन्दूर', 'Copper vessel for water and milk तामाको लोटा, जल, दूध']],
+            ['For Kharna', ['Rice, milk and jaggery for kheer चामल, दूध, सक्खर', 'Wheat flour and ghee गहुँको पिठो, घिउ', 'New or clean clothes सफा लुगा']]]]
     ].map(function (c) { return { key: c[0], name: c[1], ne: c[2], when: c[3], about: c[4], groups: c[5] }; });
 
     // ---- Saved ticks ----
@@ -45,7 +61,45 @@
     function save(all) {
         try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (error) { /* private window: ticks last until the page closes */ }
     }
-    var ticks = load();
+    var ticks = load(), extra = {};
+    try { extra = JSON.parse(localStorage.getItem(EXTRA)) || {}; } catch (error) { /* storage is blocked */ }
+    function keepExtra() { try { localStorage.setItem(EXTRA, JSON.stringify(extra)); } catch (error) { /* kept until the page closes */ } }
+
+    // ---- The guide below a list ----
+
+    function heading(text, ne) { var h = el('h3', 'puja-heading', text + ' '); h.append(el('span', '', ne, 'ne')); return h; }
+
+    /** The steps, mantras and cautions of a puja. */
+    function guide(key) {
+        var g = Guide.guide[key], out = [], steps = el('ol', 'puja-steps'), cards = el('div', 'graha-cards');
+        g.steps.forEach(function (s) { var li = el('li'); li.append(el('strong', '', s[0]), ' ' + s[1]); steps.append(li); });
+        out.push(heading('How it goes', 'विधि'));
+        if (g.before) { var ahead = el('ul', 'puja-before'); g.before.forEach(function (t) { ahead.append(el('li', '', t)); }); out.push(el('h4', '', 'Beforehand'), ahead, el('h4', '', 'On the day')); }
+        out.push(steps, heading('Mantras for this puja', 'मन्त्र'));
+        g.mantras.forEach(function (title) { cards.append(window.Mantras.full(window.Mantras.all.find(function (m) { return m[0] === title; }))); });
+        out.push(cards);
+        return out;
+    }
+    function careBox(key) {
+        var box = el('div', 'puja-care'), list = el('ul');
+        Guide.guide[key].care.forEach(function (t) { list.append(el('li', '', t)); });
+        box.append(el('h4', '', 'Take care'), list);
+        return box;
+    }
+
+    /** When the puja comes next, for those that follow the calendar. */
+    function dates(key) {
+        var found = (Guide.guide[key].dates || []).map(function (d) { return Guide.next(d, C.todayAD()); }).filter(Boolean);
+        if (!found.length) return null;
+        var node = el('div', 'puja-dates');
+        found.forEach(function (f) {
+            var bs = C.toBS(f.ad), line = el('p');
+            line.append(el('strong', '', 'Next ' + f.name + ': '), UI.formatAD(f.ad) + (bs ? ', ' + UI.formatBS(bs) + ' BS' : '') + (f.days === 0 ? ' (today)' : f.days === 1 ? ' (tomorrow)' : ' (in ' + f.days + ' days)'));
+            node.append(line);
+        });
+        if (found.some(function (f) { return f.name !== 'Monday'; })) node.append(el('p', 'meta', 'Worked out from the tithi in Kathmandu. Almanacs can differ by a day, so check the official date.'));
+        return node;
+    }
 
     // ---- View ----
 
@@ -60,7 +114,7 @@
     function daily() {
         var node = el('div', 'puja-items');
         node.append.apply(node, Art.items.map(itemCard));
-        return [node];
+        return [node, careBox('daily')].concat(guide('daily'));
     }
 
     function mandala() {
@@ -87,7 +141,7 @@
     function grahas() {
         var node = el('div', 'graha-cards');
         for (var i = 0; i < 9; i++) node.append(grahaCard(i));
-        return [mandala(), node];
+        return [mandala(), node, careBox('graha')].concat(guide('graha'));
     }
 
     function button(text, action) {
@@ -106,7 +160,9 @@
         function update() {
             var all = boxes(), done = all.filter(function (box) { return box.checked; });
             count.textContent = done.length ? done.length + ' of ' + all.length + ' ready' : all.length + ' items';
-            clear.hidden = !done.length;
+            clear.hidden = hide.hidden = !done.length;
+            lists.classList.toggle('only-left', hiding && done.length > 0);
+            hide.textContent = hiding ? 'Show everything' : 'Show only what is left';
             ticks[ceremony.key] = done.map(function (box) { return box.value; });
             save(ticks);
         }
@@ -115,26 +171,74 @@
             update();
         });
 
+        var hiding = false, hide = button('Show only what is left', function () { hiding = !hiding; update(); });
+
+        function row(value, text, ne) {
+            var line = el('label'), box = el('input'), words = el('span', '', text);
+            box.type = 'checkbox';
+            box.value = value;
+            box.checked = (ticks[ceremony.key] || []).indexOf(value) >= 0;
+            if (ne) words.append(el('span', '', ne, 'ne'));
+            line.append(box, words);
+            return line;
+        }
         ceremony.groups.forEach(function (group) {
             var part = el('fieldset');
             part.append(el('legend', '', group[0]));
             group[1].forEach(function (item) {
-                var row = el('label'), box = el('input'), split = item.search(/[\u0900-\u097F]/), words = el('span', '', item.slice(0, split));
-                box.type = 'checkbox';
-                box.value = group[0] + ': ' + item.slice(0, split).trim();
-                box.checked = (ticks[ceremony.key] || []).indexOf(box.value) >= 0;
-                words.append(el('span', '', item.slice(split), 'ne'));
-                row.append(box, words);
-                part.append(row);
+                var split = item.search(/[\u0900-\u097F]/);
+                part.append(row(group[0] + ': ' + item.slice(0, split).trim(), item.slice(0, split), item.slice(split)));
             });
             lists.append(part);
         });
+
+        // Things the family adds, such as an amount or an item of its own
+        var own = el('fieldset', 'samagri-own'), form = el('form', 'samagri-add'), field = el('input'), put = el('button', 'plain', 'Add');
+        own.append(el('legend', '', 'Your own items'));
+        function addRow(text) {
+            var line = row('Own: ' + text, text), remove = button('✕', function () {
+                extra[ceremony.key] = extra[ceremony.key].filter(function (t) { return t !== text; });
+                keepExtra(); holder.remove(); update(); field.focus();
+            }), holder = el('div', 'samagri-line');
+            remove.setAttribute('aria-label', 'Remove ' + text);
+            holder.append(line, remove);
+            own.insertBefore(holder, form);
+        }
+        field.type = 'text'; field.maxLength = 80; field.placeholder = 'Marigold garlands, 5'; field.setAttribute('aria-label', 'Add your own item');
+        put.type = 'submit';
+        form.append(field, put);
+        form.addEventListener('submit', function (event) {
+            var text = field.value.trim(), have = extra[ceremony.key] = extra[ceremony.key] || [];
+            event.preventDefault();
+            if (!text || have.indexOf(text) >= 0) return;
+            have.push(text); keepExtra(); addRow(text); field.value = ''; update();
+        });
+        own.append(form);
+        (extra[ceremony.key] || []).forEach(addRow);
+        lists.append(own);
+
+        /** What is still missing, as plain text for a shopkeeper or the family. */
+        function listText() {
+            return ceremony.name + ' ' + ceremony.ne + '\n' + Array.from(lists.querySelectorAll('fieldset')).map(function (part) {
+                var left = Array.from(part.querySelectorAll('label')).filter(function (line) { return !line.querySelector('input').checked; }).map(function (line) { return '- ' + line.textContent.trim(); });
+                return left.length ? '\n' + part.querySelector('legend').textContent + '\n' + left.join('\n') + '\n' : '';
+            }).join('');
+        }
+        var share = button('Share list', async function () {
+            var text = listText();
+            try {
+                if (navigator.share) { await navigator.share({ title: ceremony.name, text: text }); return; }
+                await navigator.clipboard.writeText(text);
+                share.textContent = 'Copied';
+            } catch (error) { if (error.name !== 'AbortError') share.textContent = 'Could not copy'; }
+            setTimeout(function () { share.textContent = 'Share list'; }, 2500);
+        });
         lists.addEventListener('change', update);
-        actions.append(button('Print list', function () { window.print(); }), clear);
+        actions.append(button('Print list', function () { window.print(); }), share, hide, clear);
         text.append(title, el('p', 'when', ceremony.when), el('p', '', ceremony.about), count, actions);
         head.append(Art.ceremony(ceremony.key), text);
         update();
-        return [head, lists, el('p', 'meta samagri-note', 'A starting list based on common Nepali practice. Items and amounts differ by family, region and gotra, so confirm with your purohit before buying. Ticks are saved only in this browser.')];
+        return [head, dates(ceremony.key), careBox(ceremony.key), heading('What to prepare', 'सामग्री'), lists, el('p', 'meta samagri-note', 'A starting list based on common Nepali practice. Items and amounts differ by family, region and gotra, so confirm with your purohit before buying. If something cannot be found, achheta is traditionally offered in its place. Ticks and your own items are saved only in this browser.')].filter(Boolean).concat(guide(ceremony.key));
     }
 
     /** Tiles to choose a puja, with its pictures or list below. */

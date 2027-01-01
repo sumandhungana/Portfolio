@@ -341,28 +341,28 @@
                         </ol>
                         <p>Long vowels are held for two beats: आ, ई, ऊ, ए, ओ. The sign ः is a soft breath after the vowel, and ं hums through the nose. If you make a mistake, just continue. Seed mantras such as ऐं and श्रीं, and the Gayatri in some families, are traditionally learned from a guru.</p>
                     </details>
-                    <dialog id="japa" aria-labelledby="japa-title">
-                        <h3 id="japa-title"></h3>
-                        <p id="japa-verse" class="verse" lang="sa"></p>
-                        <button type="button" id="japa-tap" aria-label="Count one">
-                            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="japa-ring" cx="60" cy="60" r="54" pathLength="1"/></svg>
-                            <strong id="japa-count"></strong><span id="japa-of"></span>
-                        </button>
-                        <p id="japa-done" role="status"></p>
-                        <p id="japa-total" class="meta"></p>
-                        <div class="dialog-actions">
-                            <label>Count to <select id="japa-goal"><option>3</option><option>11</option><option>21</option><option>27</option><option>54</option><option selected>108</option></select></label>
-                            <button type="button" class="plain" id="japa-undo">Take one back</button>
-                            <button type="button" class="generate" id="japa-close">Finish</button>
-                        </div>
-                    </dialog>
                     <p class="meta mantra-note">Mantras are commonly repeated 3, 11 or 108 times. Wording and custom vary between families, so follow your guru or priest where they differ. Mantras support you, and do not replace a doctor. Saved mantras and counts stay in this browser.</p>
                 </div>
                 <div class="mantras" id="view-puja" hidden>
                     <h2>Puja and samagri <span lang="ne">पूजा सामग्री</span></h2>
-                    <p>Choose a puja to see what to prepare. In the ceremony lists, tick things off as you collect them.</p>
+                    <p>Choose a puja to see what to prepare, how it goes and which mantras belong to it. In the lists, tick things off as you collect them.</p>
                     <div class="samagri" id="samagri"></div>
                 </div>
+                <dialog id="japa" aria-labelledby="japa-title">
+                    <h3 id="japa-title"></h3>
+                    <p id="japa-verse" class="verse" lang="sa"></p>
+                    <button type="button" id="japa-tap" aria-label="Count one">
+                        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="japa-ring" cx="60" cy="60" r="54" pathLength="1"/></svg>
+                        <strong id="japa-count"></strong><span id="japa-of"></span>
+                    </button>
+                    <p id="japa-done" role="status"></p>
+                    <p id="japa-total" class="meta"></p>
+                    <div class="dialog-actions">
+                        <label>Count to <select id="japa-goal"><option>3</option><option>11</option><option>21</option><option>27</option><option>54</option><option selected>108</option></select></label>
+                        <button type="button" class="plain" id="japa-undo">Take one back</button>
+                        <button type="button" class="generate" id="japa-close">Finish</button>
+                    </div>
+                </dialog>
             </section>
 
             <section class="panel" id="reading" aria-label="Reading">
@@ -540,6 +540,7 @@
     <script src="js/puja-art.js"></script>
     <script src="js/mantra-art.js"></script>
     <script src="js/mantras.js"></script>
+    <script src="js/puja-guide.js"></script>
     <script src="js/samagri.js"></script>
     <script src="js/library.js"></script>
     <script src="js/tarot-cards.js"></script>
