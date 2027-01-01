@@ -715,5 +715,8 @@
         };
     }
 
-    return { read: read };
+    // kundali-deep.js builds on these.
+    var tools = { HOUSE: HOUSE, NATURE: NATURE, ADVICE: ADVICE, EXALTED: EXALTED, ordinal: ordinal, list: list, planet: planet, capital: capital, lordOf: lordOf, rajaYoga: rajaYoga, monthYear: monthYear };
+
+    return { read: read, tools: tools };
 });

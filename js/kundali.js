@@ -131,5 +131,5 @@
         };
     }
 
-    return { GRAHA: GRAHA, RASHI_LORD: RASHI_LORD, VARNA: VARNA, compute: compute };
+    return { GRAHA: GRAHA, RASHI_LORD: RASHI_LORD, VARNA: VARNA, longitude: longitude, compute: compute };
 });

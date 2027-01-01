@@ -251,8 +251,8 @@
         return row;
     }
 
-    function mantraBlock(indexes) {
-        var block = readingBlock('Mantras for you', 'for your ' + (indexes.length > 1 ? 'current period and your ascendant lord' : 'ascendant lord'), []), more = el('a', '', 'See all mantras');
+    function upayaBlock(items, indexes) {
+        var block = readingBlock('Upaya उपाय', 'remedies by tradition', items.map(function (item) { return item.text; }).concat('Sincerity matters more than expense. You do not need a costly stone or ritual. ' + (indexes.length > 1 ? 'These mantras are for your present period and your lagna lord:' : 'This mantra is for your lagna lord:'))), more = el('a', '', 'See all mantras');
         indexes.forEach(function (i) { block.append(window.Mantras.card(window.Mantras.planet(i))); });
         more.href = '#mantra';
         more.addEventListener('click', function () { document.querySelector('[data-view="view-mantras"]').click(); });
@@ -260,14 +260,28 @@
         return block;
     }
 
+    function named(items) { return items.map(function (item) { return readingBlock(item.title, item.ne, [].concat(item.text)); }); }
+
+    function timelineBlock(rows) {
+        var block = readingBlock('What comes next', 'your coming antardashas', ['Each mahadasha is divided into nine shorter periods. These are the present one and those after it.']), month = window.KundaliReading.tools.monthYear;
+        block.append(table(['Period', 'Until', 'How it runs', 'What it brings'], rows.map(function (r) {
+            var row = [[K.GRAHA[r.major].name + ' / ' + K.GRAHA[r.minor].name, K.GRAHA[r.major].nameNe + ' / ' + K.GRAHA[r.minor].nameNe + (r.now ? ' (now)' : '')], month(r.end), r.tone, r.text];
+            row.now = r.now;
+            return row;
+        })));
+        block.lastChild.classList.add('timeline');
+        return block;
+    }
+
     function showReading(node, k) {
-        var reading = window.KundaliReading.read(k, Date.now(), C.RASHI), end = el('div', 'conclusion');
+        var reading = window.KundaliReading.read(k, Date.now(), C.RASHI), deep = window.KundaliDeep.read(k, Date.now(), C.RASHI), end = el('div', 'conclusion');
         var overview = el('div', 'glance'), planets = el('details', 'planets'), list = el('ul');
         overview.append(glance('Working for you', reading.strengths), glance('Give more care to', reading.cautions));
         node.replaceChildren(
             el('h3', '', 'What your kundali says'),
             el('p', '', 'A traditional reading from your ascendant, to reflect on rather than predict.'),
             overview, el('h3', 'reading-group', 'Who you are'));
+        if (deep.caution) overview.before(el('p', 'takeaway', deep.caution));
         reading.nature.forEach(function (n, i) {
             node.append(readingBlock(i === 2 ? C.NAKSHATRA[k.graha[1].nakshatra] + ' nakshatra' : n.title, n.note, [n.text]));
         });
@@ -279,12 +293,22 @@
             block.append(el('p', 'takeaway', area.advice));
             node.append(block);
         });
-        if (reading.period) node.append(el('h3', 'reading-group', 'Where you are now'), readingBlock(reading.period.name + ' period', 'your current mahadasha', reading.period.paragraphs));
-        node.append(mantraBlock(reading.mantraFor));
+        node.append(el('h3', 'reading-group', 'Yogas and doshas'), el('p', 'reading-intro', 'Yogas are special combinations of planets, and doshas are points that ask for care. Most charts have several of both. They show their effect mainly in the periods of the planets that form them.'));
+        node.append.apply(node, deep.yogas.length ? named(deep.yogas) : [readingBlock('No classical yoga', 'योग', ['None of the yogas checked here appear in your chart. That is not a bad sign, as the houses and their lords described above matter more.'])]);
+        node.append.apply(node, deep.doshas.length ? named(deep.doshas) : [readingBlock('No dosha', 'दोष', ['Mangal dosha, Kaal Sarpa, Kemadruma and asta planets were checked, and none of them apply to you.'])]);
+        node.append(el('h3', 'reading-group', 'Purpose, work and partner'));
+        node.append.apply(node, named(deep.calling).concat(readingBlock('Navamsa', 'नवांश कुण्डली', deep.navamsa)));
+        node.append(el('h3', 'reading-group', 'Where you are now'));
+        if (reading.period) node.append(readingBlock(reading.period.name + ' period', 'your current mahadasha', reading.period.paragraphs));
+        node.append.apply(node, named(deep.transits));
+        if (deep.timeline.length) node.append(timelineBlock(deep.timeline));
+        node.append(upayaBlock(deep.upaya, reading.mantraFor));
 
         end.append(el('h4', '', 'Conclusion'));
         reading.conclusion.forEach(function (text) { end.append(el('p', '', text)); });
+        if (deep.yogas.length) end.append(el('p', '', 'The yoga to build on is ' + deep.yogas[0].title + '. It gives most when you work with it, not when you wait for it.'));
         node.append(end);
+        node.append(el('p', 'meta reading-note', 'Houses are whole signs, and the rules are the common Parashari ones, with karakas after Jaimini. Astrologers differ on details. Astrology is a tradition, not a science, so do not use it alone for decisions about health, money or marriage.'));
 
         reading.planets.forEach(function (item) { list.append(planetRow(item)); });
         planets.append(el('summary', '', 'Planet by planet: house, lordship and strength'), list);
@@ -302,7 +326,7 @@
     });
 
     function readingSection(k) {
-        var node = section('What your kundali says', 'Your nature, career, money, love, home, health and current period, explained in plain words.'), button = el('button', 'generate', 'Generate reading');
+        var node = section('What your kundali says', 'Your nature, career, money, love, home and health, your yogas and doshas, the navamsa, today’s transits and the periods ahead, explained in plain words.'), button = el('button', 'generate', 'Generate reading');
         node.className = 'reading';
         node.tabIndex = -1;
         button.type = 'button';

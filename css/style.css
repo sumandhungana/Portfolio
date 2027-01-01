@@ -264,6 +264,9 @@ aside dd small { display: block; color: var(--muted); font-size: .875rem; }
 .opening ~ p:not(.takeaway) { color: var(--muted); }
 .kundali .reading-group { margin: 3rem 0 0; padding-bottom: .5rem; border-bottom: 2px solid var(--pine); }
 .reading-group + .reading-part { margin-top: 1.25rem; }
+.kundali .reading-intro { margin: 1rem 0 0; }
+.reading .reading-note { margin: 1.25rem 0; }
+.reading .timeline td:last-child { min-width: 16rem; white-space: normal; }
 .level { display: inline-block; margin-top: .4rem; padding: .05rem .6rem; border-radius: .375rem; background: #fff; color: var(--muted); font-size: .875rem; font-weight: 700; }
 .level.strong { background: var(--pine); color: #fff; }
 .level.care { color: var(--red); }
@@ -729,6 +732,11 @@ a.generate { display: inline-block; text-decoration: none; }
   .reading-part { display: block; }
   .reading-part > h4 { margin-bottom: .6rem; }
   .reading-lines div { grid-template-columns: 1fr; padding: .3rem 0; }
+  .timeline thead { display: none; }
+  .timeline td:nth-child(2)::before { content: "Until "; }
+  .timeline tr { display: grid; grid-template-columns: 1fr 1fr; padding: .6rem 0; border-top: 1px solid var(--line); }
+  .reading .timeline :is(th, td) { padding: 0 .5rem; border: 0; white-space: normal; }
+  .reading .timeline th, .reading .timeline td:last-child { grid-column: 1 / -1; min-width: 0; }
   .reading-lines dt { font-size: .875rem; }
   .numbers .reading { padding: 1rem; }
   #tarot-table, .numbers .reading { scroll-margin-top: 7rem; }
