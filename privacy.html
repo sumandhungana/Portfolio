@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Miti Bar privacy policy</title>
-    <meta name="description" content="Miti Bar, the Nepali calendar browser extension, does not collect, store or send any data.">
+    <title>Privacy policy: Miti Bar and sumandhungana.com.np</title>
+    <meta name="description" content="How Miti Bar and sumandhungana.com.np treat your privacy. No accounts, ads or tracking. What you type and the files you open stay on your device.">
     <link rel="canonical" href="https://sumandhungana.com.np/privacy.html">
-    <meta property="og:title" content="Miti Bar privacy policy">
-    <meta property="og:description" content="Miti Bar, the Nepali calendar browser extension, does not collect, store or send any data.">
+    <meta property="og:title" content="Privacy policy: Miti Bar and sumandhungana.com.np">
+    <meta property="og:description" content="How Miti Bar and sumandhungana.com.np treat your privacy. No accounts, ads or tracking. What you type and the files you open stay on your device.">
     <meta property="og:image" content="https://sumandhungana.com.np/img/card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -38,21 +38,71 @@
 
     <main id="main" class="patro">
         <div class="wrap">
-            <h1>Miti Bar privacy policy</h1>
-            <div class="install">
-                <p><strong>Miti Bar does not collect, store or send any data.</strong></p>
-                <p>This policy covers the Miti Bar browser extension. Last updated 1 January 2027.</p>
-                <h2>What the extension does</h2>
-                <p>It works out Nepali dates, tithi and holidays on your own device. Dates you type into the converter stay in the extension and are gone when you close it. It has no account, ads or tracking, makes no network requests, and cannot see the pages you visit.</p>
-                <h2>Permission it uses</h2>
-                <p>Miti Bar asks for one permission, <code>alarms</code>. It uses it to change the date on the toolbar icon at midnight in Nepal.</p>
-                <h2>Links and stores</h2>
-                <p>The “Full patro” link opens this website in a new tab, and only when you click it. If you install Miti Bar from a browser’s extension store, that store’s own privacy policy covers the installation.</p>
-                <h2>Changes and questions</h2>
-                <p>If this ever changes, this page will be updated first. For questions, see the <a href="portfolio.html#contact">contact details</a>.</p>
+            <div class="pv-hero">
+                <div>
+                    <h1>Privacy policy <span lang="ne">गोपनीयता नीति</span></h1>
+                    <p class="mb-lead">Your dates, files and family stay with you.</p>
+                    <p>This page covers the Miti Bar browser extension and this website. Last updated 1 January 2027.</p>
+                </div>
+                <div class="pv-scene" data-art="scene"></div>
             </div>
+
+            <ul class="mb-tiles pv-tiles">
+                <li data-art="none"><div><h3>No tracking</h3><p>No account, ads or visitor counting.</p></div></li>
+                <li data-art="cookie"><div><h3>No cookies</h3><p>Neither the extension nor this website sets any.</p></div></li>
+                <li data-art="device"><div><h3>On your device</h3><p>What you type and the files you open are not uploaded.</p></div></li>
+                <li data-art="control"><div><h3>You are in control</h3><p>See and delete what this website saved, below.</p></div></li>
+            </ul>
+
+            <div class="pv-pair">
+                <section class="install" id="extension">
+                    <h2><img src="extension/icons/48.png" alt="" width="32" height="32"> Miti Bar extension</h2>
+                    <p><strong>Miti Bar does not collect, store or send any data.</strong></p>
+                    <h3>What it does</h3>
+                    <p>It works out Nepali dates, tithi and holidays on your own device. Dates you type into the converter stay in the extension and are gone when you close it. It makes no network requests and cannot see the pages you visit.</p>
+                    <h3>Permission it uses</h3>
+                    <p>It asks for one permission, <code>alarms</code>, to change the date on the toolbar icon at midnight in Nepal.</p>
+                    <h3>Links and stores</h3>
+                    <p>The “Full patro” link opens this website in a new tab, and only when you click it. If you install Miti Bar from a browser’s extension store, that store’s own privacy policy covers the installation.</p>
+                </section>
+                <section class="install" id="website">
+                    <h2><span class="pv-badge" aria-hidden="true">SD</span> This website</h2>
+                    <p><strong>The tools work inside your browser. What you enter is not sent to me.</strong></p>
+                    <h3>Files</h3>
+                    <p>PDFs and pictures you open in the <a href="converter.html">Converter</a>, and a palm photo, are read on your device and are never uploaded.</p>
+                    <h3>Birth details</h3>
+                    <p>Names, dates, times and places of birth are used for the calculation and are not saved. They are gone when you close the page.</p>
+                    <h3>What is saved</h3>
+                    <p>Some things are kept in your own browser so you can come back to them, such as your family tree, calendar notes and place in a book. Until you close the tab, the site also remembers which part of a tool you had open.</p>
+                </section>
+            </div>
+
+            <section class="install pv-block" id="pv-saved" hidden>
+                <h2>Saved in this browser now</h2>
+                <p>Only you can see this list. It is read from your own browser.</p>
+                <ul id="pv-list"></ul>
+                <p id="pv-empty">Nothing is saved here.</p>
+                <p id="pv-status" role="status" tabindex="-1"></p>
+                <p class="meta">To keep the family tree, download a backup in <a href="index.html#bansawali">Bansawali</a> first. Clearing your browser’s data deletes all of these.</p>
+            </section>
+
+            <section class="install pv-block" id="others">
+                <h2>Who else is involved</h2>
+                <ul class="pv-others">
+                    <li data-art="letters"><div><strong>Google Fonts</strong> The letters on this website come from Google. When a page loads, Google receives your internet address and browser type, as with any file from the web. See <a href="https://fonts.google.com/faq#privacy">Google Fonts and privacy</a>.</div></li>
+                    <li data-art="server"><div><strong>GitHub Pages</strong> This website is hosted by GitHub, which <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">keeps visitors’ internet addresses for security</a>. I do not receive them. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</div></li>
+                    <li data-art="link"><div><strong>Links</strong> Links to other websites, such as GitHub and LinkedIn, open only when you click them. Their own policies apply there.</div></li>
+                    <li data-art="mail"><div><strong>Messages</strong> The contact form opens your own email app. I receive only what you choose to send, and use it only to reply.</div></li>
+                </ul>
+            </section>
+
+            <section class="install pv-block" id="changes">
+                <h2>Changes and questions</h2>
+                <p>If any of this changes, this page will be updated first. For questions, see the <a href="portfolio.html#contact">contact details</a>.</p>
+            </section>
         </div>
     </main>
+    <script src="js/privacy.js"></script>
     <script src="js/ux.js"></script>
 </body>
 </html>

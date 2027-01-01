@@ -1423,3 +1423,29 @@ a.generate { display: inline-block; text-decoration: none; }
 .install-phone { font-weight: 700; }
 
 @media (max-width: 24rem) { .calendar-bar .calendar-controls { grid-template-columns: repeat(6, minmax(0, 1fr)); } .calendar-bar .calendar-controls > select { grid-column: span 3; } .calendar-bar .calendar-controls > button { grid-column: span 2; } }
+
+/* Privacy page */
+.pv-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: 1rem 2rem; margin-bottom: .75rem; }
+.patro .pv-hero h1 { margin-bottom: .4rem; } .pv-hero p:last-child { margin: 0; }
+.pv-scene { height: 9.5rem; border-radius: .6rem; overflow: hidden; }
+.pv-scene svg { display: block; width: 100%; height: 100%; }
+.pv-tiles { grid-template-columns: repeat(4, 1fr); }
+.pv-tiles li { padding: .7rem .8rem; gap: .7rem; } .pv-tiles svg { width: 3rem; height: 3rem; }
+.pv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+.pv-pair h2 { display: flex; align-items: center; gap: .6rem; }
+.pv-pair h3 { font-size: 1.0625rem; margin-bottom: .15rem; }
+.pv-pair p:last-child, .pv-block > p:last-child { margin-bottom: 0; }
+.pv-badge { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .4rem; background: var(--pine); color: #fff; font-size: .875rem; }
+.pv-block { margin-top: .75rem; }
+#pv-list, .pv-others { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#pv-list:empty { display: none; }
+#pv-list li, .pv-others li { display: flex; align-items: center; gap: .9rem; margin: 0; padding: .7rem .9rem; border-radius: .5rem; background: var(--tint); }
+#pv-list svg, .pv-others svg { flex: none; width: 2.75rem; height: 2.75rem; }
+#pv-list div { flex: 1; min-width: 0; line-height: 1.4; } #pv-list small { display: block; color: var(--muted); font-size: .9375rem; }
+#pv-list .plain { background: #fff; }
+.pv-others { margin: 0; } .pv-others li { align-items: flex-start; line-height: 1.45; } .pv-others strong { display: block; }
+#pv-empty { font-weight: 700; } #pv-status:empty { display: none; } #pv-status { color: var(--link); font-weight: 700; outline: none; }
+.install[id] { scroll-margin-top: 4.5rem; }
+@media (max-width: 60rem) { .pv-tiles { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 48rem) { .pv-hero, .pv-pair, #pv-list, .pv-others { grid-template-columns: minmax(0, 1fr); } .pv-scene { height: 6.5rem; order: -1; } }
+@media (max-width: 40rem) { .pv-tiles { grid-template-columns: minmax(0, 1fr); } }
