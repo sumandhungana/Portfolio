@@ -420,7 +420,7 @@
 
     // Shared with milan.js.
     window.KundaliUI = {
-        readBirth: readBirth, fillMonths: fillMonths, formChanged: formChanged, section: section, table: table, signCards: signCards,
+        readBirth: readBirth, fillMonths: fillMonths, formChanged: formChanged, section: section, table: table, signCards: signCards, readingBlock: readingBlock, glance: glance,
         names: function (graha) { return [K.GRAHA[graha].name, K.GRAHA[graha].nameNe]; }
     };
 

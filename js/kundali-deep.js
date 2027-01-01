@@ -96,13 +96,18 @@
 
     // ---- Doshas ----
 
+    /** Mars in the 1st, 4th, 7th, 8th or 12th from the lagna or the Moon, and what eases it. */
+    function mangal(k) {
+        var mars = k.graha[MARS], places = [1, 4, 7, 8, 12], fromMoon = from(k.graha[MOON].rashi, mars.rashi), toMars = from(k.graha[JUPITER].rashi, mars.rashi), ease = [];
+        if (dignity(MARS, mars.rashi) > 0) ease.push('Mars is strong in its rashi');
+        if (among(toMars, [1, 5, 7, 9])) ease.push('Jupiter ' + (toMars === 1 ? 'sits with' : 'looks at') + ' Mars');
+        return { lagna: among(mars.house, places), moon: among(fromMoon, places), lagnaHouse: mars.house, moonHouse: fromMoon, ease: ease };
+    }
+
     function doshas(k, rashiNames) {
         var out = [], g = k.graha, moon = g[MOON].rashi, add = function (title, ne, text) { out.push({ title: title, ne: ne, text: text }); };
-        var marsPlaces = [1, 4, 7, 8, 12], byLagna = among(g[MARS].house, marsPlaces), byMoon = among(from(moon, g[MARS].rashi), marsPlaces);
+        var mars = mangal(k), byLagna = mars.lagna, byMoon = mars.moon, ease = mars.ease;
         if (byLagna || byMoon) {
-            var ease = [], toMars = from(g[JUPITER].rashi, g[MARS].rashi);
-            if (dignity(MARS, g[MARS].rashi) > 0) ease.push('Mars is strong in ' + rashiNames[g[MARS].rashi]);
-            if (among(toMars, [1, 5, 7, 9])) ease.push('Jupiter ' + (toMars === 1 ? 'sits with' : 'looks at') + ' Mars');
             add('Mangal dosha', 'मङ्गल दोष', 'Mars is in ' + (byLagna ? 'the ' + ordinal(g[MARS].house) + ' house from the lagna' : '') + (byLagna && byMoon ? ' and ' : '') + (byMoon ? 'the ' + ordinal(from(moon, g[MARS].rashi)) + ' place from the Moon' : '') + '. It brings heat into close relationships, so patience and plain speaking matter. ' +
                 (ease.length ? capital(list(ease)) + ', which many astrologers count as relief. ' : byLagna ? '' : 'Counted only from the Moon, it is considered mild. ') + 'It is very common and is judged together with the partner’s chart, which you can do under Milan.');
         }
@@ -235,5 +240,5 @@
         };
     }
 
-    return { read: read, yogas: yogas, doshas: doshas, combust: combust, karakas: karakas, sadeSati: sadeSati, leaves: leaves };
+    return { read: read, yogas: yogas, doshas: doshas, mangal: mangal, combust: combust, karakas: karakas, sadeSati: sadeSati, leaves: leaves };
 });

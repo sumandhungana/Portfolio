@@ -1,6 +1,6 @@
 /*
  * Kundali milan (ashtakoot, 36 guna) and rashi milan. Scores follow the common North Indian and Nepali tables.
- * Uses the birth form and table helpers from kundali-view.js.
+ * The written reading is in milan-deep.js. Uses the birth form and table helpers from kundali-view.js.
  */
 (function () {
     'use strict';
@@ -95,22 +95,27 @@
 
     // ---- Words ----
 
+    /** Why a bhakoot or nadi dosha is often called cancelled, or nothing. */
+    function bhakootRelief(b, g) {
+        var bl = K.RASHI_LORD[b], gl = K.RASHI_LORD[g];
+        return bl === gl ? 'Both rashis have the same lord' : lordsFeel(bl, gl) === 'FF' ? 'The two rashi lords are friends' : '';
+    }
+    function nadiRelief(bm, gm) {
+        if (bm.nakshatra === gm.nakshatra) return bm.rashi !== gm.rashi ? 'The nakshatra is the same but the rashis differ' : bm.pada !== gm.pada ? 'The nakshatra is the same but the padas differ' : '';
+        return bm.rashi === gm.rashi ? 'The rashi is the same but the nakshatras differ' : '';
+    }
+
     function bhakootNote(b, g) {
         if (!bhakootDosha(b, g)) return '';
-        var there = (g - b + 12) % 12 + 1, back = (b - g + 12) % 12 + 1, bl = K.RASHI_LORD[b], gl = K.RASHI_LORD[g];
+        var there = (g - b + 12) % 12 + 1, back = (b - g + 12) % 12 + 1, why = bhakootRelief(b, g);
         var text = 'Bhakoot dosha: the two rashis are ' + Math.min(there, back) + ' and ' + Math.max(there, back) + ' places apart. ';
-        if (bl === gl) return text + 'Both rashis have the same lord, so many astrologers treat it as cancelled.';
-        if (lordsFeel(bl, gl) === 'FF') return text + 'The two rashi lords are friends, so many astrologers treat it as cancelled.';
+        if (why) return text + why + ', so many astrologers treat it as cancelled.';
         return text + 'Tradition links it with strain over money, health or family. Ask an astrologer about remedies.';
     }
 
     function nadiNote(b, g) {
         if (b.traits.nadi !== g.traits.nadi) return '';
-        var bm = b.graha[MOON], gm = g.graha[MOON], text = 'Nadi dosha: both have ' + b.traits.nadi[0] + ' nadi. ', why = '';
-        if (bm.nakshatra === gm.nakshatra) {
-            if (bm.rashi !== gm.rashi) why = 'The nakshatra is the same but the rashis differ';
-            else if (bm.pada !== gm.pada) why = 'The nakshatra is the same but the padas differ';
-        } else if (bm.rashi === gm.rashi) why = 'The rashi is the same but the nakshatras differ';
+        var text = 'Nadi dosha: both have ' + b.traits.nadi[0] + ' nadi. ', why = nadiRelief(b.graha[MOON], g.graha[MOON]);
         return text + (why ? why + ', so many astrologers treat it as cancelled.' : 'It is taken as the most serious dosha in milan, so ask an astrologer before deciding.');
     }
 
@@ -150,18 +155,45 @@
 
     var PEOPLE = [['bride', 'Bride'], ['groom', 'Groom']];
 
+    function kootLines(items) {
+        var box = el('dl', 'reading-lines');
+        items.forEach(function (k) {
+            var row = el('div'), name = el('dt', '', k.title + ' ');
+            name.append(el('span', '', k.ne, 'ne'), el('small', k.level === 2 ? 'care' : '', k.note));
+            row.append(name, el('dd', '', k.text));
+            box.append(row);
+        });
+        return box;
+    }
+
+    /** The written reading below the score. */
+    function reading(b, g, koots, names) {
+        var bm = b.graha[MOON], gm = g.graha[MOON], flag = function (found, relief) { return !found ? 0 : relief ? .5 : 1; };
+        var r = window.MilanDeep.read(b, g, koots, { nadi: flag(b.traits.nadi === g.traits.nadi, nadiRelief(bm, gm)), bhakoot: flag(bhakootDosha(bm.rashi, gm.rashi), bhakootRelief(bm.rashi, gm.rashi)) }, names, Date.now());
+        var node = el('section', 'reading'), sides = el('div', 'glance'), end = el('div', 'conclusion'), eight = V.readingBlock('The eight koots', 'अष्टकूट', []), four = V.readingBlock('Four more star checks', 'used mostly in South India', []);
+        sides.append(V.glance('Working for you', r.good), V.glance('Give more care to', r.care));
+        eight.append(kootLines(r.koots));
+        four.append(kootLines(r.stars.map(function (s) { return { title: s[0], ne: s[1], note: s[2] ? 'Agrees' : s[0] === 'Mahendra' ? 'No extra' : 'Needs care', level: s[2] || s[0] === 'Mahendra' ? 0 : 2, text: s[3] }; })));
+        end.append(el('h4', '', 'Conclusion'));
+        r.conclusion.forEach(function (text, i) { end.append(el('p', i ? '' : 'takeaway', text)); });
+        node.append(el('h3', '', 'What the match says'), el('p', '', 'The guna compare only the two Moons. This reading also looks at the lagna, the house of marriage, Venus, Mars and the years ahead.'), sides,
+            eight, four,
+            V.readingBlock('Daily life together', 'लग्न, from both ascendants', [r.lagna.text]),
+            V.readingBlock('Love and attraction', 'शुक्र र मङ्गल', r.love.text),
+            V.readingBlock('House of marriage', 'सप्तम भाव', r.homeText.concat(r.links)),
+            V.readingBlock('Mangal dosha', 'मङ्गल दोष', r.mangal.text),
+            V.readingBlock('The years ahead', 'दशा र साढेसाती', r.timing.text),
+            V.readingBlock('Upaya', 'उपाय', r.upaya), end);
+        return node;
+    }
+
     function mangalSection(b, g) {
         var section = V.section('Mangal dosha मङ्गल दोष', 'Mars in the 1st, 4th, 7th, 8th or 12th house from the lagna or the Moon.');
-        var found = [manglik(b), manglik(g)], strong = found.map(function (m) { return m.lagna; });
+        var found = [manglik(b), manglik(g)];
         function word(m) { return m.lagna ? 'Manglik' : m.moon ? 'Mild, from the Moon only' : 'Not manglik'; }
-        var text = 'Only one of the two is manglik. Tradition advises asking an astrologer, because other placements can cancel it.';
-        if (strong[0] && strong[1]) text = 'Both are manglik, which is traditionally taken to cancel the dosha.';
-        else if (!strong[0] && !strong[1]) {
-            text = found[0].moon || found[1].moon ? 'Neither is manglik from the lagna. The mild form is usually not seen as a serious concern.' : 'Neither is manglik, so there is no Mangal dosha.';
-        }
         section.append(V.table(['', 'Mars from lagna', 'Mars from Moon', 'Result'], found.map(function (m, i) {
             return [PEOPLE[i][1], 'House ' + m.lagnaHouse, 'House ' + m.moonHouse, word(m)];
-        })), notes([text]));
+        })));
         return section;
     }
 
@@ -203,14 +235,19 @@
             var moon = birth.kundali.graha[MOON];
             return [names[i] || ['Bride वधू', 'Groom वर'][i], moon.rashi, C.NAKSHATRA[moon.nakshatra] + ' ' + C.NAKSHATRA_NE[moon.nakshatra] + ', pada ' + moon.pada];
         }));
-        box.replaceChildren(head, signs, scoreBox(points, 36, verdict(points)), guna, mangalSection(b, g),
-            el('p', 'meta milan-note', 'Doshas that are called cancelled still count as 0 in the score. Tables differ a little between almanacs, mainly for Vashya, Yoni and Gana. This is a traditional guide, so let an astrologer confirm it, and let the two people decide.'));
+        box.replaceChildren(head, signs, scoreBox(points, 36, verdict(points)), reading(b, g, koots, names), guna, mangalSection(b, g),
+            el('p', 'meta milan-note', 'Doshas that are called cancelled still count as 0 in the score. Tables differ a little between almanacs, mainly for Vashya, Yoni and Gana. The overall conclusion is our own weighing of what astrologers usually look at. This is a traditional guide, so let an astrologer confirm it, and let the two people decide.'));
         box.hidden = false;
         box.focus({ preventScroll: true });
         box.scrollIntoView();
     }
 
     // ---- Rashi milan ----
+
+    function natures(b, g) {
+        var N = window.KundaliReading.tools.NATURE;
+        return b === g ? 'Both are ' + N[b][0] + '. You understand each other quickly, and need to watch the same weak spots.' : 'The bride’s Moon is ' + N[b][0] + '. The groom’s Moon is ' + N[g][0] + '.';
+    }
 
     function matchRashi() {
         var picked = PEOPLE.map(function (p) { return document.querySelector('[name="rashi-' + p[0] + '"]:checked'); }), box = $('rashi-milan-result');
@@ -220,7 +257,7 @@
         var koots = [varna(b, g), maitri(b, g), bhakoot(b, g)], points = total(koots), from = K.RASHI_LORD[b], to = K.RASHI_LORD[g];
         var lords = from === to ? 'Both rashis have the same lord, ' + K.GRAHA[from].name + '.'
             : K.GRAHA[from].name + ' is ' + FEELING[FRIENDS[from][to]] + ' to ' + K.GRAHA[to].name + ', and ' + K.GRAHA[to].name + ' is ' + FEELING[FRIENDS[to][from]] + ' to ' + K.GRAHA[from].name + '.';
-        box.replaceChildren(V.signCards([['Bride वधू', b], ['Groom वर', g]]), scoreBox(points, 13, rashiVerdict(points)), kootTable(koots), notes([lords, bhakootNote(b, g)]),
+        box.replaceChildren(V.signCards([['Bride वधू', b], ['Groom वर', g]]), scoreBox(points, 13, rashiVerdict(points)), kootTable(koots), kootLines(window.MilanDeep.explain(koots)), notes([lords, natures(b, g), bhakootNote(b, g)]),
             el('p', 'meta milan-note', 'These are the 3 of the 8 koots that need only the rashi. Kundali milan adds the other 23 points and Mangal dosha.'));
     }
 
