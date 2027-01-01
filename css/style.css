@@ -428,11 +428,21 @@ dialog h3 { margin-bottom: 1rem; overflow-wrap: anywhere; }
 .tarot-card.empty:hover { background: var(--tint); }
 .tarot-card svg { width: 64%; fill: none; stroke: #f0c566; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .tarot-card.reversed svg { transform: rotate(180deg); }
+#tarot-spread.single { grid-template-columns: minmax(0, 32rem); }
+#tarot-spread.many { grid-template-columns: repeat(5, 1fr); gap: 1.25rem 1rem; }
+#tarot-spread.many h3 { font-size: 1.0625rem; }
+.tarot:has(#tarot-deck[hidden]) #tarot-spread.many { grid-template-columns: 1fr 1fr; gap: 2rem; }
+.tarot:has(#tarot-deck[hidden]) #tarot-spread:is(.many, .single) li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.25rem; }
+.tarot:has(#tarot-deck[hidden]) #tarot-spread.many h3 { font-size: 1.25rem; }
+#tarot-spread .tarot-sky { color: var(--muted); font-size: .9375rem; margin-bottom: .4rem; }
+.tarot-layouts small { display: block; }
+.tarot .conclusion h4 { font-size: 1.0625rem; margin: 1.25rem 0 .25rem; }
+.tarot .conclusion h4 ~ p { margin-bottom: .4rem; }
 #tarot-spread .tarot-about { margin-top: .5rem; font-weight: 500; }
 #tarot-spread .tarot-name { font-weight: 700; margin-top: .4rem; }
 @keyframes turn { from { transform: perspective(40rem) rotateY(90deg); } }
-#tarot-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0 0 1.75rem; }
-.tarot-back { width: 2.6rem; aspect-ratio: 5 / 8; padding: 0; border: 0; border-radius: .3rem; cursor: pointer; background: var(--pine); box-shadow: inset 0 0 0 3px var(--pine), inset 0 0 0 4px #f0c566; transition: transform .15s; }
+#tarot-deck { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 0; margin: 0 0 1.25rem; padding-right: 1rem; }
+.tarot-back { width: 2.6rem; margin-right: -1rem; /* the cards overlap, as in a fanned deck */ aspect-ratio: 5 / 8; padding: 0; border: 0; border-radius: .3rem; cursor: pointer; background: var(--pine); box-shadow: inset 0 0 0 3px var(--pine), inset 0 0 0 4px #f0c566; transition: transform .15s; }
 .tarot-back:hover { transform: translateY(-.35rem); }
 .tarot-back[aria-disabled] { opacity: .2; cursor: default; transform: none; }
 .conclusion .generate { background: #fff; color: var(--pine); }
@@ -554,6 +564,12 @@ footer li { margin-bottom: .35rem; }
 .palm-short { font-size: 1.1875rem; }
 .palm .opening ~ p:not(.takeaway) { color: inherit; }
 .palm .reading .form-buttons { margin: 1.5rem 0; }
+.palm-choices .palm-sign { display: grid; grid-template-columns: auto 2rem minmax(0, 1fr); gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); cursor: pointer; }
+.palm-sign input { min-height: 0; margin: 0; accent-color: var(--link); }
+.palm-sign svg { width: 2rem; height: 2rem; fill: none; stroke: var(--pine); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.palm-sign small { display: block; color: var(--muted); font-size: .9375rem; line-height: 1.4; }
+.palm .reading-part ul { margin: 0 0 .75rem; padding-left: 1.2rem; max-width: 70ch; }
+.palm .reading-part li { margin-bottom: .4rem; }
 .palm-map { margin-top: 1.5rem; }
 .palm-map summary { cursor: pointer; color: var(--link); font-weight: 700; }
 .palm-map dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; margin: .75rem 0 0; }
@@ -706,8 +722,11 @@ a.generate { display: inline-block; text-decoration: none; }
   .numbers .reading { padding: 1rem; }
   #tarot-table, .numbers .reading { scroll-margin-top: 7rem; }
   #tarot-spread { gap: .75rem; }
-  .tarot:has(#tarot-deck[hidden]) #tarot-spread { grid-template-columns: 1fr; gap: 1.25rem; }
-  .tarot:has(#tarot-deck[hidden]) #tarot-spread li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
+  .tarot-back { margin-right: -1.5rem; }
+  #tarot-deck { padding-right: 1.5rem; }
+  #tarot-spread.many { grid-template-columns: repeat(3, 1fr); }
+  .tarot:has(#tarot-deck[hidden]) #tarot-spread, .tarot:has(#tarot-deck[hidden]) #tarot-spread.many { grid-template-columns: 1fr; gap: 1.25rem; }
+  .tarot:has(#tarot-deck[hidden]) #tarot-spread li, .tarot:has(#tarot-deck[hidden]) #tarot-spread:is(.many, .single) li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
   .universe { padding: 1rem; }
   #uni-stage { height: 60vh; }
   .uni-details { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }

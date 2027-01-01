@@ -1,6 +1,7 @@
 /*
  * Palm reading. The visitor matches lines on a drawing, or on a photo of their own palm, and the shapes decide the reading.
  * Rules follow Cheiro, "Palmistry for All" (1916, public domain), without its predictions of illness, death or crime.
+ * The fish and trident come from Samudrika Shastra, the Indian tradition.
  * Mounts carry the names of the graha, so a birth chart from the Kundali tab can be read beside the palm.
  */
 (function () {
@@ -79,6 +80,58 @@
         same: 'Your first and ring fingers are equal. Cheiro calls this the best sign of a balanced mind.'
     };
 
+    // Lines on the edge of the hand, below the little finger
+    var BONDS = [
+        ['one', 'One clear line', 'You have one clear relationship line. One deep bond matters more to you than many light ones.'],
+        ['several', 'Two or more', 'You have more than one relationship line. Each marks an attachment that shaped you, not a number of marriages. You love in chapters, and you learn something in each.'],
+        ['none', 'None, or very faint', 'Your relationship lines are faint. It does not mean you will be alone. It means closeness is a choice for you, not something you drift into.']
+    ];
+
+    // id, name, Nepali name, where to look, drawing in a 24 square, meaning
+    var SIGNS = [
+        ['fish', 'Fish', 'मत्स्य', 'Near the wrist, at the foot of the life or fate line', 'M3 12C7 6 13 6 17 12C13 18 7 18 3 12ZM17 12L22 7V17Z', 'The fish is one of the luckiest signs in Samudrika Shastra. It stands for generosity and comfort that grows with age. Share what you have, as that is how it is said to grow.'],
+        ['trident', 'Trident', 'त्रिशूल', 'At the top end of a main line', 'M12 22V3M5 4V9C5 14 19 14 19 9V4', 'The trident, the sign of Shiva, strengthens the line it crowns. Three small branches pulling together mean that your effort in that area earns respect.'],
+        ['star', 'Star', 'तारा', 'On a mount, most often under the first or ring finger', 'M12 3V21M4 7.5L20 16.5M20 7.5L4 16.5', 'A star marks a high point. Under the first finger it stands for ambition fulfilled, and under the ring finger for being noticed. Be ready when the moment comes.'],
+        ['triangle', 'Triangle', 'त्रिकोण', 'Standing by itself, made by small lines', 'M12 4L21 20H3Z', 'A separate triangle is a sign of mental skill. You learn a subject deeply and can use it with care and tact.'],
+        ['square', 'Square', 'वर्ग', 'Around a break, or on a mount', 'M5 5H19V19H5Z', 'Cheiro calls the square the mark of preservation. It means that you come through a difficult time protected, often because you stayed calm.'],
+        ['cross', 'Mystic cross', 'गुह्य क्रस', 'In the space between the heart and head lines', 'M5 5L19 19M19 5L5 19', 'The mystic cross shows a pull toward what lies beneath the surface: faith, meditation, astrology or psychology. Study it seriously and keep your feet on the ground.'],
+        ['solomon', 'Ring of Solomon', 'गुरु वलय', 'A curve around the base of the first finger', 'M8 2V9M16 2V9M4 8C6 18 18 18 20 8', 'The ring of Solomon belongs to people who understand others. Friends come to you for advice, and you would do well as a teacher or counsellor.'],
+        ['girdle', 'Girdle of Venus', 'शुक्र मेखला', 'An arc under the middle and ring fingers, above the heart line', 'M9 2V9M15 2V9M2 7C5 19 19 19 22 7', 'The girdle of Venus shows fine nerves and strong feeling. Art, music and beauty feed you, while noise and quarrels drain you. Protect your quiet time.'],
+        ['intuition', 'Intuition line', 'अन्तर्ज्ञान रेखा', 'A curve on the side opposite the thumb', 'M17 3C5 8 5 16 17 21', 'The line of intuition is uncommon. Your first impression of people is often right, so write your hunches down and check them later.'],
+        ['travel', 'Travel lines', 'यात्रा रेखा', 'Short lines on the outer edge, low on the side opposite the thumb', 'M4 6H18M4 12H21M4 18H15', 'Clear travel lines show a love of movement. Living in another place, or working with people from elsewhere, is likely to change you for the better.']
+    ];
+
+    // ---- Lines read together. A line alone says little, so these weigh one against another. ----
+
+    function headKind(h) { return h.pick.head.end === 'straight' || h.pick.head.end === 'short' ? 'plain' : 'dream'; }
+    var HEAD_HEART = {
+        'plain-open': 'Your head is practical and your heart is warm. You show love by doing things: solving, arranging, turning up. Say it in words too, as not everybody reads deeds.',
+        'plain-guarded': 'Your head is practical and your heart is guarded. You look cooler than you are. People trust your judgement quickly, and learn about your feelings late.',
+        'dream-open': 'Imagination and warm feeling run together in you. You see the best in people and can inspire them. Check the facts before you give everything.',
+        'dream-guarded': 'You have a rich inner world and a careful heart. You feel much more than you show. Music, writing or one trusted friend gives it a way out.',
+        one: 'Head and heart share one line, so you do not weigh feeling against reason. You are intense and single-minded, and you need breaks that you plan in advance.'
+    };
+    var ENERGY_PATH = {
+        strong: { wrist: 'You have both the strength and the direction. The risk is staying on one road out of habit.', life: 'Your energy and your career come from the same root: you. Independence suits you.', moon: 'You have plenty of energy and people open doors for you, so public work fits well.', middle: 'You have the strength to start late and still arrive. Do not compare your pace with others.', none: 'You have plenty of energy and no fixed road. Choose a goal for each year, or your strength will scatter.' },
+        fine: { wrist: 'Your direction is clear but your energy is limited. Do fewer things, and do them well.', life: 'You work hard for what you have on finer energy than most. Rest is part of the work.', moon: 'People carry your career forward, but too many of them tire you. Choose your company.', middle: 'You build slowly, and that protects you. Steady habits will take you further than big pushes.', none: 'Your road is open and your energy is fine. Pick calm places and work that lets you set the pace.' }
+    };
+    var NATURE_HEAD = {
+        'Earth hand': { plain: 'Your hand and your head line agree: both are practical. You are as solid as you seem. Let in a new idea now and then.', dream: 'A practical hand carries a dreaming head line. You are one of the few who can build what they imagine.' },
+        'Air hand': { plain: 'A curious hand with a straight head line gives a sharp, logical mind that explains things well.', dream: 'A curious hand with a sloping head line gives a storyteller. Ideas come easily, and finishing them is the work.' },
+        'Fire hand': { plain: 'A lively hand with a straight head line gives a doer: quick to start and able to organise.', dream: 'A lively hand with a sloping head line gives drive and vision. You need someone beside you who reads the small print.' },
+        'Water hand': { plain: 'A sensitive hand with a straight head line is a useful mix. You feel the mood of a room and still think clearly.', dream: 'A sensitive hand with a sloping head line gives a deep imagination. Routine is your best friend.' }
+    };
+    var WORK = {
+        jupiter: 'teaching, management, law, public service or advising', saturn: 'research, engineering, farming, property, accounts or history', sun: 'design, the arts, performance, branding or leading a visible team',
+        mercury: 'business, writing, media, software, medicine or sales', mars: 'the forces, sport, surgery, construction or any work under pressure', moon: 'writing, music, travel, hospitality, import and export or care work', venus: 'food, fashion, beauty, music, hotels, counselling or anything that makes people feel welcome'
+    };
+    var WORK_HEAD = { plain: 'With your practical head line, choose roles with clear goals and results you can measure.', dream: 'With your imaginative head line, choose roles that leave room for your own ideas.' };
+    // Day and customary observances of each graha, Sun to Saturn
+    var UPAYA = [
+        ['Sunday', 'आइतबार', 'offer water to the rising sun, and show respect to your father or an elder'], ['Monday', 'सोमबार', 'offer milk or white flowers to Shiva, and care for your mother or someone like her'], ['Tuesday', 'मङ्गलबार', 'visit Hanuman or Ganesh, give red lentils, and use your strength for somebody weaker'],
+        ['Wednesday', 'बुधबार', 'feed green grass to a cow or give green mung, and help a child study'], ['Thursday', 'बिहीबार', 'wear yellow, give chana dal or turmeric, and thank a teacher'], ['Friday', 'शुक्रबार', 'offer white flowers to Lakshmi, keep your home beautiful, and share something sweet'], ['Saturday', 'शनिबार', 'light a sesame or mustard oil lamp, and help a worker, an old person or someone in need']
+    ];
+
     // graha index in kundali.js, place on the palm (across from the thumb side, down from the fingers), where, meaning, phrase
     var MOUNTS = [
         ['jupiter', 4, [.16, .1], 'Jupiter', 'गुरु पर्वत', 'under the first finger', 'You want to lead, organise and do something that counts. Keep pride in check and people will follow you gladly.', 'leadership', 'take the lead in one thing'],
@@ -109,11 +162,11 @@
             photo: null, anchors: null, points: {},
             pick: { life: { curve: 'medium', start: 'usual', quality: 'clear' }, head: { start: 'joined', end: 'gentle', quality: 'clear' }, heart: { end: 'between', quality: 'clear' },
                 fate: { base: 'wrist', quality: 'clear' }, sun: { base: 'short', quality: 'clear' } },
-            shape: { palm: 'square', fingers: 'short', thumb: 'supple', longer: 'same' }, mount: '', done: false
+            shape: { palm: 'square', fingers: 'short', thumb: 'supple', longer: 'same' }, bond: 'one', signs: [], mount: '', done: false
         };
     }
     var hands = { left: blankHand(), right: blankHand() }, side = 'right', step = 0;
-    var STEPS = ['start', 'life', 'head', 'heart', 'fate', 'sun', 'shape', 'mounts'];
+    var STEPS = ['start', 'life', 'head', 'heart', 'fate', 'sun', 'signs', 'shape', 'mounts'];
 
     function hand() { return hands[side]; }
     function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
@@ -299,6 +352,21 @@
             var quality = choices(now + '-quality', 'How does it look?', QUALITY, h.pick[now].quality, function (v) { h.pick[now].quality = v; render(); });
             quality.dataset.quality = ''; quality.hidden = h.pick[now].base === 'none';
             out.push(quality, el('p', 'meta', 'Drag the dots to follow your own line, or pick the closest answer.'));
+        } else if (now === 'signs') {
+            out.push(heading('Small lines and signs', 'साना रेखा र चिह्न'), el('p', '', 'Look at the edge of your hand, just below the little finger. Short lines there are the relationship lines.'),
+                choices('bond', 'How many relationship lines do you see?', BONDS, h.bond, function (v) { h.bond = v; }));
+            var set = el('fieldset', 'palm-choices');
+            set.append(el('legend', '', 'Do you see any of these?'), el('p', 'meta', 'Tick only what is clear without searching. It is fine to tick none.'));
+            SIGNS.forEach(function (s) {
+                var label = el('label', 'palm-sign'), input = el('input'), icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }), words = el('span', '', s[1] + ' ');
+                input.type = 'checkbox'; input.value = s[0]; input.checked = h.signs.indexOf(s[0]) >= 0;
+                input.addEventListener('change', function () { h.done = false; h.signs = SIGNS.map(function (x) { return x[0]; }).filter(function (id) { return id === s[0] ? input.checked : h.signs.indexOf(id) >= 0; }); });
+                icon.append(svg('path', { d: s[4] }));
+                words.append(el('span', '', s[2], 'ne'), el('small', '', s[3]));
+                label.append(input, icon, words);
+                set.append(label);
+            });
+            out.push(set);
         } else if (now === 'shape') {
             out.push(heading('Hand and fingers', 'हात र औँला'));
             SHAPES.forEach(function (s) { out.push(choices(s[0], s[1], s[2], h.shape[s[0]], function (v) { h.shape[s[0]] = v; })); });
@@ -373,6 +441,45 @@
         say(care, p.head.start === 'joined', 'Undervaluing yourself'); say(care, p.head.start === 'wide', 'Starting too many plans at once'); say(care, p.heart.end === 'saturn', 'Hiding your feelings'); say(care, p.heart.end === 'jupiter', 'Expecting people to be perfect'); say(care, p.heart.end === 'one', 'Going all or nothing');
         say(care, p.life.curve === 'close', 'Getting too little rest'); say(care, p.life.start === 'low', 'Answering too fast'); say(care, p.head.quality !== 'clear', 'Letting worry scatter your attention'); say(care, p.sun.base === 'none', 'Keeping good work to yourself'); say(care, h.shape.thumb === 'supple', 'Promising too quickly'); say(care, h.shape.thumb === 'stiff', 'Saying no before you listen');
         return [good.slice(0, 5), care.slice(0, 4)];
+    }
+
+    /** How the main lines, the shape of the hand and the head line fit together. */
+    function wholePart(h) {
+        var p = h.pick, head = headKind(h), heart = p.heart.end === 'saturn' ? 'guarded' : 'open', out = [];
+        out.push(p.heart.end === 'one' ? HEAD_HEART.one : HEAD_HEART[head + '-' + heart]);
+        out.push(ENERGY_PATH[p.life.curve === 'close' ? 'fine' : 'strong'][p.fate.base], NATURE_HEAD[ELEMENT[h.shape.palm + '-' + h.shape.fingers][0]][head]);
+        if (p.head.start === 'wide' && p.life.start === 'low') out.push('A head line that begins far from the life line, with a low start to the life line, doubles your speed. Sleep on big decisions.');
+        if (p.head.start === 'joined' && h.shape.longer === 'first') out.push('Your first finger wants to lead, while your head line doubts itself. You are more ready than you feel.');
+        return part('The whole hand', 'समग्र हात', out);
+    }
+
+    /** Ages on the fate line, as Cheiro reckons them: about 35 at the head line and about 50 at the heart line. */
+    function timePart(h) {
+        var p = h.pick.fate, out = ['Cheiro reads time on the fate line from the wrist upward. It passes the head line at about 35 and the heart line at about 50.'];
+        if (p.base === 'none') return null;
+        var y = h.points.fate[0][1], age = Math.round((y >= .42 ? 35 - (y - .42) / .53 * 23 : 35 + (.42 - y) / .22 * 15) / 5) * 5;
+        out.push(p.base === 'wrist' ? 'Yours starts near the wrist, so your direction shows itself from your youth.' : 'Yours starts at a height that matches about age ' + age + '. That is when your own direction takes hold, and the years before it are preparation.');
+        if (p.quality === 'broken') out.push('Find the breaks on your hand. One below the head line belongs to the years before 35, and one between the head and heart lines to the years from 35 to 50. Each is a change of road, not a failure.');
+        var birth = window.KundaliUI.readBirth('birth');
+        if (!birth.problem && birth.ad) {
+            var today = window.NepaliCalendar.todayAD(), b = birth.ad, now = today.year - b.year - (today.month < b.month || (today.month === b.month && today.day < b.day) ? 1 : 0);
+            if (now > 0 && now < 110) out.push('You are ' + now + ' now, so look at the part of the line ' + (now < 30 ? 'below the head line' : now < 41 ? 'near the head line' : now < 47 ? 'between the head and heart lines' : now < 56 ? 'near the heart line' : 'above the heart line') + '. If it is clear there, keep to your course. If it is thin or broken, allow for change.');
+        }
+        return part('Timing', 'समय', out);
+    }
+
+    function signsPart(h) {
+        if (!h.signs.length) return null;
+        var list = el('ul');
+        SIGNS.forEach(function (s) { if (h.signs.indexOf(s[0]) >= 0) { var item = el('li'); item.append(el('strong', '', s[1] + ' '), el('span', '', s[2], 'ne'), el('span', '', ': ' + s[5])); list.append(item); } });
+        return part('Special signs', 'विशेष चिह्न', [list]);
+    }
+
+    /** Customary observances for the graha of the fullest mount. */
+    function upayaPart(h) {
+        var i = mount(h.mount)[1], u = UPAYA[i];
+        return part('Upaya', 'उपाय', ['Your fullest mount belongs to ' + grahaName(i) + ', whose day is ' + u[0] + '. To keep this strength in balance, tradition suggests that you ' + u[2] + '. This mantra goes with it:',
+            window.Mantras.card(window.Mantras.planet(i)), el('p', 'meta', 'Sincerity matters more than expense. You do not need a costly stone or ritual.')]);
     }
 
     /** How a graha stands in the chart: 2 exalted, 1 own rashi, 0 ordinary, -1 debilitated. */
@@ -456,15 +563,17 @@
         lead.append(picture, words);
 
         node.replaceChildren.apply(node, [lead,
+            wholePart(h),
             part('Mind', 'मस्तिष्क रेखा', one ? ['Your head line is joined with the heart line, so read this with the next part. You think with your whole self and rarely do things by halves.', LINES.head.quality[p.head.quality]] : lineTexts(h, 'head')),
-            part('Love and feelings', 'हृदय रेखा', lineTexts(h, 'heart')),
+            part('Love and feelings', 'हृदय रेखा', lineTexts(h, 'heart').concat(BONDS.find(function (b) { return b[0] === h.bond; })[2])),
             part('Energy', 'जीवन रेखा', lineTexts(h, 'life')),
-            part('Work and direction', 'भाग्य रेखा', lineTexts(h, 'fate')),
+            part('Work and direction', 'भाग्य रेखा', lineTexts(h, 'fate').concat('Your fullest mount points to ' + WORK[h.mount] + '. ' + WORK_HEAD[headKind(h)])),
+            timePart(h),
             part('Recognition', 'सूर्य रेखा', lineTexts(h, 'sun')),
             part('Nature', shape[1] + ' हात', [shape[0] + '. ' + shape[2], THUMB[h.shape.thumb], LONGER[h.shape.longer]]),
-            part('Strongest mount', m[4], [m[6]]),
-            chartPart(h), comparePart(), conclusion, buttons,
-            el('p', 'meta', 'Line, thumb, finger and mount meanings follow Cheiro’s Palmistry for All (1916). The four hand shapes are a modern addition. Palmistry is a tradition, not a science. Enjoy it, and do not use it for decisions about health, money or marriage.')].filter(Boolean));
+            part('Strongest mount', m[4], [m[6]]), signsPart(h),
+            chartPart(h), upayaPart(h), comparePart(), conclusion, buttons,
+            el('p', 'meta', 'Line, thumb, finger and mount meanings follow Cheiro’s Palmistry for All (1916). The fish and trident come from Samudrika Shastra, and the four hand shapes are a modern addition. Combined readings, work ideas and upaya are our own summary of common practice. Palmistry is a tradition, not a science. Enjoy it, and do not use it for decisions about health, money or marriage.')].filter(Boolean));
         $('palm-form').hidden = true;
         node.hidden = false;
         node.focus({ preventScroll: true });

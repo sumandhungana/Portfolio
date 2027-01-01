@@ -382,9 +382,17 @@
                 <div class="tarot" id="view-tarot">
                     <h2>Tarot reading</h2>
                     <form id="tarot-form">
-                        <p>Think of one question. You will pick three cards, for the past, the present and the future.</p>
+                        <p>Think of one question and choose a layout. Open questions, such as “What should I focus on?”, give the richest answers.</p>
                         <label class="field">Your question (optional) <input id="tarot-question" type="text" autocomplete="off" maxlength="120" placeholder="Should I change my job?"></label>
-                        <fieldset class="calendar-choice">
+                        <fieldset class="choices tarot-layouts">
+                            <legend>Layout</legend>
+                            <label><input type="radio" name="tarot-spread" value="one"> <span>One card<small>A quick message for today.</small></span></label>
+                            <label><input type="radio" name="tarot-spread" value="three" checked> <span>Three cards<small>Past, present and future.</small></span></label>
+                            <label><input type="radio" name="tarot-spread" value="love"> <span>Relationship<small>Five cards for you, the other person and the bond.</small></span></label>
+                            <label><input type="radio" name="tarot-spread" value="choice"> <span>Two paths<small>Five cards to compare two options.</small></span></label>
+                            <label><input type="radio" name="tarot-spread" value="celtic"> <span>Celtic Cross<small>Ten cards for a full reading.</small></span></label>
+                        </fieldset>
+                        <fieldset class="calendar-choice" id="tarot-topics">
                             <legend>It is about</legend>
                             <label><input type="radio" name="tarot-topic" value="general" checked> Life in general</label>
                             <label><input type="radio" name="tarot-topic" value="love"> Love and family</label>
@@ -396,10 +404,11 @@
                         <p class="tarot-asked" id="tarot-asked"></p>
                         <p id="tarot-status" role="status"></p>
                         <div id="tarot-deck" role="group" aria-label="Face-down cards"></div>
+                        <p><button type="button" class="plain" id="tarot-rest">Draw the rest for me</button></p>
                         <ol id="tarot-spread"></ol>
                     </div>
                     <div class="conclusion" id="tarot-conclusion" hidden></div>
-                    <p class="meta tarot-note">Drawn at random from the 22 Major Arcana. For fun and reflection, not prediction. Your question stays in your browser.</p>
+                    <p class="meta tarot-note">Drawn at random from all 78 cards. Planets and signs follow the Golden Dawn tables. Tarot is for reflection, not prediction, so do not use it for decisions about health, money or marriage. Your question stays in your browser.</p>
                 </div>
                 <div class="tarot numbers" id="view-numbers" hidden>
                     <h2>Numerology <span lang="ne">अङ्कज्योतिष</span></h2>
@@ -500,6 +509,7 @@
     <script src="js/mantras.js"></script>
     <script src="js/samagri.js"></script>
     <script src="js/library.js"></script>
+    <script src="js/tarot-cards.js"></script>
     <script src="js/tarot.js"></script>
     <script src="js/numerology.js"></script>
     <script src="js/palm.js"></script>

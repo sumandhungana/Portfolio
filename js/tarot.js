@@ -1,4 +1,4 @@
-/* Three-card tarot reading with the 22 cards of the Major Arcana. */
+/* Tarot reading with all 78 cards and five layouts. The Minor Arcana and the astrology of each card are in tarot-cards.js. */
 (function () {
     'use strict';
 
@@ -81,8 +81,38 @@
         'The World': ['Something is complete. A bond becomes whole or official.', 'One last thing is left unsaid. Say it, and you can move on.', 'You finish something big and are rewarded. Travel or a wider field may follow.', 'You are nearly there. Finish the last piece before you start anything new.', 1]
     };
 
-    var POSITIONS = [['Past', 'what brought you here'], ['Present', 'where you stand'], ['Future', 'where this is heading']];
-    var picked = [], deck = [];
+    var EXTRA = window.TarotCards, K = window.Kundali, C = window.NepaliCalendar;
+    CARDS = CARDS.concat(EXTRA.minor); // the Major Arcana stay first, as numerology.js counts on
+    Object.assign(TOPICS, EXTRA.topics);
+
+    // ---- Layouts. Each place: title, what it stands for, how its card is introduced ({t} is the theme), weight in a yes or no answer. ----
+
+    var SPREADS = {
+        one: { places: [['Your card', 'the message for you now', 'Right now it is about {t}.', 2]], key: [0], story: 'The heart of this reading is {0}.' },
+        three: { places: [['Past', 'what brought you here', 'Behind you lies {t}.', .5], ['Present', 'where you stand', 'Now there is {t}.', 1], ['Future', 'where this is heading', 'Ahead of you is {t}.', 1.5]], key: [1, 2],
+            story: 'You come from {0}. Now there is {1}, and it is moving toward {2}.' },
+        love: { places: [['You', 'what you bring', 'You bring {t}.', .5], ['The other person', 'what they bring', 'From their side comes {t}.', .5], ['The bond', 'what is between you', 'Between you there is {t}.', 1], ['The test', 'what needs care', 'What tests you is {t}. A good card here shows what you must not take for granted.', 0], ['The direction', 'where it can go', 'It can grow toward {t}.', 1.5]], key: [3, 4],
+            story: 'You bring {0}, and the other person brings {1}. Between you there is {2}. The test is {3}, and the bond can move toward {4}.' },
+        choice: { places: [['Where you stand', 'the situation now', 'You begin from {t}.', 0], ['First path', 'what it gives you', 'This path gives {t}.', 1], ['First path, later', 'where it leads', 'It leads toward {t}.', 1.5], ['Second path', 'what it gives you', 'This path gives {t}.', 1], ['Second path, later', 'where it leads', 'It leads toward {t}.', 1.5]], key: [0],
+            story: 'You begin from {0}. The first path gives {1} and leads toward {2}. The second path gives {3} and leads toward {4}.' },
+        celtic: { places: [['The heart of it', 'the matter itself', 'At the centre is {t}.', 1], ['What crosses it', 'the obstacle or the other force', 'Across it lies {t}. Even a good card here has to be dealt with.', 0], ['The root', 'what it grew from', 'Underneath is {t}.', .5], ['What is passing', 'the recent past', 'Fading now is {t}.', .25], ['The best possible', 'what you can reach for', 'At its best this becomes {t}.', .5], ['What comes next', 'the near future', 'Soon you meet {t}.', 1], ['You', 'how you stand in this', 'Your own part is {t}.', .5], ['Around you', 'people and surroundings', 'Around you there is {t}.', .5], ['Hopes and fears', 'often the same thing', 'What you hope for, and perhaps fear, is {t}.', 0], ['The outcome', 'where it leads if nothing changes', 'As things stand, it leads to {t}.', 1.5]], key: [1, 9],
+            story: 'At the heart of this is {0}, and {1} lies across it. It grew from {2}, while {3} is passing. At best it becomes {4}, and {5} comes next. Your own part is {6}, and around you there is {7}. You hope for, or fear, {8}. As things stand, it leads to {9}.' }
+    };
+
+    var ELEMENTS = {
+        fire: ['Fire', 'Fire leads this reading. Things move through will, courage and action, so use the energy before it burns out.', 'There is no fire, so the missing piece is drive. Someone has to make the first move.'],
+        water: ['Water', 'Water leads this reading. Feelings decide more here than facts do, so be honest about yours.', 'There is no water, so feelings are the blind spot. Ask what everyone feels, yourself included.'],
+        air: ['Air', 'Air leads this reading. It is about thoughts, words and decisions, so a clear talk will change more than hard work.', 'There is no air, so something has not been thought through or said out loud.'],
+        earth: ['Earth', 'Earth leads this reading. Money, work, home and patience matter most, so go step by step.', 'There is no earth, so plans may lack ground. Check time, money and daily routine.']
+    };
+    // What it means when a number comes up again, Ace to Ten.
+    var NUMBERS = ['new beginnings', 'balance and partnership', 'growth and working together', 'stability, and the risk of standing still', 'struggle that leads to change', 'harmony coming back', 'testing and thinking again', 'movement and steady effort', 'nearly being finished', 'an ending that makes room'];
+
+    var picked = [], deck = [], held = 'three';
+
+    function spread() { return SPREADS[held]; }
+    function places() { return spread().places; }
+    function asked() { return $('tarot-question').value.trim(); }
 
     function picture(card) {
         var image = UI.svg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
@@ -91,7 +121,7 @@
     }
 
     function shuffled() {
-        var order = CARDS.map(function (card) { return { card: card, reversed: Math.random() < .5 }; });
+        var order = CARDS.map(function (card, i) { return { card: card, astro: EXTRA.astro(i), index: i, reversed: Math.random() < .5 }; });
         for (var i = order.length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1)), swap = order[i];
             order[i] = order[j];
@@ -100,14 +130,20 @@
         return order;
     }
 
-    function topic() { return $('tarot-form').elements['tarot-topic'].value; }
+    function topic() { return held === 'love' ? 'love' : $('tarot-form').elements['tarot-topic'].value; }
+
+    /** Draws any card that is still in the deck. */
+    function pickAny() {
+        var left = deck.map(function (_, i) { return i; }).filter(function (i) { return !deck[i].taken; });
+        pick(left[Math.floor(Math.random() * left.length)]);
+    }
 
     /** Shuffles and lays the cards out. The deck comes first on the page, so the next thing to do is always in view. */
     function start() {
-        var question = $('tarot-question').value.trim();
+        held = $('tarot-form').elements['tarot-spread'].value;
         picked = []; deck = shuffled();
         $('tarot-form').hidden = true; $('tarot-conclusion').hidden = true; $('tarot-table').hidden = false;
-        $('tarot-asked').textContent = question ? 'Your question: ' + question : '';
+        $('tarot-asked').textContent = asked() ? 'Your question: ' + asked() : '';
         $('tarot-deck').replaceChildren.apply($('tarot-deck'), deck.map(function (draw, i) {
             var button = el('button', 'tarot-back');
             button.type = 'button';
@@ -115,23 +151,23 @@
             button.addEventListener('click', function () { pick(i); });
             return button;
         }));
-        $('tarot-spread').replaceChildren.apply($('tarot-spread'), POSITIONS.map(function (position) {
+        $('tarot-spread').className = places().length > 3 ? 'many' : places().length === 1 ? 'single' : '';
+        $('tarot-spread').replaceChildren.apply($('tarot-spread'), places().map(function (position) {
             var slot = el('li'), text = el('div', 'tarot-text'), empty = el('button', 'tarot-card empty', 'Tap to draw');
             empty.type = 'button';
             empty.setAttribute('aria-label', position[0] + ': draw a card for me');
-            empty.addEventListener('click', function () { // an empty place draws a card too
-                var left = deck.map(function (_, i) { return i; }).filter(function (i) { return !deck[i].taken; });
-                pick(left[Math.floor(Math.random() * left.length)]);
-            });
+            empty.addEventListener('click', pickAny); // an empty place draws a card too
             text.append(el('h3', '', position[0]), el('p', 'meta', position[1]));
             slot.append(empty, text);
             return slot;
         }));
-        $('tarot-deck').hidden = false;
-        $('tarot-status').textContent = 'Think of your question and pick a card for the past.';
+        $('tarot-deck').hidden = false; $('tarot-rest').hidden = places().length === 1;
+        $('tarot-status').textContent = (held === 'choice' ? 'Decide which option is the first path and which is the second. ' : 'Think of your question. ') + next();
         $('tarot-table').focus({ preventScroll: true });
         show($('tarot-table'));
     }
+
+    function next() { var p = places()[picked.length]; return 'Pick a card for “' + p[0] + '”, ' + p[1] + '.'; }
 
     /** Scrolls only when the top of the node is out of sight. */
     function show(node) {
@@ -141,21 +177,34 @@
 
     function pick(i) {
         var draw = deck[i];
-        if (!draw || draw.taken || picked.length === 3) return;
+        if (!draw || draw.taken || picked.length === places().length) return;
         draw.taken = true;
         $('tarot-deck').children[i].setAttribute('aria-disabled', 'true'); // stays focusable, so the keyboard keeps its place
         var slot = $('tarot-spread').children[picked.length], face = el('div', 'tarot-card' + (draw.reversed ? ' reversed' : ''));
-        var held = slot.contains(document.activeElement);
+        var focused = slot.contains(document.activeElement);
         picked.push(draw);
         face.append(picture(draw.card));
         slot.firstChild.replaceWith(face);
-        slot.lastChild.append(el('p', 'tarot-name', draw.card[0] + (draw.reversed ? ', reversed' : '')));
-        if (picked.length === 3) { finish(); return; }
-        if (held) $('tarot-spread').children[picked.length].firstChild.focus({ preventScroll: true });
-        $('tarot-status').textContent = 'You drew ' + draw.card[0] + (draw.reversed ? ', reversed' : '') + '. Now pick a card for the ' + POSITIONS[picked.length][0].toLowerCase() + '.';
+        slot.lastChild.append(el('p', 'tarot-name', title(draw)));
+        if (picked.length === places().length) { finish(); return; }
+        if (focused) $('tarot-spread').children[picked.length].firstChild.focus({ preventScroll: true });
+        $('tarot-status').textContent = 'You drew ' + title(draw) + '. ' + next();
     }
 
+    // ---- The reading ----
+
+    function title(draw) { return draw.card[0] + (draw.reversed ? ', reversed' : ''); }
     function theme(draw) { return draw.card[draw.reversed ? 4 : 2]; }
+    function fill(text) { return text.replace(/\{(\d)\}/g, function (_, i) { return theme(picked[i]); }); }
+    function graha(i) { return K.GRAHA[i].name + ' ' + K.GRAHA[i].nameNe; }
+    function rashi(i) { return C.RASHI[i] + ' ' + C.RASHI_NE[i]; }
+
+    /** The element, graha and rashi that go with a card. */
+    function sky(draw) {
+        var a = draw.astro, name = ELEMENTS[a.element][0];
+        if (a.rashi !== null) return name + '. ' + graha(a.graha) + (draw.index < 22 ? ' rules its rashi, ' : ' in ') + rashi(a.rashi) + '.';
+        return name + '.' + (a.graha !== null ? ' Card of ' + graha(a.graha) + '.' : '');
+    }
 
     /** What the card says about the chosen topic, or its advice for a general reading. */
     function about(draw) {
@@ -168,29 +217,91 @@
         var way = TOPICS[draw.card[0]][4];
         return draw.reversed ? (way > 0 ? -.5 : way < 0 ? .5 : -.25) : way;
     }
+    /** The average lean of some places, by weight, from -1 to 1. */
+    function score(indexes) {
+        var total = 0, weight = 0;
+        indexes.forEach(function (i) { var w = places()[i][3]; total += lean(picked[i]) * w; weight += w; });
+        return weight ? total / weight : 0;
+    }
+
+    /** Only a question that can be answered with yes or no gets such an answer. */
+    function yesOrNo(question) {
+        return /^(should|shall|will|would|can|could|is|are|am|was|were|do|does|did|has|have|may|might)\b/i.test(question) || /^के\s+(म|मेरो|मेरी|मलाई|हामी|हाम्रो|यो|त्यो|ऊ|उनी|उहाँ)/.test(question);
+    }
+
+    function answer() {
+        if (held === 'choice') {
+            var gap = score([1, 2]) - score([3, 4]);
+            return Math.abs(gap) < .2 ? 'The two paths are close. Neither is wrong, so choose the one you would still want if nobody was watching.' : 'The cards favour the ' + (gap > 0 ? 'first' : 'second') + ' path' + (Math.abs(gap) < .6 ? ', but only a little.' : '.');
+        }
+        var s = score(places().map(function (_, i) { return i; })), way = s >= .4 ? 0 : s <= -.25 ? 2 : 1;
+        if (yesOrNo(asked())) return ['The cards lean toward yes. The way looks open, so take the next step.', 'The cards are mixed. It can go either way, and what you do next matters most.', 'The cards say not yet. Something needs to be settled first.'][way];
+        return ['The cards are open and supportive. Move forward.', 'The cards show both help and resistance. Go carefully and stay flexible.', 'The cards ask for patience. Deal with what is unsettled before you push ahead.'][way];
+    }
+
+    /** What the cards show as a group, which no single card says: elements, big cards, numbers, people and reversals. */
+    function patterns() {
+        var n = picked.length, out = [], count = {}, ranks = {}, major = 0, court = 0, reversed = 0;
+        if (n < 3) return out;
+        Object.keys(ELEMENTS).forEach(function (e) { count[e] = 0; });
+        picked.forEach(function (d) {
+            count[d.astro.element]++;
+            if (d.reversed) reversed++;
+            if (d.index < 22) { major++; return; }
+            var rank = (d.index - 22) % 14;
+            if (rank > 9) court++; else ranks[rank] = (ranks[rank] || 0) + 1;
+        });
+        if (major >= n / 2) out.push(major + ' of the ' + n + ' cards are Major Arcana. This is a bigger chapter of your life, not a passing mood.');
+        else if (!major) out.push('There is no Major Arcana card. This is an everyday matter, and it is mostly in your own hands.');
+        var top = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
+        if (count[top[0]] >= n / 2 && count[top[0]] > count[top[1]]) out.push(ELEMENTS[top[0]][1]);
+        if (n >= 5) { var none = top.filter(function (e) { return !count[e]; }); if (none.length === 1) out.push(ELEMENTS[none[0]][2]); }
+        if (held === 'three') {
+            var pair = [picked[1].astro.element, picked[2].astro.element].sort().join('-');
+            if (pair === 'fire-water' || pair === 'air-earth') out.push('The present and the future belong to ' + pair.replace('-', ' and ') + ', which pull against each other. Expect an adjustment between the two.');
+        }
+        Object.keys(ranks).forEach(function (r) { if (ranks[r] > 1) out.push('The number ' + EXTRA.RANKS[r].toLowerCase() + ' comes up ' + (ranks[r] === 2 ? 'twice' : ranks[r] + ' times') + '. It points to ' + NUMBERS[r] + '.'); });
+        if (court >= Math.max(2, n * .4)) out.push(court + ' court cards came up, so other people have a large say in this. Ask who each one reminds you of.');
+        if (reversed === n) out.push('Every card is reversed, so rest and rethink before you push.');
+        else if (!reversed) out.push('Every card is upright, so things are free to move.');
+        else if (reversed > n / 2) out.push('More than half of the cards are reversed. Look inward first, as the block is closer to you than it seems.');
+        return out;
+    }
+
+    /** Links between the cards and the birth chart, when birth details are entered under Rashi and Kundali. */
+    function chart() {
+        var birth = window.KundaliUI.readBirth('birth');
+        if (birth.problem || birth.minutes === null || !birth.place) return [];
+        var k = K.compute(birth.ad, birth.minutes, birth.place), now = Date.now(), moon = k.graha[1].rashi, out = [];
+        var period = k.dasha.find(function (d) { return d.start <= now && now < d.end; });
+        var names = function (test) { return picked.filter(test).map(function (d) { return d.card[0]; }).join(' and '); };
+        var mine = names(function (d) { return d.astro.rashi === moon; }), ruled = period && names(function (d) { return d.astro.graha === period.lord; });
+        if (mine) out.push(mine + ' belongs to ' + rashi(moon) + ', your Moon rashi. Take that message personally.');
+        if (ruled) out.push(ruled + ' belongs to ' + graha(period.lord) + ', whose mahadasha you are in until ' + new Date(period.end).getUTCFullYear() + '. It fits the years you are living through now.');
+        return out.length ? out : ['None of these cards share your Moon rashi or your present mahadasha, so this is a matter of the moment.'];
+    }
 
     function finish() {
         picked.forEach(function (draw, i) {
-            $('tarot-spread').children[i].lastChild.append(el('p', '', draw.card[draw.reversed ? 5 : 3]), el('p', 'tarot-about', about(draw)));
+            $('tarot-spread').children[i].lastChild.append(el('p', 'tarot-sky', sky(draw)), el('p', '', places()[i][2].replace('{t}', theme(draw)) + ' ' + draw.card[draw.reversed ? 5 : 3]), el('p', 'tarot-about', about(draw)));
         });
-        var reversed = picked.filter(function (draw) { return draw.reversed; }).length, question = $('tarot-question').value.trim();
-        // The present and future say more about an open question than the past does.
-        var score = lean(picked[0]) * .5 + lean(picked[1]) + lean(picked[2]) * 1.5;
-        var answer = score >= 1.25 ? ['The cards lean toward yes.', 'The way looks open, so take the next step.'] : score <= -.75 ? ['The cards say not yet.', 'Something needs to be settled first.'] : ['The cards are mixed.', 'It can go either way, and what you do next matters most.'];
         var box = $('tarot-conclusion'), buttons = el('div', 'form-buttons'), again = el('button', 'generate', 'Shuffle again'), fresh = el('button', 'generate quiet', 'Ask something else');
         again.type = fresh.type = 'button';
         again.addEventListener('click', start);
         fresh.addEventListener('click', function () { home(); $('tarot-question').focus({ preventScroll: true }); });
         buttons.append(again, fresh);
-        box.replaceChildren(
-            el('h3', '', question ? 'Your answer' : 'Conclusion'),
-            el('p', 'takeaway', answer[0] + ' ' + answer[1]),
-            el('p', '', 'You come from ' + theme(picked[0]) + '. Now there is ' + theme(picked[1]) + ', and it is moving toward ' + theme(picked[2]) + '. ' +
-                ['All three cards are upright, so things are free to move.', 'The reversed card shows where to slow down.', 'Two reversed cards suggest looking inward before you act.',
-                    'All three cards are reversed, so rest and rethink before you push.'][reversed]),
-            el('p', '', 'What to do: ' + picked[1].card[6] + ' ' + picked[2].card[6]), buttons);
+        var parts = [el('h3', '', asked() ? 'Your answer' : 'Conclusion'), el('p', 'takeaway', answer()), el('p', '', fill(spread().story))];
+        [['What the cards say together', patterns()], ['With your birth chart', chart()]].forEach(function (group) {
+            if (!group[1].length) return;
+            parts.push(el('h4', '', group[0]));
+            group[1].forEach(function (text) { parts.push(el('p', '', text)); });
+        });
+        var key = spread().key;
+        if (held === 'choice') key = [0, score([1, 2]) >= score([3, 4]) ? 2 : 4];
+        parts.push(el('h4', '', 'What to do'), el('p', '', key.map(function (i) { return picked[i].card[6]; }).join(' ')), buttons);
+        box.replaceChildren.apply(box, parts);
         $('tarot-status').textContent = 'Your reading';
-        $('tarot-deck').hidden = true;
+        $('tarot-deck').hidden = true; $('tarot-rest').hidden = true;
         box.hidden = false;
         $('tarot-table').focus({ preventScroll: true });
         show($('tarot-table'));
@@ -202,6 +313,8 @@
     }
 
     $('tarot-form').addEventListener('submit', function (event) { event.preventDefault(); start(); });
+    $('tarot-form').addEventListener('change', function () { $('tarot-topics').hidden = $('tarot-form').elements['tarot-spread'].value === 'love'; });
+    $('tarot-rest').addEventListener('click', function () { while (picked.length < places().length) pickAny(); });
 
     // Shared with numerology.js, which names a birth card.
     window.Tarot = { cards: CARDS, picture: picture };
