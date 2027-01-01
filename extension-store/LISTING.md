@@ -1,7 +1,8 @@
 # Store listings for Miti Bar
 
-The same zip and description work for both stores. The sections below follow the Chrome
-[Developer Dashboard](https://chrome.google.com/webstore/devconsole); Firefox is at the end.
+The same zip and description work for every store. The sections below follow the Chrome
+[Developer Dashboard](https://chrome.google.com/webstore/devconsole), which also covers Brave.
+Firefox and Edge are at the end.
 
 ## Package
 
@@ -72,3 +73,14 @@ Submit at [addons.mozilla.org](https://addons.mozilla.org/developers/) and choos
 
 Do not change the add-on ID (`miti-bar@sumandhungana.com.np`) in the manifest after publishing, or
 Firefox will treat it as a different add-on.
+
+## Microsoft Edge
+
+Edge users can already install from the Chrome Web Store. A separate Edge listing is optional and
+makes the extension show up in Edge’s own store. Submit it in
+[Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/) with a Microsoft account.
+
+- **Package:** the same zip as Chrome.
+- **Store logo:** `logo-300.png`.
+- **Description, screenshots and small promo tile:** the same as above.
+- **Privacy answers:** the same as above. It collects no personal data.
