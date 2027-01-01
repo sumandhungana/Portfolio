@@ -1,0 +1,65 @@
+/* Colours match css/style.css on the site. */
+:root {
+    --ink: #17211e;
+    --muted: #55635e;
+    --pine: #12372f;
+    --link: #0d6350;
+    --tint: #eef3f0;
+    --line: #d3ddd8;
+    --red: #c0232c;
+    color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 380px; margin: 0; font: 400 14px/1.4 "Mukta", "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif; color: var(--ink); background: #fff; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; border-radius: 5px; background: var(--tint); }
+button:hover:not(:disabled) { background: var(--line); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+input, select { background: #fff; border: 1px solid #7f8f89; border-radius: 5px; height: 32px; padding: 0 6px; min-width: 0; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: var(--pine); color: #fff; }
+h1 { margin: 0; font-size: 18px; line-height: 1.3; }
+h1 small { display: block; font-size: 13px; font-weight: 400; color: #e3ece8; }
+nav { display: flex; gap: 4px; flex: none; }
+nav button { padding: 5px 9px; background: none; color: #fff; }
+nav button:hover:not(:disabled) { background: #1a473d; }
+nav button[aria-pressed="true"] { background: #fff; color: var(--pine); }
+nav button:focus-visible { outline-color: #f0c566; }
+
+main { padding: 10px 12px; }
+.bar { display: flex; gap: 6px; }
+.bar button { min-width: 32px; height: 32px; padding: 0 9px; }
+#cal-month { flex: 1; }
+#month-ad { margin: 4px 0; color: var(--muted); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { padding: 2px 0; font-size: 13px; }
+td { border: 1px solid var(--line); padding: 0; }
+.day { display: grid; justify-items: center; align-content: center; position: relative; width: 100%; height: 44px; padding: 0; background: none; border-radius: 0; line-height: 1.1; }
+.day .ad { position: absolute; top: 2px; right: 3px; font-size: 10px; color: var(--muted); }
+.day .bs { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.day .tithi { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.off, .day.off .bs { color: var(--red); }
+.day.holiday::before { content: ''; position: absolute; top: 5px; left: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+.day[aria-current="date"] { background: #dcebe4; }
+.day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--link); }
+.day:focus-visible { outline-offset: -4px; }
+
+#detail { margin-top: 8px; }
+#detail p { margin: 0; }
+#detail .date { font-weight: 700; }
+#detail .holiday { color: var(--red); font-weight: 700; }
+#detail .facts { color: var(--muted); font-size: 13px; }
+
+form + form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+fieldset { display: grid; grid-template-columns: 1fr 1.7fr .8fr; gap: 8px; border: 0; margin: 0; padding: 0; }
+legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+label { color: var(--muted); font-size: 13px; min-width: 0; }
+label input, label select { display: block; width: 100%; color: var(--ink); font-size: 14px; }
+output { display: block; margin-top: 10px; min-height: 66px; color: var(--muted); }
+output strong { display: block; font-size: 19px; line-height: 1.3; color: var(--ink); }
+output span { display: block; }
+
+footer { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; background: var(--tint); font-size: 13px; }
+footer a { flex: none; margin-left: auto; color: var(--link); }

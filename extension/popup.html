@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Nepali Patro</title>
+    <link href="popup.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <h1><span id="today-ne" lang="ne"></span><small id="today-ad"></small></h1>
+        <nav aria-label="Tools">
+            <button type="button" data-view="calendar" aria-pressed="true">Calendar</button>
+            <button type="button" data-view="converter" aria-pressed="false">Converter</button>
+        </nav>
+    </header>
+
+    <main id="calendar">
+        <div class="bar">
+            <button type="button" id="prev" aria-label="Previous month">‹</button>
+            <select id="cal-month" aria-label="Month"></select>
+            <select id="cal-year" aria-label="Year"></select>
+            <button type="button" id="next" aria-label="Next month">›</button>
+            <button type="button" id="go-today">Today</button>
+        </div>
+        <p id="month-ad" aria-live="polite"></p>
+        <table aria-label="Days of the month">
+            <thead><tr id="weekdays"></tr></thead>
+            <tbody id="days"></tbody>
+        </table>
+        <section id="detail" aria-live="polite"></section>
+    </main>
+
+    <main id="converter" hidden>
+        <form id="ad-form" novalidate>
+            <fieldset>
+                <legend>English to Nepali</legend>
+                <label>Year <input id="ad-year" type="number" min="1943" max="2034"></label>
+                <label>Month <select id="ad-month"></select></label>
+                <label>Day <input id="ad-day" type="number" min="1" max="31"></label>
+            </fieldset>
+            <output id="ad-result" for="ad-year ad-month ad-day"></output>
+        </form>
+        <form id="bs-form" novalidate>
+            <fieldset>
+                <legend>Nepali to English</legend>
+                <label>Year <input id="bs-year" type="number" min="2000" max="2090"></label>
+                <label>Month <select id="bs-month"></select></label>
+                <label>Day <input id="bs-day" type="number" min="1" max="32"></label>
+            </fieldset>
+            <output id="bs-result" for="bs-year bs-month bs-day"></output>
+        </form>
+    </main>
+
+    <footer>
+        <span id="next-holiday"></span>
+        <a href="https://sumandhungana.com.np/patro.html" target="_blank" rel="noopener">Full patro</a>
+    </footer>
+
+    <script src="nepali-calendar.js"></script>
+    <script src="holidays.js"></script>
+    <script src="days.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>
