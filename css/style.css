@@ -702,3 +702,13 @@ a.generate { display: inline-block; text-decoration: none; }
   .kundali h3 { break-after: avoid; }
   .kundali th, .kundali td, .kundali details, .facts div { padding-top: .2rem; padding-bottom: .2rem; }
 }
+
+/* Install page */
+.install { background: #fff; border-radius: .5rem; padding: 1.5rem; }
+.install .views button:not([aria-pressed="true"], :hover) { background: var(--tint); }
+.install ol { margin: 0; padding-left: 1.4rem; max-width: 65ch; }
+.install li { margin-bottom: .9rem; }
+.install li .generate { display: inline-block; margin: 0; text-decoration: none; }
+.install code { background: var(--tint); border-radius: .25rem; padding: .15rem .4rem; overflow-wrap: anywhere; }
+.install section:not([hidden]) + section { margin-top: 2rem; }
+.install-phone { font-weight: 700; }

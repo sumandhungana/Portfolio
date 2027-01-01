@@ -8,7 +8,7 @@ Firefox, Edge and Safari are at the end.
 
 Upload `miti-bar-1.0.0.zip`. For a later release, raise `version` in
 `extension/manifest.json`, run `node extension-store/pack.js`, and upload the new zip.
-Also update the "Download extension" link in `index.html`, `portfolio.html` and `converter.html`.
+Also update the download links in `install.html`, which name the zip.
 
 ## Store listing
 
