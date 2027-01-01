@@ -25,7 +25,7 @@ h1 small { display: block; font-size: 13px; font-weight: 400; color: #e3ece8; }
 nav { display: flex; gap: 4px; flex: none; }
 nav button { padding: 5px 9px; background: none; color: #fff; }
 nav button:hover:not(:disabled) { background: #1a473d; }
-nav button[aria-pressed="true"] { background: #fff; color: var(--pine); }
+nav button[aria-pressed="true"], nav button[aria-pressed="true"]:hover:not(:disabled) { background: #fff; color: var(--pine); }
 nav button:focus-visible { outline-color: #f0c566; }
 
 main { padding: 10px 12px; }
@@ -63,3 +63,9 @@ output span { display: block; }
 
 footer { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; background: var(--tint); font-size: 13px; }
 footer a { flex: none; margin-left: auto; color: var(--link); }
+
+/* iPhone and iPad only: Safari sets the popup width there, and zooms in on fields smaller than 16px. */
+@supports (-webkit-touch-callout: none) {
+    body { width: auto; }
+    input, select, label input, label select { font-size: 16px; }
+}

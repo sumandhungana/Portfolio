@@ -2,7 +2,7 @@
 
 The same zip and description work for every store. The sections below follow the Chrome
 [Developer Dashboard](https://chrome.google.com/webstore/devconsole), which also covers Brave.
-Firefox and Edge are at the end.
+Firefox, Edge and Safari are at the end.
 
 ## Package
 
@@ -84,3 +84,19 @@ makes the extension show up in Edge’s own store. Submit it in
 - **Store logo:** `logo-300.png`.
 - **Description, screenshots and small promo tile:** the same as above.
 - **Privacy answers:** the same as above. It collects no personal data.
+
+## Safari (Mac, iPhone and iPad)
+
+Try it in Safari on a Mac first (see `extension/README.md`). It has not been run in Safari itself.
+
+Safari extensions are sold through the App Store, so this needs a paid Apple Developer Program
+membership. A Mac is not required:
+
+1. Create an app in [App Store Connect](https://appstoreconnect.apple.com/).
+2. Open its Xcode Cloud tab, find the Safari web extension packager, and upload the same zip.
+   Some developers report that the packager is missing there; Apple support can help.
+3. Test the result with TestFlight, then submit it for review.
+
+- **Description and privacy answers:** the same as above.
+- **Screenshots:** the App Store needs its own sizes, taken on a Mac, iPhone or iPad.
+- **Privacy policy:** the App Store asks for a web address, so a short page saying that no data is collected is needed.

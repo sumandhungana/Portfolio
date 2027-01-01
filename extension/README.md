@@ -1,7 +1,8 @@
 # Miti Bar browser extension
 
 Works in Firefox 140 or later, and in Chrome, Edge, Brave and other Chromium browsers from
-version 121. Both use the same files.
+version 121. The same files are prepared for Safari 17 or later, but have only been tested in
+its WebKit engine on Windows, not in Safari itself.
 
 ## Install in Chrome, Brave or Edge
 
@@ -17,6 +18,15 @@ version 121. Both use the same files.
 
 Firefox removes it when it closes. A permanent install needs the signed version from
 addons.mozilla.org.
+
+## Try it in Safari on a Mac
+
+1. In Safari > Settings > Advanced, turn on "Show features for web developers".
+2. In the Developer tab, turn on "Allow unsigned extensions".
+3. Choose "Add Temporary Extension" and select this folder.
+
+Safari removes it after 24 hours or when it closes. A permanent install, and any install on
+iPhone or iPad, needs the App Store.
 
 ## Update the calendar data
 
