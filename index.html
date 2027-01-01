@@ -322,10 +322,41 @@
                 </div>
                 <div class="mantras" id="view-mantras">
                     <h2>Mantra <span lang="ne">मन्त्र</span></h2>
+                    <div class="mantra-find">
+                        <label class="field">Search <input type="search" id="mantra-search" autocomplete="off" placeholder="Shiva, peace, गणेश"></label>
+                        <label class="field">I need help with <select id="mantra-need"></select></label>
+                    </div>
                     <div id="mantra-categories" role="group" aria-label="Categories"></div>
                     <p id="mantra-intro" aria-live="polite"></p>
                     <div id="mantra-list"></div>
-                    <p class="meta mantra-note">Mantras are commonly repeated 3, 11 or 108 times. Wording and custom vary between families, so follow your guru or priest where they differ.</p>
+                    <details class="mantra-guide">
+                        <summary>How to chant</summary>
+                        <ol>
+                            <li><strong>Choose one mantra</strong> and a fixed time. Dawn and dusk are the traditional times, but a regular time matters more.</li>
+                            <li><strong>Sit straight</strong> in a clean, quiet place. Facing east is customary. Take three slow breaths.</li>
+                            <li><strong>Read the meaning first</strong>, so that the words are more than sounds.</li>
+                            <li><strong>Chant slowly.</strong> You can say it aloud, whisper it or repeat it in your mind. The silent way is traditionally valued most, and aloud is the easiest to begin with.</li>
+                            <li><strong>Count with a mala</strong> of 108 beads or with the Chant button. Hold the mala in the right hand, move it with the thumb and middle finger, and turn back at the large bead instead of crossing it.</li>
+                            <li><strong>Finish in silence</strong> for a minute, then go on with your day.</li>
+                        </ol>
+                        <p>Long vowels are held for two beats: आ, ई, ऊ, ए, ओ. The sign ः is a soft breath after the vowel, and ं hums through the nose. If you make a mistake, just continue. Seed mantras such as ऐं and श्रीं, and the Gayatri in some families, are traditionally learned from a guru.</p>
+                    </details>
+                    <dialog id="japa" aria-labelledby="japa-title">
+                        <h3 id="japa-title"></h3>
+                        <p id="japa-verse" class="verse" lang="sa"></p>
+                        <button type="button" id="japa-tap" aria-label="Count one">
+                            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle id="japa-ring" cx="60" cy="60" r="54" pathLength="1"/></svg>
+                            <strong id="japa-count"></strong><span id="japa-of"></span>
+                        </button>
+                        <p id="japa-done" role="status"></p>
+                        <p id="japa-total" class="meta"></p>
+                        <div class="dialog-actions">
+                            <label>Count to <select id="japa-goal"><option>3</option><option>11</option><option>21</option><option>27</option><option>54</option><option selected>108</option></select></label>
+                            <button type="button" class="plain" id="japa-undo">Take one back</button>
+                            <button type="button" class="generate" id="japa-close">Finish</button>
+                        </div>
+                    </dialog>
+                    <p class="meta mantra-note">Mantras are commonly repeated 3, 11 or 108 times. Wording and custom vary between families, so follow your guru or priest where they differ. Mantras support you, and do not replace a doctor. Saved mantras and counts stay in this browser.</p>
                 </div>
                 <div class="mantras" id="view-puja" hidden>
                     <h2>Puja and samagri <span lang="ne">पूजा सामग्री</span></h2>

@@ -176,7 +176,11 @@
     };
 
     /** The drawing for a mantra, or null. It only decorates the text, so screen readers skip it. */
+    // These share the drawing of a related mantra.
+    var SHARED = { 'Water for the Sun': 'Gayatri mantra', 'Before sleep': 'Moon चन्द्र', 'Peace in all things': 'Peace for everyone', 'Ganesh Gayatri': 'Ganesh mantra', 'Saraswati vandana': 'Saraswati mantra', 'Hanuman mantra': 'Hanuman prayer', 'Shantakaram': 'Vishnu', 'Krishna and Govinda': 'Krishna', 'Dashain blessing for women': 'Durga mantra', 'Dashain blessing for men': 'Sarva mangala' };
+
     window.MantraArt = function (title) {
+        title = SHARED[title] || title;
         return SCENES[title] ? Kit.picture('0 0 480 180', '', SCENES[title]()) : null;
     };
 })();
