@@ -510,6 +510,17 @@ footer li { margin-bottom: .35rem; }
 .num-cards strong { display: block; font-size: 3rem; line-height: 1.1; color: var(--pine); }
 .num-cards p { margin: 0; }
 .num-cards .meta { overflow-wrap: anywhere; }
+.num-grid { display: grid; grid-template-columns: repeat(3, 4.5rem); gap: 4px; margin: 0 0 1rem; }
+.num-grid span { display: grid; place-items: center; height: 4.5rem; border-radius: .375rem; background: #fff; color: var(--pine); font-size: 1.5rem; font-weight: 700; overflow: hidden; }
+.num-grid span:nth-child(n) { overflow-wrap: anywhere; line-height: 1.1; text-align: center; padding: .25rem; }
+.num-grid .missing { background: none; border: 1px dashed #7f8f89; color: #7f8f89; font-weight: 400; }
+.numbers .reading-part ul { margin: 0 0 .75rem; padding-left: 1.2rem; max-width: 70ch; }
+.numbers .reading-part li { margin-bottom: .35rem; }
+.numbers .num-months { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; margin: 0 0 1rem; padding: 0; }
+.num-months li { background: #fff; border-radius: .375rem; padding: .5rem .75rem; }
+.num-months strong, .num-months span { display: block; }
+.num-months .now { background: var(--pine); color: #fff; }
+.num-phases .now { font-weight: 500; }
 .numbers .opening ~ p:not(.takeaway) { color: inherit; }
 .birth-card { display: flex; gap: 1.25rem; align-items: start; }
 .birth-card .tarot-card { flex: none; width: 7rem; margin: 0; animation: none; }
