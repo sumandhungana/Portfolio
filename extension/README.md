@@ -1,4 +1,4 @@
-# Nepali Patro browser extension
+# Miti Bar browser extension
 
 Works in Chrome, Edge, Brave and other Chromium browsers.
 
@@ -7,7 +7,7 @@ Works in Chrome, Edge, Brave and other Chromium browsers.
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Turn on Developer mode.
 3. Choose "Load unpacked" and select this `extension` folder.
-4. Pin Nepali Patro to keep today's date in view on the toolbar.
+4. Pin Miti Bar to keep today's date in view on the toolbar.
 
 ## Update the calendar data
 
