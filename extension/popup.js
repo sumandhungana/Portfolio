@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var C = NepaliCalendar, P = PatroDays;
+    var C = NepaliCalendar, P = PatroDays, Art = MitiArt;
     var $ = function (id) { return document.getElementById(id); };
     var end = C.toAD({ year: C.LAST_YEAR, month: 12, day: C.daysInMonth(C.LAST_YEAR, 12) });
     var todayAD = C.todayAD(), known = C.toBS(todayAD);
@@ -30,6 +30,16 @@
         return d.getUTCDate() === ad.day ? text : text + ', ' + d.getUTCDate() + ' ' + P.AD_MONTHS[d.getUTCMonth()].slice(0, 3);
     }
 
+    /** Copies text and says so on the button. */
+    function copy(button, text) {
+        var words = button.dataset.words = button.dataset.words || button.textContent;
+        function say(answer) { button.textContent = answer; clearTimeout(button.timer); button.timer = setTimeout(function () { button.textContent = words; }, 1600); }
+        try { navigator.clipboard.writeText(text).then(function () { say('Copied'); }, function () { say('Not copied'); }); } catch (error) { say('Not copied'); }
+    }
+
+    function both(bs) { return P.formatBS(bs) + ' BS (' + P.formatAD(C.toAD(bs)) + ')'; }
+    function away(days) { return days <= 0 ? 'now' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'; }
+
     // ---- Calendar ----
 
     function dayButton(bs) {
@@ -41,6 +51,7 @@
         button.classList.toggle('holiday', holidays.length > 0);
         if (known && same(bs, today)) button.setAttribute('aria-current', 'date');
         button.setAttribute('aria-pressed', String(bs.day === selected.day));
+        button.tabIndex = bs.day === selected.day ? 0 : -1; // one stop for the Tab key, and arrows inside
         button.setAttribute('aria-label', [P.formatBS(bs), C.WEEKDAYS[ad.weekday], P.formatAD(ad), tithi.name].concat(holidays.map(P.holidayText)).join(', '));
         button.append(el('span', 'ad', ad.day), el('span', 'bs', C.digits(bs.day), 'ne'), el('span', 'tithi', tithi.nameNe, 'ne'));
         return button;
@@ -57,6 +68,7 @@
 
         var body = $('days'), row;
         body.replaceChildren();
+        body.classList.toggle('six', first.weekday + length > 35);
         for (var cell = 0; cell < first.weekday + length || cell % 7; cell++) {
             if (cell % 7 === 0) body.append(row = el('tr'));
             var td = el('td'), day = cell - first.weekday + 1;
@@ -68,13 +80,22 @@
 
     function renderDetail() {
         var ad = C.toAD(selected), p = C.panchanga(ad), box = $('detail');
+        var gap = known ? P.daysBetween(C.toAD(today), ad) : 0;
         box.replaceChildren(el('p', 'date', C.WEEKDAYS[ad.weekday] + ', ' + P.formatBS(selected) + ' · ' + P.formatAD(ad)));
+        if (known) box.firstChild.append(el('small', '', gap === 0 ? 'today' : gap === 1 ? 'tomorrow' : gap === -1 ? 'yesterday' : gap > 0 ? 'in ' + gap + ' days' : -gap + ' days ago'));
         P.holidaysOn(selected).forEach(function (h) { box.append(el('p', 'holiday', P.holidayText(h))); });
-        box.append(
-            el('p', 'facts', p.tithi.paksha + ' ' + p.tithi.name + ' until ' + formatTime(p.tithi.end, ad)),
-            el('p', 'facts', p.nakshatra.name + ' nakshatra until ' + formatTime(p.nakshatra.end, ad)),
-            el('p', 'facts', 'Kathmandu sunrise ' + formatTime(p.sunrise, ad) + ', sunset ' + formatTime(p.sunset, ad))
-        );
+        var tiles = el('div', 'tiles');
+        [
+            [Art.moon(C.sky(p.sunset).elongation), p.tithi.paksha + ' ' + p.tithi.name, 'until ' + formatTime(p.tithi.end, ad)],
+            [Art.small('star'), p.nakshatra.name, 'until ' + formatTime(p.nakshatra.end, ad)],
+            [Art.small('sun'), formatTime(p.sunrise, ad), 'sets ' + formatTime(p.sunset, ad)]
+        ].forEach(function (t, i) {
+            var tile = el('p', 'tile'), words = el('span');
+            words.append(el('strong', '', t[1]), el('small', '', t[2]));
+            tile.title = ['Tithi, and the Moon that evening', 'Nakshatra', 'Sunrise and sunset in Kathmandu'][i];
+            tile.append(t[0], words); tiles.append(tile);
+        });
+        box.append(tiles);
         if (!NEPALI_HOLIDAYS[selected.year]) box.append(el('p', 'facts', 'Public holidays are not listed for ' + selected.year + '.'));
     }
 
@@ -86,6 +107,45 @@
     function step(by) {
         var index = selected.year * 12 + selected.month - 1 + by;
         showMonth(Math.floor(index / 12), index % 12 + 1);
+    }
+
+    function pick(bs, focus) {
+        var moved = bs.year !== selected.year || bs.month !== selected.month;
+        selected = bs;
+        if (moved) renderMonth();
+        else {
+            $('days').querySelectorAll('.day').forEach(function (b) { var on = Number(b.dataset.day) === bs.day; b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
+            renderDetail();
+        }
+        if (focus) $('days').querySelector('[aria-pressed="true"]').focus();
+    }
+
+    /** The day so many days later, or null outside the calendar. */
+    function shift(bs, by) { var ad = C.toAD(bs), d = new Date(Date.UTC(ad.year, ad.month - 1, ad.day + by)); return C.toBS({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }); }
+
+    function view(name) {
+        document.querySelectorAll('nav button').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.dataset.view === name));
+            $(button.dataset.view).hidden = button.dataset.view !== name;
+        });
+    }
+
+    // ---- Holidays ----
+
+    function renderHolidays() {
+        var list = known ? P.comingHolidays(today) : [];
+        $('holidays-title').textContent = list.length ? 'Coming up in ' + today.year : 'No more holidays listed for ' + today.year;
+        $('holiday-list').replaceChildren.apply($('holiday-list'), list.map(function (h) {
+            var item = el('li'), button = el('button'), words = el('span', 'words'), start = C.toAD(h.date), long = !same(h.date, h.end);
+            button.type = 'button';
+            words.append(el('strong', '', h.name), el('small', '', C.WEEKDAYS[start.weekday].slice(0, 3) + ', ' + h.date.day + ' ' + C.MONTHS[h.date.month - 1] + (long ? ' to ' + h.end.day + ' ' + C.MONTHS[h.end.month - 1] : '') + ' · ' + start.day + ' ' + P.AD_MONTHS[start.month - 1].slice(0, 3)));
+            if (h.scope) words.append(el('small', '', 'For: ' + h.scope));
+            button.append(Art.holiday(h.name), words, el('em', h.days <= 7 ? 'soon' : '', h.days <= 0 ? (h.left === 0 && !long ? 'today' : 'now') : away(h.days)));
+            button.addEventListener('click', function () { view('calendar'); pick(h.date, true); });
+            item.append(button);
+            return item;
+        }));
+        $('holiday-note').textContent = 'From the Government of Nepal notice for 2083 BS. Holidays without a fixed date in it, such as Eid, are not listed.';
     }
 
     // ---- Converter ----
@@ -131,11 +191,15 @@
         $('weekdays').append(th);
     });
 
+    document.querySelector('header').prepend(Art.header(today.month));
+    document.querySelectorAll('nav button').forEach(function (button) { button.prepend(Art.small(button.dataset.art)); });
     $('today-ne').textContent = known ? P.formatBSNe(today) + ', ' + C.WEEKDAYS_NE[C.toAD(today).weekday] : 'नेपाली पात्रो';
-    $('today-ad').textContent = P.formatAD(todayAD);
+    $('today-ad').textContent = C.WEEKDAYS[new Date(Date.UTC(todayAD.year, todayAD.month - 1, todayAD.day)).getUTCDay()] + ', ' + P.formatAD(todayAD);
+    $('copy-today').hidden = !known;
     var next = known && P.nextHoliday(today);
     if (next) {
-        $('next-holiday').textContent = 'Next: ' + next.name + ', ' + next.date.day + ' ' + C.MONTHS[next.date.month - 1] + (next.days === 1 ? ' (tomorrow)' : ' (in ' + next.days + ' days)');
+        $('next-holiday').hidden = false;
+        $('next-holiday').append(Art.holiday(next.name), 'Next: ' + next.name + ', ' + away(next.days));
         $('next-holiday').title = P.holidayText(next);
     }
 
@@ -144,19 +208,30 @@
     convertAD();
     convertBS();
     renderMonth();
+    renderHolidays();
 
     document.querySelector('nav').addEventListener('click', function (event) {
         var chosen = event.target.closest('button');
-        if (!chosen) return;
-        document.querySelectorAll('nav button').forEach(function (button) {
-            button.setAttribute('aria-pressed', String(button === chosen));
-            $(button.dataset.view).hidden = button !== chosen;
-        });
+        if (chosen) view(chosen.dataset.view);
     });
-    [['ad', convertAD], ['bs', convertBS]].forEach(function (pair) {
-        $(pair[0] + '-form').addEventListener('input', pair[1]);
-        $(pair[0] + '-form').addEventListener('submit', function (event) { event.preventDefault(); });
-    });
+    $('next-holiday').addEventListener('click', function () { view('holidays'); });
+    $('copy-today').addEventListener('click', function () { copy(this, both(today)); });
+
+    // Changing one side of the converter fills in the other.
+    function showBoth(bs) { writeDate('bs', bs); writeDate('ad', C.toAD(bs)); convertAD(); convertBS(); }
+    $('ad-form').addEventListener('input', function () { var bs = C.toBS(readDate('ad')); convertAD(); if (bs) { writeDate('bs', bs); convertBS(); } ready(); });
+    $('bs-form').addEventListener('input', function () { var ad = C.toAD(readDate('bs')); convertBS(); if (ad) { writeDate('ad', ad); convertAD(); } ready(); });
+    /** Nothing to copy or show while a date is not valid. */
+    function ready() {
+        var ad = C.toBS(readDate('ad')), bs = C.toAD(readDate('bs'));
+        document.querySelector('[data-copy="ad-result"]').hidden = !ad; document.querySelector('[data-copy="bs-result"]').hidden = !bs;
+        $('convert-show').disabled = !ad || !bs;
+    }
+    ['ad-form', 'bs-form'].forEach(function (id) { $(id).addEventListener('submit', function (event) { event.preventDefault(); }); });
+    document.querySelectorAll('[data-copy]').forEach(function (button) { button.addEventListener('click', function () { copy(button, $(button.dataset.copy).querySelector('strong').textContent); }); });
+    $('convert-today').addEventListener('click', function () { showBoth(today); ready(); });
+    $('convert-show').addEventListener('click', function () { var bs = readDate('bs'); view('calendar'); pick(bs, true); });
+
     $('prev').addEventListener('click', function () { step(-1); });
     $('next').addEventListener('click', function () { step(1); });
     $('go-today').addEventListener('click', function () { showMonth(today.year, today.month); });
@@ -165,10 +240,12 @@
     });
     $('days').addEventListener('click', function (event) {
         var button = event.target.closest('button');
-        if (!button) return;
-        $('days').querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
-        button.setAttribute('aria-pressed', 'true');
-        selected = { year: selected.year, month: selected.month, day: Number(button.dataset.day) };
-        renderDetail();
+        if (button) pick({ year: selected.year, month: selected.month, day: Number(button.dataset.day) });
+    });
+    $('days').addEventListener('keydown', function (event) {
+        var by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key], to = by ? shift(selected, by) : event.key === 'Home' ? today : null;
+        if (!by && event.key !== 'Home' || event.ctrlKey || event.altKey || event.metaKey) return;
+        event.preventDefault();
+        if (to) pick(to, true);
     });
 })();

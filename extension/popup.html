@@ -9,11 +9,13 @@
 <body>
     <header>
         <h1><span id="today-ne" lang="ne"></span><small id="today-ad"></small></h1>
-        <nav aria-label="Tools">
-            <button type="button" data-view="calendar" aria-pressed="true">Calendar</button>
-            <button type="button" data-view="converter" aria-pressed="false">Converter</button>
-        </nav>
+        <button type="button" id="copy-today">Copy date</button>
     </header>
+    <nav aria-label="Tools">
+        <button type="button" data-view="calendar" data-art="calendar" aria-pressed="true">Calendar</button>
+        <button type="button" data-view="holidays" data-art="tika" aria-pressed="false">Holidays</button>
+        <button type="button" data-view="converter" data-art="swap" aria-pressed="false">Converter</button>
+    </nav>
 
     <main id="calendar">
         <div class="bar">
@@ -31,7 +33,14 @@
         <section id="detail" aria-live="polite"></section>
     </main>
 
+    <main id="holidays" hidden>
+        <h2 id="holidays-title"></h2>
+        <ul id="holiday-list"></ul>
+        <p class="note" id="holiday-note"></p>
+    </main>
+
     <main id="converter" hidden>
+        <p class="note">Change either side and the other follows.</p>
         <form id="ad-form" novalidate>
             <fieldset>
                 <legend>English to Nepali</legend>
@@ -39,7 +48,7 @@
                 <label>Month <select id="ad-month"></select></label>
                 <label>Day <input id="ad-day" type="number" min="1" max="31"></label>
             </fieldset>
-            <output id="ad-result" for="ad-year ad-month ad-day"></output>
+            <div class="result"><output id="ad-result" for="ad-year ad-month ad-day"></output><button type="button" data-copy="ad-result">Copy</button></div>
         </form>
         <form id="bs-form" novalidate>
             <fieldset>
@@ -48,18 +57,20 @@
                 <label>Month <select id="bs-month"></select></label>
                 <label>Day <input id="bs-day" type="number" min="1" max="32"></label>
             </fieldset>
-            <output id="bs-result" for="bs-year bs-month bs-day"></output>
+            <div class="result"><output id="bs-result" for="bs-year bs-month bs-day"></output><button type="button" data-copy="bs-result">Copy</button></div>
         </form>
+        <div class="row"><button type="button" id="convert-today">Today</button><button type="button" id="convert-show">Show in the calendar</button></div>
     </main>
 
     <footer>
-        <span id="next-holiday"></span>
+        <button type="button" id="next-holiday" hidden></button>
         <a href="https://sumandhungana.com.np/patro.html" target="_blank" rel="noopener">Full patro</a>
     </footer>
 
     <script src="nepali-calendar.js"></script>
     <script src="holidays.js"></script>
     <script src="days.js"></script>
+    <script src="art.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>

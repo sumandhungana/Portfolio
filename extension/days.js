@@ -31,12 +31,21 @@ var PatroDays = (function () {
         return found;
     }
 
+    /** Every holiday of this year that is running or still to come, in order. `days` is 0 or less while it is running. */
+    function comingHolidays(bs) {
+        var from = C.toAD(bs);
+        return (NEPALI_HOLIDAYS[bs.year] || []).map(function (h) {
+            var start = { year: bs.year, month: h[0], day: h[1] }, end = h[4] ? { year: bs.year, month: h[4][0], day: h[4][1] } : start;
+            return { name: h[2], scope: h[3], date: start, end: end, days: daysBetween(from, C.toAD(start)), left: daysBetween(from, C.toAD(end)) };
+        }).filter(function (h) { return h.left >= 0; });
+    }
+
     function daysBetween(a, b) {
         return Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86400000);
     }
 
     return {
-        AD_MONTHS: AD_MONTHS, holidaysOn: holidaysOn, isOff: isOff, nextHoliday: nextHoliday,
+        AD_MONTHS: AD_MONTHS, holidaysOn: holidaysOn, isOff: isOff, nextHoliday: nextHoliday, comingHolidays: comingHolidays, daysBetween: daysBetween,
         holidayText: function (h) { return h.name + (h.scope ? ' (' + h.scope + ')' : ''); },
         formatBS: function (bs) { return bs.day + ' ' + C.MONTHS[bs.month - 1] + ' ' + bs.year; },
         formatBSNe: function (bs) { return C.digits(bs.year) + ' ' + C.MONTHS_NE[bs.month - 1] + ' ' + C.digits(bs.day); },

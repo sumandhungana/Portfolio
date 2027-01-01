@@ -6,7 +6,7 @@ Firefox, Edge and Safari are at the end.
 
 ## Package
 
-Upload `miti-bar-1.0.0.zip`. For a later release, raise `version` in
+Upload `miti-bar-1.1.0.zip`. For a later release, raise `version` in
 `extension/manifest.json`, run `node extension-store/pack.js`, and upload the new zip.
 Also update the download links in `install.html`, which name the zip.
 
@@ -21,7 +21,7 @@ The title and short summary come from `manifest.json`.
 > - Today's Nepali day on the toolbar icon, in red on Saturdays and public holidays
 > - Month calendar with Nepali and English dates and the tithi of each day
 > - Tithi, nakshatra, sunrise and sunset for any day, calculated for Kathmandu
-> - Public holidays for 2083 BS, and the next one coming up
+> - Public holidays for 2083 BS, with a countdown to each one
 > - Date converter, English to Nepali and Nepali to English, from 2000 to 2090 BS
 >
 > Works offline. No account, no ads, no tracking.

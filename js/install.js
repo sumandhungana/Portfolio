@@ -100,10 +100,10 @@
         document.getElementById('mb-closed').hidden = !popup.hidden;
         icon.setAttribute('aria-expanded', String(!popup.hidden));
     });
-    function fit() { // the popup is always 380 wide, so small screens see it a little smaller
-        var scale = Math.min(1, (tryIt.clientWidth - 16) / 380);
+    function fit() { // the popup is always 400 wide, so small screens see it a little smaller
+        var scale = Math.min(1, (tryIt.clientWidth - 16) / 400);
         view.style.transform = scale < 1 ? 'scale(' + scale + ')' : '';
-        popup.style.width = 380 * scale + 'px'; popup.style.height = view.offsetHeight * scale + 'px';
+        popup.style.width = 400 * scale + 'px'; popup.style.height = view.offsetHeight * scale + 'px';
     }
     function watch() {
         var inside;
