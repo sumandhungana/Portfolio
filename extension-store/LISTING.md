@@ -57,7 +57,7 @@ The title and short summary come from `manifest.json`.
 **Data usage:** Tick none of the data types. The extension makes no network requests and stores
 nothing. Then tick the certification statements after reading them.
 
-**Privacy policy**, if the dashboard asks for one: the extension collects, stores and sends no data.
+**Privacy policy:** https://sumandhungana.com.np/privacy.html
 
 ## Firefox
 
@@ -99,4 +99,4 @@ membership. A Mac is not required:
 
 - **Description and privacy answers:** the same as above.
 - **Screenshots:** the App Store needs its own sizes, taken on a Mac, iPhone or iPad.
-- **Privacy policy:** the App Store asks for a web address, so a short page saying that no data is collected is needed.
+- **Privacy policy:** https://sumandhungana.com.np/privacy.html
