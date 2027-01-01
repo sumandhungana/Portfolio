@@ -31,12 +31,16 @@
             if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
         });
     }
-    window.addEventListener('hashchange', function () { showTool(); window.scrollTo(0, 0); });
+    function toTools() { document.querySelector('.tools').scrollIntoView({ behavior: 'instant' }); }
+    window.addEventListener('hashchange', function () { showTool(); toTools(); });
     showTool();
+    if (panels.some(function (p) { return '#' + p.id === location.hash; })) window.addEventListener('load', function () { setTimeout(toTools, 60); }); // after the browser's own jump, opened by a link to one tool
 
     // ---- Choosing files ----
 
+    var takers = {};
     function drop(id, onFiles) {
+        takers[id] = onFiles;
         var zone = $(id), input = zone.querySelector('input');
         input.addEventListener('change', function () { var files = Array.from(input.files); input.value = ''; if (files.length) onFiles(files); });
         zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('over'); });
@@ -54,6 +58,8 @@
     }
 
     function isPdf(file) { return file.type === 'application/pdf' || /\.pdf$/i.test(file.name); }
+
+    window.FileTools = { el: el, size: size, base: base, plural: plural, offer: offer, drop: drop, takers: takers, isPdf: isPdf }; // for pdf-pages.js
 
     // ---- PDF editor and picture editor ----
 
@@ -170,7 +176,11 @@
             remove.type = 'button'; remove.setAttribute('aria-label', 'Remove ' + file.name); link.setAttribute('aria-label', 'Download ' + file.name); link.hidden = true;
             var shot = { file: file, row: row, img: img, info: text.lastChild, link: link, result: null };
             remove.addEventListener('click', function () { URL.revokeObjectURL(urls.get(img)); if (urls.has(link)) URL.revokeObjectURL(urls.get(link)); shots.splice(shots.indexOf(shot), 1); row.remove(); totals(); });
-            row.append(img, text, link, remove);
+            var compare = el('button', 'plain', 'Compare'), bar = el('div', 'cv-bar'), fill = el('i');
+            compare.type = 'button'; compare.hidden = true; compare.setAttribute('aria-label', 'Compare before and after, ' + file.name);
+            compare.addEventListener('click', function () { sideBySide(shot); });
+            bar.hidden = true; bar.append(fill); text.append(bar); shot.info = text.children[1]; shot.compare = compare; shot.bar = bar; shot.fill = fill;
+            row.append(img, text, compare, link, remove);
             $('shrink-list').append(row);
             shots.push(shot);
         });
@@ -187,7 +197,7 @@
     async function shrink() {
         var mine = ++turn, options = settings();
         $('shrink-work').hidden = !shots.length;
-        shots.forEach(function (s) { s.result = null; s.link.hidden = true; s.info.textContent = size(s.file.size) + ', waiting…'; });
+        shots.forEach(function (s) { s.result = null; s.link.hidden = s.compare.hidden = s.bar.hidden = true; s.info.textContent = size(s.file.size) + ', waiting…'; });
         totals();
         for (var i = 0; i < shots.length; i++) {
             var shot = shots[i], out = null, problem = '';
@@ -201,10 +211,23 @@
             shot.info.textContent = size(shot.file.size) + ' to ' + size(out.blob.size) + (out.kept ? ', already small enough, so it is unchanged' : saved > 0 ? ', ' + saved + '% smaller' : ', larger than before') + '. ' + out.width + ' × ' + out.height + ' px' + (out.missed ? '. This is as small as it goes.' : '');
             shot.name = base(shot.file.name) + (out.kept ? shot.file.name.slice(base(shot.file.name).length) : '-small' + EXT[options.type]);
             offer(shot.link, out.blob, shot.name); shot.link.hidden = false;
+            shot.compare.hidden = !!out.kept; shot.bar.hidden = false; shot.fill.style.width = Math.min(100, Math.max(2, out.blob.size / shot.file.size * 100)) + '%';
             if (shots.indexOf(shot) !== i) i--; // one above it was removed
             totals();
         }
     }
+
+    /** Shows the picture before and after, with a line to slide between them. */
+    function sideBySide(shot) {
+        var box = $('compare'), urlsNow = [URL.createObjectURL(shot.file), URL.createObjectURL(shot.result.blob)];
+        $('compare-before').src = urlsNow[0]; $('compare-after').src = urlsNow[1];
+        $('compare-name').textContent = shot.file.name; $('compare-sizes').textContent = 'Left: before, ' + size(shot.file.size) + '. Right: after, ' + size(shot.result.blob.size) + '.';
+        $('compare-slide').value = 50; box.style.setProperty('--cut', '50%');
+        box.addEventListener('close', function () { urlsNow.forEach(URL.revokeObjectURL); $('compare-before').removeAttribute('src'); $('compare-after').removeAttribute('src'); }, { once: true });
+        box.showModal();
+    }
+    $('compare-slide').addEventListener('input', function () { $('compare').style.setProperty('--cut', this.value + '%'); });
+    $('compare-close').addEventListener('click', function () { $('compare').close(); });
 
     function totals() {
         var done = shots.filter(function (s) { return s.result; }), sum = function (f) { return done.reduce(function (t, s) { return t + f(s); }, 0); };

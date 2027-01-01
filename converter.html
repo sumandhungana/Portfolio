@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Converter: PDF editor, image text editor, PDF to Word, image compressor, JPEG to PDF</title>
-    <meta name="description" content="Free PDF editor, image text editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <title>Converter: PDF editor, join and split PDF, PDF to Word, PDF to JPEG, image tools</title>
+    <meta name="description" content="Free PDF editor, PDF joiner and splitter, PDF to Word and JPEG converter, image text editor, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
     <link rel="canonical" href="https://sumandhungana.com.np/converter.html">
-    <meta property="og:title" content="Converter: PDF editor, image text editor, PDF to Word, image compressor, JPEG to PDF">
-    <meta property="og:description" content="Free PDF editor, image text editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <meta property="og:title" content="Converter: PDF editor, join and split PDF, PDF to Word, PDF to JPEG, image tools">
+    <meta property="og:description" content="Free PDF editor, PDF joiner and splitter, PDF to Word and JPEG converter, image text editor, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
     <meta property="og:image" content="https://sumandhungana.com.np/img/card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -38,12 +38,25 @@
 
     <main id="main" class="patro">
         <div class="wrap">
-            <h1>Converter</h1>
-            <p>Your files stay on your device. Everything happens in this browser and nothing is uploaded.</p>
+            <div class="cv-top">
+                <div id="cv-scene"></div>
+                <div class="cv-start files">
+                    <h1>Converter</h1>
+                    <p>Your files stay on your device. Everything happens in this browser and nothing is uploaded.</p>
+                    <label class="drop" id="any-drop">
+                        <input type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" multiple>
+                        <strong>Choose any file</strong>
+                        <span>and see which tool you need</span>
+                    </label>
+                    <div id="any-jobs" aria-live="polite"></div>
+                </div>
+            </div>
             <noscript><p>These tools need JavaScript.</p></noscript>
             <nav class="tools" aria-label="Tools">
                 <a href="#pdf-to-word">PDF to Word</a>
                 <a href="#pdf-editor">PDF Editor</a>
+                <a href="#pdf-pages">PDF Pages</a>
+                <a href="#pdf-to-jpeg">PDF to JPEG</a>
                 <a href="#image-editor">Image Text Editor</a>
                 <a href="#image-compressor">Image Compressor</a>
                 <a href="#jpeg-to-pdf">JPEG to PDF</a>
@@ -125,6 +138,64 @@
                 <p class="meta">Changed lines use Arial, Times or Courier, so the letters may look a little different. Nepali text is saved as a sharp picture. Changing or covering words hides them on the page, but the old words stay inside the file and can still be found or copied, so do not use this to hide private details.</p>
             </section>
 
+            <section class="panel converter files" id="pdf-pages" aria-labelledby="pages-title" hidden>
+                <h2 id="pages-title">PDF Pages</h2>
+                <p>Join PDFs, or move, turn and remove pages. You can also save only the pages you need.</p>
+                <label class="drop" id="pages-drop">
+                    <input type="file" accept="application/pdf,.pdf" multiple>
+                    <strong>Choose PDFs</strong>
+                    <span>one or more, or drop them here</span>
+                </label>
+                <div id="pages-work" hidden>
+                    <fieldset id="pages-bar" class="pg-bar">
+                        <p id="pages-count" class="chosen" role="status"></p>
+                        <label class="plain ed-pick" id="pages-more">Add another PDF<input type="file" accept="application/pdf,.pdf" multiple></label>
+                        <button type="button" class="plain" id="pages-turn">Turn all</button>
+                        <button type="button" class="plain" id="pages-remove" disabled>Remove chosen</button>
+                        <button type="button" class="plain" id="pages-undo" disabled>Undo</button>
+                        <button type="button" class="plain" id="pages-other">Start again</button>
+                    </fieldset>
+                    <div class="pg-choose">
+                        <label class="field">Choose pages by number <input id="pages-range" placeholder="1-3, 5" autocomplete="off"></label>
+                        <button type="button" class="plain" id="pages-none" hidden>Choose none</button>
+                        <p id="pages-range-note" class="form-error" role="status"></p>
+                    </div>
+                    <ol class="pg-list" id="pages-list"></ol>
+                    <div class="pg-save">
+                        <button type="button" class="generate" id="pages-save">Download PDF</button>
+                        <button type="button" class="plain" id="pages-only" disabled>Download only the chosen pages</button>
+                        <button type="button" class="plain" id="pages-each">Each page as its own PDF</button>
+                    </div>
+                </div>
+                <p id="pages-status" class="working" role="status"></p>
+                <p id="pages-error" class="form-error" role="alert"></p>
+                <a id="pages-download" hidden></a>
+                <p class="meta">Drag a page to move it, or use its arrows. Bookmarks and boxes that can be filled in may not be kept, and a digital signature will no longer be valid.</p>
+            </section>
+
+            <section class="panel converter files" id="pdf-to-jpeg" aria-labelledby="jpg-title" hidden>
+                <h2 id="jpg-title">PDF to JPEG</h2>
+                <label class="drop" id="jpg-drop">
+                    <input type="file" accept="application/pdf,.pdf">
+                    <strong>Choose a PDF</strong>
+                    <span>or drop it here</span>
+                </label>
+                <form id="jpg-form" hidden>
+                    <p id="jpg-file" class="chosen"></p>
+                    <div class="settings">
+                        <label class="field">Pages <input id="jpg-range" name="range" placeholder="All, or 1-3, 5" autocomplete="off"></label>
+                        <label class="field">Sharpness <select name="sharp"><option value="96">Small file</option><option value="150" selected>Normal</option><option value="300">Sharp, for printing</option></select></label>
+                        <label class="field">Save as <select name="type"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label>
+                    </div>
+                    <label class="field" id="jpg-lock" hidden>PDF password <input id="jpg-password" type="password" autocomplete="off"></label>
+                    <button type="submit" class="generate" id="jpg-go">Make pictures</button>
+                </form>
+                <p id="jpg-status" class="working" role="status"></p>
+                <p id="jpg-error" class="form-error" role="alert"></p>
+                <ol class="pg-list" id="jpg-list"></ol>
+                <button type="button" class="generate" id="jpg-all" hidden>Download all as ZIP</button>
+            </section>
+
             <section class="panel converter files" id="image-editor" aria-labelledby="photo-title" hidden>
                 <h2 id="photo-title">Image Text Editor</h2>
                 <label class="drop" id="photo-drop">
@@ -194,9 +265,20 @@
         </div>
     </main>
 
+    <dialog id="compare" aria-labelledby="compare-name">
+        <h2 id="compare-name"></h2>
+        <div class="cv-pair"><img id="compare-after" alt="After"><img id="compare-before" alt="Before"></div>
+        <label>Slide to compare <input type="range" id="compare-slide" min="0" max="100" value="50"></label>
+        <p id="compare-sizes"></p>
+        <button type="button" class="generate" id="compare-close">Close</button>
+    </dialog>
+
     <script src="js/image-tools.js"></script>
     <script src="js/pdf-to-word.js"></script>
     <script src="js/pdf-editor.js"></script>
     <script src="js/converter.js"></script>
+    <script src="js/pdf-pages.js"></script>
+    <script src="js/converter-art.js"></script>
+    <script src="js/ux.js"></script>
 </body>
 </html>

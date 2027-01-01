@@ -38,7 +38,10 @@
 
     <main id="main" class="patro">
         <div class="wrap">
-            <h1>Nepali Patro <span lang="ne">नेपाली पात्रो</span></h1>
+            <div class="page-head">
+                <h1>Nepali Patro <span lang="ne">नेपाली पात्रो</span></h1>
+                <button type="button" id="next-festival" hidden></button>
+            </div>
             <noscript><p>These tools need JavaScript.</p></noscript>
             <nav class="tools" aria-label="Tools">
                 <a href="#calendar">Calendar</a>
@@ -53,7 +56,6 @@
                 <a href="#universe">Universe</a>
             </nav>
             <section class="panel" id="calendar" aria-label="Calendar">
-                <button type="button" id="next-festival" hidden></button>
                 <div class="calendar-layout">
                     <div class="calendar-main">
                     <div class="calendar">
@@ -715,5 +717,6 @@
     <script src="js/converter-plus.js"></script>
     <script src="js/scenes.js"></script>
     <script src="js/forms.js"></script>
+    <script src="js/ux.js"></script>
 </body>
 </html>

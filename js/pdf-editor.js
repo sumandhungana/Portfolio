@@ -779,5 +779,6 @@
     $id('photo-drop').after(work);
 
     window.PdfEditor = create('edit', 'pdf-editor', false);
+    window.PdfEditor.lib = pdfLib; // PDF Pages writes files with it too
     window.PhotoEditor = create('photo', 'image-editor', true);
 })();

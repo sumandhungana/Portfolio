@@ -190,7 +190,7 @@
         var days = Math.round((Date.UTC(next.ad.year, next.ad.month - 1, next.ad.day) - from) / DAY), words = el('span');
         words.append(el('strong', '', next.e.name), ' ' + (days === 0 ? 'is today' : days === 1 ? 'is tomorrow' : 'in ' + days + ' days'));
         box.replaceChildren(Art.small(next.e.art) || Art.small('star'), words); box.hidden = false;
-        box.onclick = function () { showMonth(next.bs.year, next.bs.month, next.bs.day); };
+        box.onclick = function () { if (location.hash && location.hash !== '#calendar') location.hash = '#calendar'; showMonth(next.bs.year, next.bs.month, next.bs.day); };
     }
 
     /** The year as a file that phone and computer calendars can open. */
