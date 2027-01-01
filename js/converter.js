@@ -55,53 +55,64 @@
 
     function isPdf(file) { return file.type === 'application/pdf' || /\.pdf$/i.test(file.name); }
 
-    // ---- PDF editor ----
+    // ---- PDF editor and picture editor ----
 
-    var edit = { name: '', busy: false };
-
-    drop('edit-drop', async function (files) {
-        if (edit.busy) return;
-        var file = files[0];
-        $('edit-error').textContent = isPdf(file) ? '' : file.name + ' is not a PDF.';
-        if (!isPdf(file)) return;
-        edit.busy = true; $('edit-status').textContent = 'Opening the PDF…';
-        try {
-            var bytes = new Uint8Array(await file.arrayBuffer());
-            $('edit-drop').hidden = true; $('edit-work').hidden = false;
-            await window.PdfEditor.open(bytes);
-            edit.name = base(file.name);
-            $('edit-file').textContent = file.name + ', ' + size(file.size);
-        } catch (error) {
-            console.error(error);
-            $('edit-drop').hidden = false; $('edit-work').hidden = true;
-            $('edit-error').textContent = error.locked ? 'This PDF is protected with a password or a lock, so it cannot be edited here.' : 'This PDF could not be opened. It may be damaged.';
-        } finally { edit.busy = false; $('edit-status').textContent = ''; }
+    /** Connects an editor to its panel. `kind` has `accept(file)`, `wrong`, `failed(error)`, `name(base, blob)` and `about(result)`. */
+    function editor(prefix, engine, kind) {
+        var part = function (id) { return $(prefix + '-' + id); }, name = '', busy = false;
+        drop(prefix + '-drop', async function (files) {
+            if (busy) return;
+            var file = files[0], ok = kind.accept(file);
+            part('error').textContent = ok ? '' : file.name + kind.wrong;
+            if (!ok) return;
+            busy = true; part('status').textContent = 'Opening ' + file.name + '…';
+            try {
+                part('drop').hidden = true; part('work').hidden = false;
+                await engine.open(prefix === 'edit' ? new Uint8Array(await file.arrayBuffer()) : file);
+                name = base(file.name);
+                part('file').textContent = file.name + ', ' + size(file.size);
+            } catch (error) {
+                console.error(error);
+                part('drop').hidden = false; part('work').hidden = true;
+                part('error').textContent = kind.failed(error);
+            } finally { busy = false; part('status').textContent = ''; }
+        });
+        part('other').addEventListener('click', function () {
+            if (busy || (engine.changed() && !confirm('Your changes have not been downloaded. Open another file anyway?'))) return;
+            engine.close();
+            part('work').hidden = true; part('drop').hidden = false; part('status').textContent = part('error').textContent = '';
+            part('drop').querySelector('input').focus();
+        });
+        part('picture').addEventListener('change', async function (e) {
+            var good = pictures(Array.from(e.target.files), part('error'));
+            e.target.value = '';
+            if (!good.length) return;
+            try { await engine.addPicture(good[0]); } catch (error) { console.error(error); part('error').textContent = good[0].name + ' could not be opened.'; }
+        });
+        part('save').addEventListener('click', async function () {
+            if (busy) return;
+            busy = true; part('save').disabled = true; part('error').textContent = ''; part('status').textContent = 'Saving…';
+            try {
+                var out = await engine.save(), full = kind.name(name, out.blob);
+                offer(part('download'), out.blob, full);
+                part('download').click();
+                part('status').textContent = 'Downloaded ' + full + ', ' + size(out.blob.size) + ', ' + kind.about(out) + '.';
+            } catch (error) { console.error(error); part('status').textContent = ''; part('error').textContent = 'The file could not be made. Your changes are still here, so you can try again.'; }
+            finally { busy = false; part('save').disabled = false; }
+        });
+    }
+    editor('edit', window.PdfEditor, {
+        accept: isPdf, wrong: ' is not a PDF.',
+        failed: function (error) { return error.locked ? 'This PDF is protected with a password or a lock, so it cannot be edited here.' : 'This PDF could not be opened. It may be damaged.'; },
+        name: function (n) { return n + '-edited.pdf'; }, about: function (out) { return plural(out.pages, 'page'); }
     });
-    $('edit-other').addEventListener('click', function () {
-        if (edit.busy || (window.PdfEditor.changed() && !confirm('Your changes have not been downloaded. Open another PDF anyway?'))) return;
-        window.PdfEditor.close();
-        $('edit-work').hidden = true; $('edit-drop').hidden = false; $('edit-status').textContent = $('edit-error').textContent = '';
-        $('edit-drop').querySelector('input').focus();
-    });
-    $('edit-picture').addEventListener('change', async function (e) {
-        var good = pictures(Array.from(e.target.files), $('edit-error'));
-        e.target.value = '';
-        if (!good.length) return;
-        try { await window.PdfEditor.addPicture(good[0]); } catch (error) { console.error(error); $('edit-error').textContent = good[0].name + ' could not be opened.'; }
-    });
-    $('edit-save').addEventListener('click', async function () {
-        if (edit.busy) return;
-        edit.busy = true; $('edit-save').disabled = true; $('edit-error').textContent = ''; $('edit-status').textContent = 'Making the PDF…';
-        try {
-            var out = await window.PdfEditor.save(), name = edit.name + '-edited.pdf';
-            offer($('edit-download'), out.blob, name);
-            $('edit-download').click();
-            $('edit-status').textContent = 'Downloaded ' + name + ', ' + size(out.blob.size) + ', ' + plural(out.pages, 'page') + '.';
-        } catch (error) { console.error(error); $('edit-status').textContent = ''; $('edit-error').textContent = 'The PDF could not be made. Your changes are still here, so you can try again.'; }
-        finally { edit.busy = false; $('edit-save').disabled = false; }
+    editor('photo', window.PhotoEditor, {
+        accept: function (file) { return /^image\/(jpeg|png|webp)$/.test(file.type); }, wrong: ' is not a picture this page can read. Use JPEG, PNG or WebP.',
+        failed: function () { return 'This picture could not be opened. It may be damaged.'; },
+        name: function (n, blob) { return n + '-edited.' + (blob.type === 'image/png' ? 'png' : 'jpg'); }, about: function (out) { return out.width + ' × ' + out.height; }
     });
     // The tools stay in view just below the site header.
-    new ResizeObserver(function (entries) { $('edit-bar').style.top = entries[0].target.offsetHeight + 'px'; }).observe(document.querySelector('.site-header'));
+    new ResizeObserver(function (entries) { $('edit-bar').style.top = $('photo-bar').style.top = entries[0].target.offsetHeight + 'px'; }).observe(document.querySelector('.site-header'));
 
     // ---- PDF to Word ----
 

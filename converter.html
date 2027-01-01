@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Converter: PDF editor, PDF to Word, image compressor, JPEG to PDF</title>
-    <meta name="description" content="Free PDF editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <title>Converter: PDF editor, image text editor, PDF to Word, image compressor, JPEG to PDF</title>
+    <meta name="description" content="Free PDF editor, image text editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
     <link rel="canonical" href="https://sumandhungana.com.np/converter.html">
-    <meta property="og:title" content="Converter: PDF editor, PDF to Word, image compressor, JPEG to PDF">
-    <meta property="og:description" content="Free PDF editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
+    <meta property="og:title" content="Converter: PDF editor, image text editor, PDF to Word, image compressor, JPEG to PDF">
+    <meta property="og:description" content="Free PDF editor, image text editor, PDF to Word converter, image compressor and JPEG to PDF tool. It all works in your browser, so your files are never uploaded.">
     <meta property="og:image" content="https://sumandhungana.com.np/img/card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -45,6 +45,7 @@
             <nav class="tools" aria-label="Tools">
                 <a href="#pdf-to-word">PDF to Word</a>
                 <a href="#pdf-editor">PDF Editor</a>
+                <a href="#image-editor">Image Text Editor</a>
                 <a href="#image-compressor">Image Compressor</a>
                 <a href="#jpeg-to-pdf">JPEG to PDF</a>
             </nav>
@@ -123,6 +124,19 @@
                 <p id="edit-error" class="form-error" role="alert"></p>
                 <a id="edit-download" hidden></a>
                 <p class="meta">Changed lines use Arial, Times or Courier, so the letters may look a little different. Nepali text is saved as a sharp picture. Changing or covering words hides them on the page, but the old words stay inside the file and can still be found or copied, so do not use this to hide private details.</p>
+            </section>
+
+            <section class="panel converter files" id="image-editor" aria-labelledby="photo-title" hidden>
+                <h2 id="photo-title">Image Text Editor</h2>
+                <label class="drop" id="photo-drop">
+                    <input type="file" accept="image/jpeg,image/png,image/webp">
+                    <strong>Choose a picture</strong>
+                    <span>JPEG, PNG or WebP, or drop it here</span>
+                </label>
+                <p id="photo-status" class="working" role="status"></p>
+                <p id="photo-error" class="form-error" role="alert"></p>
+                <a id="photo-download" hidden></a>
+                <p class="meta">Works best when the words are on a plain background. On a photo, the painted-over part may look a little smooth. New words use Arial, Times or Courier, or Mukta for Nepali. Clear backgrounds turn white.</p>
             </section>
 
             <section class="panel converter files" id="image-compressor" aria-labelledby="shrink-title" hidden>

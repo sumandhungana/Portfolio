@@ -1,8 +1,7 @@
-/* PDF editor: shows a PDF's pages, lets you change and add things on top, and writes them into the PDF with pdf-lib. Nothing leaves the browser. */
+/* PDF and picture editor: shows the pages or the picture, lets you change and add things on top, and saves the result. PDFs are written with pdf-lib. Nothing leaves the browser. */
 (function () {
     'use strict';
 
-    var $ = function (id) { return document.getElementById(id); };
     var FONTS = {
         sans: { css: '"Editor Sans", Arial, "Mukta", sans-serif', pdf: 'Helvetica', slant: 'Oblique', plain: '' },
         serif: { css: '"Times New Roman", "Liberation Serif", "Mukta", serif', pdf: 'Times', slant: 'Italic', plain: 'Roman' },
@@ -32,9 +31,14 @@
         if (text !== undefined) node.textContent = text;
         return node;
     }
+    function $id(id) { return document.getElementById(id); }
     function button(className, text, label) { var b = el('button', className, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); return b; }
     function clamp(v, low, high) { return Math.max(low, Math.min(high, v)); }
     function hex(c) { return '#' + c.map(function (v) { return Math.round(v).toString(16).padStart(2, '0'); }).join(''); }
+
+    /** One editor in one panel. `photo` makes it edit a picture instead of a PDF. Its controls have ids that start with `prefix`. */
+    function create(prefix, panel, photo) {
+    var $ = function (id) { return document.getElementById(id.replace(/^edit-/, prefix + '-')); };
 
     // ---- What is open ----
 
@@ -42,7 +46,7 @@
     var task = null, sheets = [], pics = {}, nextId = 1;
     var state = { items: [], removed: [] }, last = '', undone = [], done = [], saved = '';
     var mode = 'edit', picked = null, before = '', zoom = 1, watcher = null;
-    var style = { text: { font: 'sans', size: 12, bold: false, italic: false, color: '#000000' }, draw: { color: '#1a3fa0', width: 2 }, mark: { color: '#ffe45c' } };
+    var style = { text: { font: 'sans', size: photo ? 24 : 12, bold: false, italic: false, color: '#000000' }, draw: { color: '#1a3fa0', width: 2 }, mark: { color: '#ffe45c' } };
 
     // ---- Undo ----
 
@@ -98,7 +102,7 @@
         if (o.type === 'text') {
             var box = el('textarea'), mirror = el('span', 'ed-mirror');
             box.rows = 1; box.spellcheck = false; box.setAttribute('aria-label', 'Text');
-            box.placeholder = o.unreadable ? 'Type this line again' : o.line === undefined ? 'Type here' : '';
+            box.placeholder = photo && o.line !== undefined ? 'New words' : o.unreadable ? 'Type this line again' : o.line === undefined ? 'Type here' : '';
             mirror.setAttribute('aria-hidden', 'true');
             box.addEventListener('focus', function () { pick(o.id); });
             box.addEventListener('input', function () {
@@ -111,7 +115,7 @@
             node.append(mirror, box);
             if (o.cover) {
                 var patch = el('div', 'ed-patch');
-                patch.dataset.patch = o.id; patch.style.background = o.cover.color;
+                patch.dataset.patch = o.id; patch.style.background = o.cover.pic ? 'url(' + pics[o.cover.pic].url + ') 0 0 / 100% 100%' : o.cover.color;
                 ['x', 'y', 'w', 'h'].forEach(function (k) { patch.style.setProperty('--' + k, o.cover[k]); });
                 sheet.patches.append(patch);
             }
@@ -231,7 +235,7 @@
     function controls() {
         var o = subject(), text = !!o && o.type === 'text';
         $('edit-style').hidden = !o || o.type === 'image';
-        document.querySelectorAll('#edit-style .for-text').forEach(function (n) { n.hidden = !text; });
+        $('edit-style').querySelectorAll('.for-text').forEach(function (n) { n.hidden = !text; });
         $('edit-width-field').hidden = !o || o.type !== 'ink';
         if (!o || o.type === 'image') return;
         $('edit-color').value = o.color;
@@ -254,8 +258,8 @@
         drop();
         mode = next;
         $('edit-pages').dataset.mode = mode;
-        document.querySelectorAll('#edit-tools [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode); });
-        $('edit-hint').textContent = { edit: 'Click any line of text to change it. Click something you added to move or delete it.', text: 'Click the page where the text should go.', draw: 'Draw or sign on the page with your mouse or finger.', mark: 'Drag across the part you want to highlight.', cover: 'Drag over the part you want to cover up.' }[mode];
+        $('edit-tools').querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+        $('edit-hint').textContent = { edit: photo ? 'Drag over the words you want to change, then type the new ones. Click something you added to move or delete it.' : 'Click any line of text to change it. Click something you added to move or delete it.', text: 'Click the page where the text should go.', draw: 'Draw or sign on the page with your mouse or finger.', mark: 'Drag across the part you want to highlight.', cover: 'Drag over the part you want to cover up.' }[mode];
         controls(); buttons();
     }
 
@@ -268,6 +272,7 @@
 
     /** Drawing, highlighting and covering. */
     function stroke(sheet, e) {
+        if (photo && mode === 'edit') { choose(sheet, e); return; }
         if (e.button !== 0 || !e.isPrimary || ['draw', 'mark', 'cover'].indexOf(mode) < 0) return;
         e.preventDefault();
         var start = point(sheet, e), points = [start], o, node, ink = mode === 'draw';
@@ -324,6 +329,7 @@
             canvas.getContext('2d').drawImage(pic.img, 0, 0, canvas.width, canvas.height);
             var blob = await window.ImageTools.toBlob(canvas, jpeg ? 'image/jpeg' : 'image/png', 0.92), key = 'p' + nextId++;
             pics[key] = { bytes: new Uint8Array(await blob.arrayBuffer()), jpeg: jpeg, url: URL.createObjectURL(blob) };
+            pics[key].img = new Image(); pics[key].img.src = pics[key].url;
         } finally { pic.close(); }
         var sheet = nearest(), view = sheet.view, ratio = canvas.height / canvas.width, r = sheet.box.getBoundingClientRect();
         var w = Math.min(canvas.width * 0.75, view.width * 0.4, view.height * 0.4 / ratio), h = w * ratio;
@@ -346,6 +352,10 @@
         }
         function away(j) { return Math.abs(d[j] - best.c[0]) + Math.abs(d[j + 1] - best.c[1]) + Math.abs(d[j + 2] - best.c[2]); }
         for (i = 0; i < d.length; i += 4) if (away(i) > far) { far = away(i); ink = [d[i], d[i + 1], d[i + 2]]; }
+        if (photo) { // JPEG noise leaves a few odd pixels, so take the commonest colour that is clearly not paper
+            var most = 0;
+            Object.keys(counts).forEach(function (id) { var c = counts[id], off = Math.abs(c.c[0] - best.c[0]) + Math.abs(c.c[1] - best.c[1]) + Math.abs(c.c[2] - best.c[2]); if (off > 0.6 * far && c.n > most) { most = c.n; ink = c.c; } });
+        }
         return {
             paper: hex(best.c), ink: far > 60 ? hex(ink) : '#000000',
             clean: function (at) { var row = Math.round(at * k) - y; if (row < 0 || row >= h) return true; for (var j = row * w * 4, stop = j + w * 4; j < stop; j += 4) if (away(j) > 60) return false; return true; }
@@ -382,6 +392,82 @@
         nodeOf(old).querySelector('textarea').focus({ preventScroll: true });
     }
 
+    /** In a picture, dragging over words picks them for changing. */
+    function choose(sheet, e) {
+        if (e.button !== 0 || !e.isPrimary || e.target.closest('.ed-item')) return;
+        e.preventDefault(); drop();
+        var start = point(sheet, e), area = { x: start[0], y: start[1], w: 0, h: 0 }, frame = el('div', 'ed-patch ed-frame');
+        sheet.items.append(frame);
+        sheet.box.setPointerCapture(e.pointerId);
+        function move(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            var p = point(sheet, ev);
+            area = { x: Math.min(start[0], p[0]), y: Math.min(start[1], p[1]), w: Math.abs(p[0] - start[0]), h: Math.abs(p[1] - start[1]) };
+            ['x', 'y', 'w', 'h'].forEach(function (k) { frame.style.setProperty('--' + k, area[k]); });
+        }
+        function end(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            sheet.box.removeEventListener('pointermove', move); sheet.box.removeEventListener('pointerup', end); sheet.box.removeEventListener('pointercancel', end);
+            frame.remove();
+            if (ev.type === 'pointerup' && area.w > 4 && area.h > 4) replaceWords(sheet, area);
+        }
+        sheet.box.addEventListener('pointermove', move); sheet.box.addEventListener('pointerup', end); sheet.box.addEventListener('pointercancel', end);
+    }
+
+    /** Paints over the words in a box and puts a text box of about the same size and colour in their place. */
+    function replaceWords(sheet, area) {
+        var c = sheet.canvas, k = c.width / sheet.view.width, x = clamp(Math.floor(area.x * k), 0, c.width - 1), y = clamp(Math.floor(area.y * k), 0, c.height - 1);
+        var w = clamp(Math.ceil(area.w * k), 1, c.width - x), h = clamp(Math.ceil(area.h * k), 1, c.height - y);
+        area = { x: x / k, y: y / k, w: w / k, h: h / k };
+        var seen = look(sheet, area), found = letters(c, x, y, w, h, seen.paper), key = 'p' + nextId++;
+        pics[key] = { url: fill(c, x, y, w, h, found.flat ? seen.paper : null) };
+        pics[key].img = new Image(); pics[key].img.src = pics[key].url;
+        var size = Math.max(4, Math.round(10 * found.height / k / 0.85) / 10);
+        var o = { type: 'text', page: 0, line: key, text: '', font: 'sans', bold: false, italic: false, color: seen.ink, size: size, cover: { x: area.x, y: area.y, w: area.w, h: area.h, color: seen.paper, pic: key } };
+        o.x = (x + found.left) / k; o.y = (y + found.top) / k + (0.74 - baseline(o)) * size;
+        add(o); o.fresh = JSON.stringify(o);
+        nodeOf(o).querySelector('textarea').focus({ preventScroll: true });
+    }
+
+    /** Where the letters are in a box of pixels, and whether the paper behind them is one plain colour. */
+    function letters(c, x, y, w, h, paper) {
+        var d = c.getContext('2d').getImageData(x, y, w, h).data, rgb = [1, 3, 5].map(function (i) { return parseInt(paper.slice(i, i + 2), 16); });
+        var far = 0, near = 0, gaps = new Uint16Array(w * h), rows = [], left = w, tallest = { top: 0, height: 0 }, first = -1, start = -1;
+        for (var i = 0; i < gaps.length; i++) { var j = i * 4; gaps[i] = Math.abs(d[j] - rgb[0]) + Math.abs(d[j + 1] - rgb[1]) + Math.abs(d[j + 2] - rgb[2]); if (gaps[i] > far) far = gaps[i]; if (gaps[i] < 15) near++; }
+        var limit = Math.max(60, far * 0.4);
+        for (var r = 0; r < h; r++) { rows[r] = false; for (var q = 0; q < w; q++) if (gaps[r * w + q] > limit) { rows[r] = true; if (q < left) left = q; } }
+        for (r = 0; r <= h; r++) {
+            if (rows[r] && start < 0) start = r;
+            else if (!rows[r] && start >= 0) { if (first < 0 && r - start > 3) first = start; if (r - start > tallest.height) tallest = { top: start, height: r - start }; start = -1; }
+        }
+        if (!tallest.height) return { flat: true, left: 0, top: h * 0.1, height: h * 0.8 };
+        return { flat: near > 0.5 * w * h, left: left, top: first < 0 ? tallest.top : first, height: tallest.height };
+    }
+
+    /** A picture to lay over old words: plain paper, or colours blended in from the edges of the box. */
+    function fill(c, x, y, w, h, paper) {
+        var k = Math.min(1, 400 / Math.max(w, h)), out = el('canvas'), W = out.width = Math.max(1, Math.round(w * k)), H = out.height = Math.max(1, Math.round(h * k)), g = out.getContext('2d');
+        if (paper) { g.fillStyle = paper; g.fillRect(0, 0, W, H); return out.toDataURL(); }
+        // One average colour for every step along each side, taken from a thin strip just outside the box.
+        var deep = Math.max(2, Math.round(Math.min(w, h) * 0.08)), strip = el('canvas'), sg = strip.getContext('2d', { willReadFrequently: true });
+        function side(sx, sy, sw, sh, n, down) {
+            sx = clamp(sx, 0, c.width - sw); sy = clamp(sy, 0, c.height - sh);
+            strip.width = down ? 1 : n; strip.height = down ? n : 1; sg.imageSmoothingQuality = 'high';
+            sg.drawImage(c, sx, sy, sw, sh, 0, 0, strip.width, strip.height);
+            var raw = sg.getImageData(0, 0, strip.width, strip.height).data, soft = [], reach = Math.max(1, Math.round(n * 0.03));
+            for (var i = 0; i < n; i++) { var t = [0, 0, 0], m = 0; for (var j = Math.max(0, i - reach); j <= Math.min(n - 1, i + reach); j++) { m++; for (var v = 0; v < 3; v++) t[v] += raw[j * 4 + v]; } soft.push(t.map(function (a) { return a / m; })); }
+            return soft;
+        }
+        var up = side(x, y - deep, w, deep, W, false), low = side(x, y + h, w, deep, W, false), before = side(x - deep, y, deep, h, H, true), after = side(x + w, y, deep, h, H, true), img = g.createImageData(W, H);
+        for (var r = 0; r < H; r++) for (var q = 0; q < W; q++) {
+            var a = 1 / (r + 1), b = 1 / (H - r), l = 1 / (q + 1), z = 1 / (W - q), sum = a + b + l + z, at = (r * W + q) * 4;
+            for (var v = 0; v < 3; v++) img.data[at + v] = (up[q][v] * a + low[q][v] * b + before[r][v] * l + after[r][v] * z) / sum;
+            img.data[at + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+        return out.toDataURL();
+    }
+
     function lineUnder(sheet, e) {
         var p = point(sheet, e), n = (sheet.lines || []).findIndex(function (l) { return p[0] >= l.x - 2 && p[0] <= l.x1 + 2 && p[1] >= l.y - l.size && p[1] <= l.y + 0.35 * l.size; });
         if (n >= 0) editLine(sheet, n);
@@ -407,6 +493,7 @@
 
     /** Draws a page when it comes near the window, and frees it when it is far away. */
     async function show(sheet, lib) {
+        if (photo) return; // a picture is drawn once, in full
         var wide = sheet.box.clientWidth;
         if (!sheet.near || !wide || (sheet.drawn && Math.abs(sheet.drawn - wide) < 2)) return;
         if (sheet.job) { sheet.again = true; return; }
@@ -426,7 +513,7 @@
     function free(sheet) { if (sheet.job) return; sheet.canvas.width = 0; sheet.drawn = 0; }
 
     function makeSheet(page, index) {
-        var view = page.getViewport({ scale: 1 }), sheet = { index: index, page: page, view: view, drawn: 0, lines: null };
+        var view = photo ? page : page.getViewport({ scale: 1 }), sheet = { index: index, page: page, view: view, drawn: 0, lines: null };
         sheet.node = el('section', 'ed-sheet'); sheet.box = el('div', 'ed-page'); sheet.canvas = el('canvas', 'ed-canvas');
         sheet.patches = el('div', 'ed-layer'); sheet.hits = el('div', 'ed-layer ed-hits'); sheet.items = el('div', 'ed-layer');
         sheet.title = el('span'); sheet.toggle = button('plain', '');
@@ -434,6 +521,7 @@
         sheet.scale = function () { return sheet.box.clientWidth / view.width; };
         sheet.box.style.setProperty('--pw', view.width); sheet.box.style.setProperty('--ph', view.height);
         sheet.box.append(sheet.canvas, sheet.patches, sheet.hits, sheet.items);
+        head.hidden = !!photo;
         sheet.node.append(head, sheet.box);
         sheet.box.addEventListener('pointerdown', function (e) { stroke(sheet, e); });
         sheet.box.addEventListener('click', function (e) { if (mode === 'text') typeAt(sheet, e); });
@@ -489,6 +577,53 @@
             clearTimeout(late); late = setTimeout(function () { sheets.forEach(function (s) { show(s, lib); }); }, 200);
         });
         sheets.forEach(function (s) { watcher.observe(s.node); sizes.observe(s.box); s.box.style.setProperty('--s', s.scale()); });
+    }
+
+    /** Opens a picture. It is measured in units that make its longest side 800, so text sizes feel the same for any picture. */
+    async function openPhoto(chosen) {
+        close();
+        var pic = await window.ImageTools.open(chosen), canvas = el('canvas', 'ed-canvas');
+        try {
+            var k = Math.min(1, Math.sqrt(MAX_PIXELS / (pic.width * pic.height))), g;
+            canvas.width = Math.max(1, Math.floor(pic.width * k)); canvas.height = Math.max(1, Math.floor(pic.height * k));
+            g = canvas.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+            g.imageSmoothingQuality = 'high'; g.drawImage(pic.img, 0, 0, canvas.width, canvas.height);
+        } finally { pic.close(); }
+        file = chosen;
+        var unit = 800 / Math.max(canvas.width, canvas.height), sheet = makeSheet({ width: canvas.width * unit, height: canvas.height * unit }, 0);
+        sheet.canvas.replaceWith(canvas); sheet.canvas = canvas; sheet.drawn = 1;
+        sheets = [sheet];
+        $('edit-pages').append(sheet.node);
+        setZoom(1); setMode('edit'); rebuild(); buttons();
+        sizes = new ResizeObserver(function () { if (sheet.box.clientWidth) sheet.box.style.setProperty('--s', sheet.scale()); });
+        sizes.observe(sheet.box); sheet.box.style.setProperty('--s', sheet.scale());
+        if (document.fonts) await Promise.all(['400', '700', 'italic 400', 'italic 700'].map(function (f) { return document.fonts.load(f + ' 16px "Editor Sans"').catch(function () {}); }));
+    }
+
+    /** The edited picture at its full size: PNG for a PNG, JPEG for anything else. */
+    async function savePhoto() {
+        drop();
+        if (document.fonts) await document.fonts.ready;
+        var sheet = sheets[0], canvas = el('canvas'), g = canvas.getContext('2d'), k = sheet.canvas.width / sheet.view.width, used = [];
+        state.items.forEach(function (o) { if (o.pic) used.push(pics[o.pic].img.decode()); if (o.cover) used.push(pics[o.cover.pic].img.decode()); });
+        await Promise.all(used);
+        canvas.width = sheet.canvas.width; canvas.height = sheet.canvas.height;
+        g.drawImage(sheet.canvas, 0, 0); g.scale(k, k); g.imageSmoothingQuality = 'high'; g.lineCap = g.lineJoin = 'round';
+        state.items.forEach(function (o) { if (o.cover) g.drawImage(pics[o.cover.pic].img, o.cover.x, o.cover.y, o.cover.w, o.cover.h); });
+        state.items.forEach(function (o) {
+            g.fillStyle = g.strokeStyle = o.color || '#000';
+            if (o.type === 'image') g.drawImage(pics[o.pic].img, o.x, o.y, o.w, o.h);
+            else if (o.type === 'ink') { g.lineWidth = o.width; g.stroke(new Path2D(trace(o, o.x, o.y))); }
+            else if (o.type === 'text') {
+                var base = o.y + baseline(o) * o.size;
+                g.font = css(o) + o.size + 'px ' + FONTS[o.font].css; g.fontKerning = 'none';
+                linesOf(o).forEach(function (line, n) { g.fillText(line, o.x, base + n * LINE * o.size); });
+            } else { g.globalCompositeOperation = o.type === 'mark' ? 'multiply' : 'source-over'; g.fillRect(o.x, o.y, o.w, o.h); g.globalCompositeOperation = 'source-over'; }
+        });
+        var blob = await window.ImageTools.toBlob(canvas, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.95);
+        var out = { blob: blob, width: canvas.width, height: canvas.height };
+        canvas.width = 0; saved = last;
+        return out;
     }
 
     function setZoom(next) {
@@ -603,7 +738,7 @@
 
     // ---- Buttons and keys ----
 
-    document.querySelectorAll('#edit-tools [data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+    $('edit-tools').querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
     $('edit-undo').addEventListener('click', function () { drop(); travel(done, undone); });
     $('edit-redo').addEventListener('click', function () { drop(); travel(undone, done); });
     $('edit-in').addEventListener('click', function () { setZoom(zoom + 0.25); });
@@ -615,11 +750,11 @@
     $('edit-bold').addEventListener('click', function () { restyle({ bold: !subject().bold }); });
     $('edit-italic').addEventListener('click', function () { restyle({ italic: !subject().italic }); });
 
-    function outside(e) { if (picked && !(e.target.closest && e.target.closest('.ed-item.on, #edit-style'))) drop(); }
+    function outside(e) { if (picked && !(e.target.closest && e.target.closest('.ed-item.on, .ed-style'))) drop(); }
     document.addEventListener('pointerdown', outside);
     document.addEventListener('focusin', outside);
     document.addEventListener('keydown', function (e) {
-        if (!file || $('pdf-editor').hidden) return;
+        if (!file || $(panel).hidden) return;
         var typing = /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName), o = picked && find(picked);
         if ((e.ctrlKey || e.metaKey) && !typing && /^[zy]$/i.test(e.key)) { e.preventDefault(); $(e.key.toLowerCase() === 'y' || e.shiftKey ? 'edit-redo' : 'edit-undo').click(); return; }
         if (e.key === 'Escape') { if (picked) drop(); else if (mode !== 'edit') setMode('edit'); return; }
@@ -632,5 +767,17 @@
     function changed() { return !!file && (last !== saved || (!!picked && JSON.stringify(find(picked)) !== before)); }
     window.addEventListener('beforeunload', function (e) { if (changed()) e.preventDefault(); });
 
-    window.PdfEditor = { open: open, close: close, save: save, changed: changed, addPicture: addPicture };
+    return { open: photo ? openPhoto : open, close: close, save: photo ? savePhoto : save, changed: changed, addPicture: addPicture };
+    }
+
+    // The picture editor has the same controls as the PDF editor, so they are copied from it.
+    var work = $id('edit-work').cloneNode(true);
+    [work].concat(Array.from(work.querySelectorAll('[id]'))).forEach(function (n) { n.id = n.id.replace(/^edit-/, 'photo-'); });
+    work.querySelector('#photo-other').textContent = 'Open another picture';
+    work.querySelector('#photo-save').textContent = 'Download picture';
+    work.querySelector('#photo-pages').classList.add('ed-photo');
+    $id('photo-drop').after(work);
+
+    window.PdfEditor = create('edit', 'pdf-editor', false);
+    window.PhotoEditor = create('photo', 'image-editor', true);
 })();

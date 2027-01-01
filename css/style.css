@@ -630,9 +630,11 @@ a.generate { display: inline-block; text-decoration: none; }
 .ed-pages[data-mode="edit"] :is(.ed-line, .ed-item) { pointer-events: auto; }
 .ed-pages[data-mode="text"] .ed-page { cursor: text; }
 .ed-pages:is([data-mode="draw"], [data-mode="mark"], [data-mode="cover"]) .ed-page { cursor: crosshair; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
+.ed-photo[data-mode="edit"] .ed-page { cursor: crosshair; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.ed-frame { border: 2px dashed var(--link); background: rgb(13 99 80 / .12); }
 .ed-text { display: grid; max-width: calc((var(--pw) - var(--x)) * var(--s) * 1px); font-size: calc(var(--size) * var(--s) * 1px); line-height: 1.2; font-kerning: none; font-variant-ligatures: none; }
 .ed-text > textarea, .ed-mirror { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; font-kerning: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ed-text > textarea { position: absolute; inset: 0; width: 100%; height: 100%; color: inherit; background: none; resize: none; overflow: hidden; border-radius: 0; outline: 0; }
+.ed-text > textarea { position: absolute; inset: -.25em 0; width: 100%; height: calc(100% + .5em); padding: .25em 0; /* room for tall Nepali marks */ color: inherit; background: none; resize: none; overflow: hidden; border-radius: 0; outline: 0; }
 .ed-mirror { visibility: hidden; }
 .ed-item:not(.ed-text) { cursor: move; touch-action: none; }
 .ed-item.on { outline: 1.5px solid var(--link); outline-offset: 2px; z-index: 1; }
