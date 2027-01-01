@@ -81,6 +81,121 @@ dl.rows > * { padding: .75rem 0; }
 .rows ul { margin: .5rem 0 0; padding-left: 1.2rem; max-width: 68ch; list-style: disc; }
 .rows h3 + p:not(.org) { margin: .25rem 0; }
 
+/* Portfolio: pictures, the climb, the payment journey and skills */
+.folio svg { display: block; width: 100%; height: auto; }
+.folio .hero dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem 2rem; }
+.folio .hero dl div { display: block; border: 0; border-top: 3px solid #f0c566; padding: .75rem 0 0; }
+.folio .hero .wrap { gap: 3rem; }
+.desk { aspect-ratio: 560 / 430; }
+.career-facts, .projects, .schools { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.career-facts { grid-template-columns: repeat(4, 1fr); margin-bottom: 1.5rem; }
+.career-facts li { display: flex; align-items: center; gap: .9rem; background: var(--tint); border-radius: .75rem; padding: 1rem; }
+.career-facts span { flex: none; width: 4rem; }
+.career-facts p { margin: 0; line-height: 1.35; color: var(--muted); }
+.career-facts strong { display: block; font-size: 1.25rem; color: var(--ink); }
+#climb { margin-bottom: 2rem; }
+#climb a { cursor: pointer; }
+#climb a:hover text, #climb a:focus-visible text { text-decoration: underline; }
+.jobs > .job { grid-template-columns: 4.5rem 9.5rem 1fr; gap: .25rem 1.5rem; padding: 1.5rem 0; scroll-margin-top: 5rem; }
+.badge-art { width: 4.5rem; }
+.job:target, .projects li:target { animation: found 2.5s ease-out; }
+@keyframes found { from { background: #fbe8b8; } }
+#pay-routes { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 1.5rem; }
+#pay-routes button, #pay-next { font: inherit; font-weight: 700; min-height: 2.75rem; padding: .4rem 1.1rem; border: 0; border-radius: .5rem; cursor: pointer; background: #fff; color: var(--link); box-shadow: inset 0 0 0 1px var(--line); }
+#pay-routes button:hover { background: #dcebe4; }
+#pay-routes [aria-pressed="true"], #pay-routes [aria-pressed="true"]:hover, #pay-next { background: var(--pine); color: #fff; }
+#pay-next:hover { background: var(--link); }
+#pay-steps { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+#pay-steps li { position: relative; display: grid; justify-items: center; align-items: start; }
+#pay-steps li + li::before { content: ""; position: absolute; top: 3.25rem; right: 50%; width: 100%; height: 6px; background: var(--line); }
+#pay-steps li.reached::before { background: #d99a2b; }
+#pay-steps button { position: relative; z-index: 1; font: inherit; line-height: 1.3; display: grid; justify-items: center; align-content: start; gap: .4rem; width: 8rem; max-width: 100%; padding: .5rem; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: 1rem; }
+#pay-steps svg { width: 5.5rem; max-width: 100%; border-radius: 1.2rem; transition: transform .2s; }
+#pay-steps button:hover svg { transform: translateY(-3px); }
+#pay-steps [aria-current] { font-weight: 700; }
+#pay-steps [aria-current] svg { box-shadow: 0 0 0 4px #d99a2b; }
+#pay-steps small { background: #fbe3bd; color: #4a3413; font-weight: 700; border-radius: 1rem; padding: .05rem .6rem; }
+.pay-box { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; background: #fff; border-radius: .75rem; padding: 1.25rem 1.5rem; margin-bottom: 1rem; min-height: 11rem; }
+.pay-box p { margin: .25rem 0 0; }
+.pay-box .mine { margin-top: .75rem; padding: .6rem .9rem; border-radius: .5rem; background: #fdf3e0; }
+#pay-next { flex: none; }
+.projects { grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
+.projects li { grid-column: span 2; display: flex; flex-direction: column; background: #fff; border-radius: .75rem; padding: 0 1.25rem 1.25rem; box-shadow: 0 1px 3px rgb(23 33 30 / .12); scroll-margin-top: 5rem; }
+.projects li:nth-child(-n+2) { grid-column: span 3; }
+.cover { margin: 0 -1.25rem 1rem; overflow: hidden; border-radius: .75rem .75rem 0 0; }
+.projects p { margin: .25rem 0 .75rem; }
+.projects .when { margin: 0; }
+.projects a { margin-top: auto; align-self: start; font-weight: 700; }
+.skill-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+.skill-cards > div { background: #fff; border-radius: .75rem; padding: 1rem 1.25rem; }
+.skill-cards dt { display: flex; align-items: center; gap: .75rem; font-weight: 700; font-size: 1.125rem; margin-bottom: .75rem; }
+.skill-cards dt span { width: 3rem; }
+.skill-cards dd { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { font: inherit; line-height: 1.4; padding: .3rem .8rem; border: 0; border-radius: 1.25rem; background: var(--tint); color: var(--ink); }
+button.chip { cursor: pointer; background: #cfe6da; color: #0b4a3b; font-weight: 500; }
+button.chip:hover { background: #b9d9c9; }
+button.chip[aria-pressed="true"] { background: var(--pine); color: #fff; }
+#skill-about:not(:empty) { position: sticky; bottom: 1rem; margin-top: 1rem; padding: 1rem 1.25rem; border-radius: .75rem; background: #fdf3e0; box-shadow: 0 4px 16px rgb(23 33 30 / .2); }
+#skill-about ul { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+#skill-about small { display: block; color: var(--muted); font-size: .9375rem; }
+.schools { grid-template-columns: repeat(3, 1fr); }
+.schools li { background: var(--tint); border-radius: .75rem; padding: 1.25rem; }
+.schools span { display: block; width: 5rem; margin-bottom: .75rem; }
+.schools p { margin: 0; }
+#copy-email { font: inherit; font-size: .9375rem; margin-top: .4rem; min-height: 2.25rem; padding: .1rem .8rem; border: 1px solid #5f8479; border-radius: .375rem; background: none; color: #fff; cursor: pointer; }
+#copy-email:hover { background: #1d4a40; }
+#copy-email[hidden] { display: none; }
+footer.folio { padding: 0 0 4rem; }
+#ct-scene { height: 16rem; background: #2f3a75; }
+.folio #ct-scene svg { height: 100%; }
+footer.folio .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: start; padding-top: 3rem; }
+footer.folio h3 { color: #fff; font-size: 1.25rem; }
+#ct-time { color: #f0c566; }
+.ct-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.75rem; }
+footer .ct-ways li { display: flex; gap: 1rem; margin: 0; min-width: 0; }
+footer .ct-ways li:first-child { grid-column: 1 / -1; }
+.ct-ways span { flex: none; width: 3.75rem; }
+footer.folio .ct-ways h3 { font-size: 1rem; font-weight: 500; color: #a9c2b9; }
+.ct-ways p { margin: 0; }
+#ct-form { background: #fff; color: var(--ink); border-radius: .75rem; padding: 1.5rem; }
+#ct-form[hidden] { display: none; }
+footer.folio #ct-form h3 { color: var(--ink); margin-bottom: 1rem; }
+#ct-form fieldset { border: 0; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+#ct-form legend, #ct-form > label { display: block; color: var(--muted); font-size: .9375rem; padding: 0; margin-bottom: .3rem; }
+#ct-form fieldset label { position: relative; }
+#ct-form fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+#ct-form fieldset span { display: block; padding: .35rem .9rem; border-radius: 1.25rem; background: var(--tint); }
+#ct-form fieldset label:hover span { background: #dcebe4; }
+#ct-form fieldset :checked + span { background: var(--pine); color: #fff; }
+#ct-form fieldset :focus-visible + span { outline: 3px solid #d99a2b; outline-offset: 2px; }
+#ct-form > input, #ct-form textarea { display: block; width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1px solid #7f8f89; border-radius: .5rem; padding: .5rem .75rem; margin-bottom: 1rem; }
+#ct-form textarea { resize: vertical; }
+#ct-form button { font: inherit; font-weight: 700; width: 100%; min-height: 2.75rem; border: 0; border-radius: .5rem; background: var(--pine); color: #fff; cursor: pointer; }
+#ct-form button:hover { background: var(--link); }
+#ct-note { margin: .75rem 0 0; color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere; }
+@media (max-width: 60rem) { footer.folio .wrap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 30rem) { .ct-ways { grid-template-columns: minmax(0, 1fr); } #ct-scene { height: 11rem; } footer .ct-ways .email { font-size: 1.0625rem; } #ct-form { padding: 1.25rem; } }
+@media print { #ct-scene, #ct-form, #ct-time { display: none; } }
+@media (max-width: 60rem) { .folio .hero dl, .career-facts { grid-template-columns: 1fr 1fr; } .projects li, .projects li:nth-child(-n+2) { grid-column: span 3; } }
+@media (max-width: 48rem) {
+  .career-facts, .skill-cards, .schools { grid-template-columns: 1fr; }
+  .projects { grid-template-columns: 1fr; }
+  .projects li, .projects li:nth-child(-n+2) { grid-column: auto; }
+  #climb { display: none; }
+  .jobs > .job { grid-template-columns: 3.5rem 1fr; align-items: center; }
+  .jobs > .job > div { grid-column: 1 / -1; }
+  .badge-art { width: 3.5rem; }
+  #pay-steps { grid-template-columns: 1fr; gap: .5rem; }
+  #pay-steps li { justify-items: start; }
+  #pay-steps li + li::before { top: -50%; right: auto; left: 2rem; width: 6px; height: 100%; }
+  #pay-steps button { width: 100%; grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; gap: .9rem; padding: .25rem; text-align: left; }
+  #pay-steps svg { width: 3.75rem; border-radius: .8rem; }
+  .pay-box { flex-direction: column; align-items: stretch; padding: 1rem; }
+  #skill-about:not(:empty) { max-height: 40vh; overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .job:target, .projects li:target { animation: none; outline: 3px solid #d99a2b; } #pay-steps svg { transition: none; transform: none !important; } }
+@media print { #payments, #climb, #skill-hint, #skill-about, #copy-email { display: none; } }
+
 /* Patro page */
 .patro { background: var(--tint); padding: 3rem 0 4rem; min-height: 90vh; }
 .patro h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1.25rem; }

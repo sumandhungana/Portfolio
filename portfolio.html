@@ -31,13 +31,12 @@
                 <a href="index.html">Nepali Patro</a>
                 <a href="converter.html">Converter</a>
                 <a href="portfolio.html" aria-current="page">Portfolio</a>
-                <a href="#contact">Contact</a>
             </nav>
             <a class="get-extension" href="install.html">Download extension</a>
         </div>
     </header>
 
-    <main id="main">
+    <main id="main" class="folio">
         <section class="hero">
             <div class="wrap">
                 <div>
@@ -46,10 +45,12 @@
                     <p>In just over three years at Citytech I grew from intern to associate engineering manager. I then led a Java 21 migration at CedarGate Technologies.</p>
                     <div class="actions">
                         <a class="button" href="#contact">Contact me</a>
+                        <a class="button quiet" href="CV.pdf" download="Suman-Dhungana-CV.pdf">Download CV</a>
                         <a class="button quiet" href="https://github.com/sumandhungana">GitHub</a>
                         <a class="button quiet" href="https://www.linkedin.com/in/suman-dhungana-6721a61a0/">LinkedIn</a>
                     </div>
                 </div>
+                <div class="desk" data-art="desk"></div>
                 <dl>
                     <div><dt>Now</dt><dd>Senior Software Engineer at Rara Labs, building an ERP application in Go</dd></div>
                     <div><dt>Payments</dt><dd>QR, card and e-commerce payment engines</dd></div>
@@ -62,8 +63,16 @@
         <section class="module" id="experience">
             <div class="wrap">
                 <h2>Experience</h2>
-                <ol class="rows">
-                    <li>
+                <ul class="career-facts">
+                    <li><span data-art="team"></span><p><strong>9 engineers</strong> on the team I led at Citytech</p></li>
+                    <li><span data-art="interns"></span><p><strong>30+ interns</strong> mentored</p></li>
+                    <li><span data-art="migrate"></span><p><strong>Java 8 to 21</strong> for a large monolith at CedarGate</p></li>
+                    <li><span data-art="pay"></span><p><strong>3 ways to pay</strong> QR, card and e-commerce</p></li>
+                </ul>
+                <div id="climb" hidden></div>
+                <ol class="rows jobs">
+                    <li class="job" id="rara" data-flag="Senior Engineer|Rara Labs|Now" data-skills="Go">
+                        <span class="badge-art" data-art="erp"></span>
                         <p class="when">Current</p>
                         <div>
                             <h3>Senior Software Engineer</h3>
@@ -73,7 +82,8 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
+                    <li class="job" id="cedargate" data-flag="Senior Engineer|CedarGate|2025" data-skills="Java, Groovy, Grails, AngularJS, AWS SQS, AWS Lambda, S3, CloudWatch, code review">
+                        <span class="badge-art" data-art="migrate"></span>
                         <p class="when">Jul 2025 to Nov 2026</p>
                         <div>
                             <h3>Senior Software Engineer</h3>
@@ -85,7 +95,8 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
+                    <li class="job" id="manager" data-flag="Engineering Manager|associate, Citytech|2025" data-skills="Redis, CyberSource, QR payments, Technical leadership">
+                        <span class="badge-art" data-art="team"></span>
                         <p class="when">Jan 2025 to Jun 2025</p>
                         <div>
                             <h3>Associate Engineering Manager</h3>
@@ -97,7 +108,8 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
+                    <li class="job" id="engineer-2" data-flag="Engineer II|Citytech|2024" data-skills="QR payments, Technical leadership">
+                        <span class="badge-art" data-art="qr"></span>
                         <p class="when">Jul 2024 to Jan 2025</p>
                         <div>
                             <h3>Software Engineer II</h3>
@@ -108,7 +120,8 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
+                    <li class="job" id="engineer-1" data-flag="Engineer I|Citytech|2023" data-skills="Java, Vert.x, Micronaut, Helidon, Kafka, MQTT, CyberSource, clean and hexagonal architecture">
+                        <span class="badge-art" data-art="hexagon"></span>
                         <p class="when">Jul 2023 to Jul 2024</p>
                         <div>
                             <h3>Software Engineer I</h3>
@@ -121,7 +134,8 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
+                    <li class="job" id="associate" data-flag="Associate Engineer|Citytech|2022" data-skills="QR payments, ISO messages, card settlement">
+                        <span class="badge-art" data-art="terminal"></span>
                         <p class="when">Oct 2022 to Jul 2023</p>
                         <div>
                             <h3>Associate Software Engineer</h3>
@@ -133,7 +147,8 @@
                             </ul>
                         </div>
                     </li>
-                    <li>
+                    <li class="job" id="intern" data-flag="Intern, trainee|Citytech|2022" data-skills="Java, Micronaut, Helidon, RabbitMQ, MQTT">
+                        <span class="badge-art" data-art="seed"></span>
                         <p class="when">Jan 2022 to Sep 2022</p>
                         <div>
                             <h3>Intern, then Java Development Trainee</h3>
@@ -147,41 +162,59 @@
             </div>
         </section>
 
+        <section class="module" id="payments" hidden>
+            <div class="wrap">
+                <h2>How a payment travels</h2>
+                <p>Payments are most of what I have built. Choose a way to pay and follow it, step by step.</p>
+                <div id="pay-routes" role="group" aria-label="Way to pay">
+                    <button type="button" data-route="qr">QR payment</button>
+                    <button type="button" data-route="card">Card at a shop</button>
+                    <button type="button" data-route="web">Online checkout</button>
+                </div>
+                <ol id="pay-steps"></ol>
+                <div class="pay-box"><div id="pay-about" aria-live="polite"></div><button type="button" id="pay-next">Next step</button></div>
+                <p class="meta">A simplified picture of how such payments usually work, not the design of any company’s system.</p>
+            </div>
+        </section>
+
         <section class="module" id="projects">
             <div class="wrap">
                 <h2>Projects</h2>
-                <ul class="rows">
-                    <li>
+                <ul class="projects">
+                    <li id="neonmulti" data-skills="Rust, Java">
+                        <span class="cover" data-art="compiler"></span>
+                        <h3>NeonMulti</h3>
                         <p class="when">Rust, LLVM</p>
-                        <div>
-                            <h3>NeonMulti</h3>
-                            <p>A compiler that turns Java source into native executables that need no JVM. It has its own intermediate representation, runtime and garbage collector. It supports a growing subset of Java, and more languages are planned.</p>
-                            <a href="https://github.com/sumandhungana/NeonMulti">NeonMulti on GitHub</a>
-                        </div>
+                        <p>A compiler that turns Java source into native executables that need no JVM. It has its own intermediate representation, runtime and garbage collector. It supports a growing subset of Java, and more languages are planned.</p>
+                        <a href="https://github.com/sumandhungana/NeonMulti">NeonMulti on GitHub</a>
                     </li>
-                    <li>
-                        <p class="when">Java, Vert.x, Guice</p>
-                        <div>
-                            <h3>Vert.x Architecture</h3>
-                            <p>A sample REST service in hexagonal architecture. Its use cases don’t depend on HTTP or the database.</p>
-                            <a href="https://github.com/sumandhungana/vert.x-architecture">Vert.x Architecture on GitHub</a>
-                        </div>
-                    </li>
-                    <li>
-                        <p class="when">Java, Micronaut, R2DBC</p>
-                        <div>
-                            <h3>Clean Architecture with Micronaut</h3>
-                            <p>A sample reactive user service with JWT login, organised by use case.</p>
-                            <a href="https://github.com/sumandhungana/clean-arch">Clean Architecture on GitHub</a>
-                        </div>
-                    </li>
-                    <li>
+                    <li id="nepali-patro" data-skills="JavaScript">
+                        <span class="cover" data-art="patro"></span>
+                        <h3>Nepali Patro</h3>
                         <p class="when">JavaScript</p>
-                        <div>
-                            <h3>Nepali Patro</h3>
-                            <p>A Nepali calendar with a date converter and rashi finder. It runs entirely in the browser.</p>
-                            <a href="index.html">Open Nepali Patro</a>
-                        </div>
+                        <p>A Nepali calendar with tithi and festivals, a date converter, kundali, mantra, a family tree and a live sky. It runs entirely in the browser.</p>
+                        <a href="index.html">Open Nepali Patro</a>
+                    </li>
+                    <li id="converter" data-skills="JavaScript">
+                        <span class="cover" data-art="files"></span>
+                        <h3>Converter</h3>
+                        <p class="when">JavaScript</p>
+                        <p>Tools for everyday files, such as editing the text in a PDF or an image. Files are never uploaded.</p>
+                        <a href="converter.html">Open the Converter</a>
+                    </li>
+                    <li id="vertx-architecture" data-skills="Java, Vert.x, clean and hexagonal architecture">
+                        <span class="cover" data-art="ports"></span>
+                        <h3>Vert.x Architecture</h3>
+                        <p class="when">Java, Vert.x, Guice</p>
+                        <p>A sample REST service in hexagonal architecture. Its use cases don’t depend on HTTP or the database.</p>
+                        <a href="https://github.com/sumandhungana/vert.x-architecture">Vert.x Architecture on GitHub</a>
+                    </li>
+                    <li id="clean-architecture" data-skills="Java, Micronaut, clean and hexagonal architecture">
+                        <span class="cover" data-art="rings"></span>
+                        <h3>Clean Architecture with Micronaut</h3>
+                        <p class="when">Java, Micronaut, R2DBC</p>
+                        <p>A sample reactive user service with JWT login, organised by use case.</p>
+                        <a href="https://github.com/sumandhungana/clean-arch">Clean Architecture on GitHub</a>
                     </li>
                 </ul>
             </div>
@@ -190,24 +223,27 @@
         <section class="module" id="skills">
             <div class="wrap">
                 <h2>Skills</h2>
-                <dl class="rows">
-                    <div><dt class="when">Languages</dt><dd>Java, Go, Groovy, Rust, SQL, JavaScript</dd></div>
-                    <div><dt class="when">Frameworks</dt><dd>Vert.x, Micronaut, Helidon, Grails, Project Reactor, AngularJS</dd></div>
-                    <div><dt class="when">Messaging</dt><dd>Kafka, RabbitMQ, MQTT, AWS SQS</dd></div>
-                    <div><dt class="when">Data</dt><dd>PostgreSQL, Redis</dd></div>
-                    <div><dt class="when">Cloud</dt><dd>AWS Lambda, S3, CloudWatch, CodeCommit</dd></div>
-                    <div><dt class="when">Payments</dt><dd>CyberSource, QR payments, ISO messages, card settlement</dd></div>
-                    <div><dt class="when">Architecture</dt><dd>Microservices, clean and hexagonal architecture, event-driven systems</dd></div>
-                    <div><dt class="when">Practices</dt><dd>Technical leadership, code review, test-driven development, CI/CD, agile</dd></div>
+                <p id="skill-hint" hidden>Choose a green skill to see where I used it.</p>
+                <dl class="skill-cards">
+                    <div><dt><span data-art="languages"></span>Languages</dt><dd>Java, Go, Groovy, Rust, SQL, JavaScript</dd></div>
+                    <div><dt><span data-art="frameworks"></span>Frameworks</dt><dd>Vert.x, Micronaut, Helidon, Grails, Project Reactor, AngularJS</dd></div>
+                    <div><dt><span data-art="messaging"></span>Messaging</dt><dd>Kafka, RabbitMQ, MQTT, AWS SQS</dd></div>
+                    <div><dt><span data-art="data"></span>Data</dt><dd>PostgreSQL, Redis</dd></div>
+                    <div><dt><span data-art="cloud"></span>Cloud</dt><dd>AWS Lambda, S3, CloudWatch, CodeCommit</dd></div>
+                    <div><dt><span data-art="payments"></span>Payments</dt><dd>CyberSource, QR payments, ISO messages, card settlement</dd></div>
+                    <div><dt><span data-art="architecture"></span>Architecture</dt><dd>Microservices, clean and hexagonal architecture, event-driven systems</dd></div>
+                    <div><dt><span data-art="practices"></span>Practices</dt><dd>Technical leadership, code review, test-driven development, CI/CD, agile</dd></div>
                 </dl>
+                <div id="skill-about" aria-live="polite"></div>
             </div>
         </section>
 
         <section class="module" id="education">
             <div class="wrap">
                 <h2>Education</h2>
-                <ul class="rows">
+                <ul class="schools">
                     <li>
+                        <span data-art="degree"></span>
                         <p class="when">2017 to 2022</p>
                         <div>
                             <h3>Bachelor of Information Management</h3>
@@ -215,6 +251,7 @@
                         </div>
                     </li>
                     <li>
+                        <span data-art="college"></span>
                         <p class="when">2015 to 2017</p>
                         <div>
                             <h3>High school</h3>
@@ -222,6 +259,7 @@
                         </div>
                     </li>
                     <li>
+                        <span data-art="book"></span>
                         <p class="when">2015</p>
                         <div>
                             <h3>Secondary school</h3>
@@ -233,18 +271,40 @@
         </section>
     </main>
 
-    <footer id="contact">
+    <footer id="contact" class="folio">
+        <div id="ct-scene" data-art="valley"></div>
         <div class="wrap">
             <div>
-                <h2>Contact</h2>
-                <p class="email"><a href="mailto:sumandhungana98@gmail.com">sumandhungana98@gmail.com</a></p>
-                <p><a href="tel:+9779869047520">+977 9869047520</a><br>Kathmandu, Nepal</p>
+                <h2>Contact <span lang="ne">सम्पर्क</span></h2>
+                <p>Write to me about a job, a payment system or one of my projects.</p>
+                <p id="ct-time" hidden></p>
+                <ul class="ct-ways">
+                    <li><span data-art="mail"></span><div><h3>Email</h3><p class="email"><a href="mailto:sumandhungana98@gmail.com">sumandhungana98@gmail.com</a></p><button type="button" id="copy-email" hidden>Copy email</button></div></li>
+                    <li><span data-art="phone"></span><div><h3>Phone</h3><a href="tel:+9779869047520">+977 9869047520</a></div></li>
+                    <li><span data-art="network"></span><div><h3>LinkedIn</h3><a href="https://www.linkedin.com/in/suman-dhungana-6721a61a0/">Suman Dhungana</a></div></li>
+                    <li><span data-art="languages"></span><div><h3>GitHub</h3><a href="https://github.com/sumandhungana">sumandhungana</a></div></li>
+                    <li><span data-art="resume"></span><div><h3>CV</h3><a href="CV.pdf" download="Suman-Dhungana-CV.pdf">Download as PDF</a></div></li>
+                    <li><span data-art="place"></span><div><h3>Based in</h3>Kathmandu, Nepal</div></li>
+                </ul>
             </div>
-            <ul>
-                <li><a href="https://github.com/sumandhungana">GitHub</a></li>
-                <li><a href="https://www.linkedin.com/in/suman-dhungana-6721a61a0/">LinkedIn</a></li>
-            </ul>
+            <form id="ct-form" hidden>
+                <h3>Write a message</h3>
+                <fieldset>
+                    <legend>It is about</legend>
+                    <label><input type="radio" name="ct-topic" value="A job" checked> <span>A job</span></label>
+                    <label><input type="radio" name="ct-topic" value="A payment system"> <span>A payment system</span></label>
+                    <label><input type="radio" name="ct-topic" value="A project"> <span>A project</span></label>
+                    <label><input type="radio" name="ct-topic" value="Saying hello"> <span>Saying hello</span></label>
+                </fieldset>
+                <label for="ct-name">Your name (optional)</label>
+                <input id="ct-name" autocomplete="name" maxlength="80">
+                <label for="ct-text">Message</label>
+                <textarea id="ct-text" rows="5" maxlength="1500" required></textarea>
+                <button type="submit">Open in my email app</button>
+                <p id="ct-note" role="status">This opens your own email app with the message filled in. Nothing is sent until you send it there.</p>
+            </form>
         </div>
     </footer>
+    <script src="js/portfolio.js"></script>
 </body>
 </html>
