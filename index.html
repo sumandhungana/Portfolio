@@ -526,17 +526,23 @@
             <section class="panel" id="universe" aria-label="Universe">
                 <div class="universe">
                     <h2>Universe <span lang="ne">ब्रह्माण्ड</span></h2>
-                    <p>Drag to turn, scroll or pinch to zoom, and select any object to fly to it.</p>
+                    <p>Drag to turn, scroll or pinch to zoom, and select any object to fly to it. New here? Take the tour.</p>
+                    <p><button type="button" class="generate" id="tour-start">Take the tour</button></p>
                     <div id="uni-stops" role="group" aria-label="Jump to a scale"></div>
                     <div id="uni-stage">
                         <canvas id="uni-canvas" tabindex="0" role="img" aria-label="3D map of the universe. Arrow keys turn it, plus and minus zoom. Planet positions are in the table below."></canvas>
                         <p id="uni-scale"></p>
+                        <div id="tour" role="region" aria-label="Tour" hidden>
+                            <div aria-live="polite"><strong id="tour-title"></strong><p id="tour-text"></p></div>
+                            <div class="tour-buttons"><button type="button" id="tour-back">Back</button><button type="button" id="tour-next">Next</button><button type="button" id="tour-auto" aria-pressed="false">Play</button><button type="button" id="tour-end">End tour</button></div>
+                        </div>
                         <div class="uni-zoom">
                             <button type="button" id="uni-full">Full screen</button>
                             <button type="button" id="uni-out" aria-label="Zoom out">−</button>
                             <button type="button" id="uni-in" aria-label="Zoom in">+</button>
                         </div>
                     </div>
+                    <div id="uni-show" role="group" aria-label="Show on the map"></div>
                     <div class="uni-time">
                         <button type="button" class="generate" id="uni-play">Play</button>
                         <label>Speed <select id="uni-speed">
@@ -568,7 +574,26 @@
                             </div>
                         </div>
                     </div>
-                    <p class="meta uni-note">Planets and moons are at their calculated positions, and named stars and galaxies are at their approximate real distances. Small objects are drawn larger so you can see them. The look of each planet and galaxy, and the unnamed galaxies in the widest view, are illustrations. Rashi uses the Lahiri ayanamsa.</p>
+                    <div class="uni-sky">
+                        <h3>Tonight’s sky <span lang="ne">आजको आकाश</span></h3>
+                        <div class="sky-controls">
+                            <label>Seen from <select id="sky-place"></select></label>
+                            <label>Chart for <select id="sky-when"><option value="evening">Evening, when it is dark</option><option value="midnight">Middle of the night</option><option value="dawn">Before dawn</option><option value="now">The time set above</option></select></label>
+                        </div>
+                        <p id="sky-night"></p>
+                        <div class="sky-layout">
+                            <figure><svg id="sky-chart" viewBox="0 0 400 400" role="img"></svg><figcaption class="meta"><span id="sky-moment"></span> Hold it above your head with N toward north. The rim is the horizon.</figcaption></figure>
+                            <dl id="sky-planets"></dl>
+                        </div>
+                    </div>
+                    <div class="uni-sky">
+                        <h3>Coming up <span lang="ne">आउँदै</span></h3>
+                        <div class="sky-controls"><label>Show <select id="event-kind"><option value="all">Everything</option><option value="eclipse">Eclipses ग्रहण</option><option value="moon">New and full Moon</option><option value="planet">Planets</option><option value="meteors">Meteor showers</option><option value="season">Seasons</option></select></label></div>
+                        <ul id="event-list"></ul>
+                        <p><button type="button" class="plain" id="event-more" hidden></button></p>
+                        <p class="meta">Times are for the place chosen above. Eclipses are listed for two and a half years, and everything else for one. Very faint (penumbral) eclipses of the Moon are left out.</p>
+                    </div>
+                    <p class="meta uni-note">Planets and moons are at their calculated positions, and named stars and galaxies are at their approximate real distances. Small objects are drawn larger so you can see them. The look of each planet and galaxy, and the unnamed galaxies in the widest view, are illustrations, and so are the asteroid belts. Halley’s Comet and the Voyagers are at approximate places. Rashi uses the Lahiri ayanamsa.</p>
                 </div>
             </section>
         </div>
@@ -599,6 +624,8 @@
     <script src="js/palm.js"></script>
     <script src="js/kinship.js"></script>
     <script src="js/bansawali.js"></script>
+    <script src="js/sky-guide.js"></script>
     <script src="js/universe.js"></script>
+    <script src="js/universe-sky.js"></script>
 </body>
 </html>

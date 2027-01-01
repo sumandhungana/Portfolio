@@ -1,7 +1,8 @@
 /*
  * Universe: a zoomable 3D map from the Moon out to the edge of the observable universe.
  * Distances are in astronomical units with the Sun at the origin, on ecliptic J2000 axes.
- * Planets, the Moon and Jupiter's moons come from Astronomy Engine (lib/astronomy).
+ * Planets, the Moon and Jupiter's moons come from Astronomy Engine (lib/astronomy). Halley's Comet follows a fixed ellipse and
+ * the Voyagers a straight line, so those are approximate. Tonight's sky, events and the tour are in universe-sky.js.
  */
 (function () {
     'use strict';
@@ -80,6 +81,26 @@
     });
     var BODIES = [SUN].concat(PLANETS, MOON, JOVIAN);
 
+    // Gravity against the Earth, temperature, length of a day, known moons
+    var FACTS = {
+        Sun: [28, 'about 5,500 °C at the surface', 'about 25 days at the equator'], Mercury: [.38, '430 °C by day, −180 °C at night', '176 Earth days', 0], Venus: [.91, 'about 465 °C', '117 Earth days', 0], Earth: [1, 'about 15 °C on average', '24 hours', 1], Mars: [.38, 'about −65 °C on average', '24 hours 40 minutes', 2],
+        Jupiter: [2.53, 'about −110 °C in the clouds', 'about 10 hours', 'at least 95'], Saturn: [1.06, 'about −140 °C in the clouds', 'about 10.7 hours', 'more than 250'], Uranus: [.9, 'about −195 °C in the clouds', 'about 17 hours', 'at least 28'], Neptune: [1.14, 'about −200 °C in the clouds', 'about 16 hours', 'at least 16'], Pluto: [.06, 'about −225 °C', '6.4 Earth days', 5], Moon: [.17, '120 °C by day, −130 °C at night', '29.5 Earth days']
+    };
+
+    // Halley's Comet: size of the orbit in AU, shape, tilt, node, direction of perihelion, a perihelion date and days for one round
+    var HALLEY = { name: 'Halley’s Comet', kind: 'comet', color: '#bfe8ff', pos: [0, 0, 0], e: .96714, tilt: 162.26 * RAD, node: 58.42 * RAD, turn: 111.33 * RAD, zero: Date.UTC(1986, 1, 9), period: 27563, a: Math.pow(27563 / 365.25636, 2 / 3), first: Date.UTC(1911, 0, 1), last: Date.UTC(2136, 0, 1),
+        about: 'The most famous comet. It comes back about every 76 years, last in 1986 and next in July 2061. Edmond Halley was the first to work out that it returns.' };
+    function onOrbit(E) {
+        var b = HALLEY.a * Math.sqrt(1 - HALLEY.e * HALLEY.e), x = HALLEY.a * (Math.cos(E) - HALLEY.e), y = b * Math.sin(E), cw = Math.cos(HALLEY.turn), sw = Math.sin(HALLEY.turn), cn = Math.cos(HALLEY.node), sn = Math.sin(HALLEY.node), ci = Math.cos(HALLEY.tilt), si = Math.sin(HALLEY.tilt), u = x * cw - y * sw, v = x * sw + y * cw;
+        return [u * cn - v * ci * sn, u * sn + v * ci * cn, v * si];
+    }
+    HALLEY.path = Array.from({ length: 240 }, function (_, i) { return onOrbit(i / 240 * 2 * Math.PI); });
+
+    // name, right ascension, declination, distance in AU on 1 January 2025, AU a year, launch, about
+    var CRAFT = [['Voyager 1', 17.27, 12.3, 166.4, 3.57, 1977.68, 'The farthest thing people have ever made. It left in 1977, passed Jupiter and Saturn, and now travels between the stars with a golden record of sounds and greetings from Earth.'], ['Voyager 2', 20.15, -59.3, 138.9, 3.2, 1977.63, 'The only spacecraft that has visited all four giant planets. It too has left the region ruled by the Sun’s wind.']].map(function (c) {
+        return { name: c[0], kind: 'craft', color: '#9be0a8', pos: [0, 0, 0], way: unit(skyPoint(c[1], c[2], 1)), there: c[3], speed: c[4], about: c[6] };
+    });
+
     // name, right ascension in hours, declination, distance in light years, colour, about. No name: drawn without a label.
     var STARS = [
         ['Alpha Centauri', 14.66, -60.83, 4.37, '#ffe9b8', 'The nearest star system to the Sun.'],
@@ -108,7 +129,7 @@
         ['Rigel', 5.242, -8.2, 860, '#bdd0ff', 'A blue supergiant, the brightest star in Orion.'],
         ['', 5.533, -0.3, 1200, '#c3d5ff'], ['', 5.604, -1.2, 2000, '#c3d5ff'], ['', 5.679, -1.94, 1260, '#c3d5ff'],
         ['Deneb', 20.69, 45.28, 2600, '#e4ecff', 'One of the most distant stars you can see easily with the naked eye.']
-    ].map(function (s) { return { name: s[0], kind: 'star', pos: skyPoint(s[1], s[2], s[3]), away: s[3] * LY, color: s[4], about: s[5] }; });
+    ].map(function (s) { return { name: s[0], kind: 'star', pos: skyPoint(s[1], s[2], s[3]), away: s[3] * LY, color: s[4], about: s[5], ra: s[1], dec: s[2] }; });
 
     var toEquator = A.Rotation_GAL_EQJ();
     function galactic(x, y, z) { return ecliptic(A.RotateVector(toEquator, new A.Vector(x, y, z, A.MakeTime(new Date())))); }
@@ -182,7 +203,14 @@
         return [['#b9a8ee', near], ['#ffdcb0', far]];
     }
 
-    var SHAPES = { spiral: galaxyShape(true, 7000), cloud: galaxyShape(false, 2200), web: cosmicWeb() };
+    /** Small bodies in a ring around the Sun, in AU. An illustration, as the real ones are far more spread out. */
+    function belt(from, to, thick, count, color) {
+        var list = [];
+        for (var i = 0; i < count; i++) { var r = from + (to - from) * (random() + random()) / 2, a = random() * 2 * Math.PI; list.push(r * Math.cos(a), r * Math.sin(a), gauss() * thick * r); }
+        return [[color, list]];
+    }
+
+    var SHAPES = { asteroids: belt(2.1, 3.4, .06, 1500, '#a89a86'), kuiper: belt(32, 50, .07, 2200, '#7f93b8'), spiral: galaxyShape(true, 7000), cloud: galaxyShape(false, 2200), web: cosmicWeb() };
     var WHOLE = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
     // ---- Positions at a moment ----
@@ -202,6 +230,11 @@
             m.pos = add(JUPITER.pos, ecliptic(moons[m.key]));
             m.north = JUPITER.north;
         });
+        HALLEY.gone = ts < HALLEY.first || ts > HALLEY.last;
+        var mean = norm((ts - HALLEY.zero) / DAY / HALLEY.period * 360) * RAD, low = 0, high = 2 * Math.PI;
+        for (var i = 0; i < 50; i++) { var mid = (low + high) / 2; if (mid - HALLEY.e * Math.sin(mid) < mean) low = mid; else high = mid; }
+        HALLEY.pos = onOrbit(low);
+        CRAFT.forEach(function (c) { var far = c.there + (ts - Date.UTC(2025, 0, 1)) / DAY / 365.25 * c.speed; c.gone = ts < Date.UTC(1990, 0, 1); c.pos = mul(c.way, Math.max(1, far)); });
     }
 
     function tracePlanets(ts) {
@@ -221,9 +254,13 @@
     var target = SUN, view = 95, yaw = 0.5, pitch = 0.75;
     var shift = [0, 0, 0], flight = null;
     var width = 0, height = 0, scale = 1, eye;
+    var lift = 0, middle = 0; // the tour covers `lift` pixels at the bottom, so the picture is centred above them
+
+    function fit() { middle = (height - lift) / 2; scale = FOCAL * Math.min(width, height - lift); }
 
     function closest(object) {
         if (object.kind === 'star') return 2000;
+        if (object.kind === 'craft' || object.kind === 'comet') return .01;
         return object.radius * (object.kind === 'galaxy' ? 0.05 : 2.4);
     }
 
@@ -231,6 +268,8 @@
 
     function comfortable(object) {
         if (object.kind === 'star') return 3 * LY;
+        if (object.kind === 'craft') return 60;
+        if (object.kind === 'comet') return Math.max(4, size(object.pos) * 1.5);
         return object.radius * (object.kind === 'galaxy' ? 2.6 : 7);
     }
 
@@ -272,7 +311,7 @@
     function project(pos) {
         var c = toCamera(sub(pos, eye.center)), depth = view - c[2];
         if (depth <= view * 1e-4) return null;
-        return [width / 2 + scale * c[0] / depth, height / 2 - scale * c[1] / depth, depth];
+        return [width / 2 + scale * c[0] / depth, middle - scale * c[1] / depth, depth];
     }
 
     // ---- Drawing ----
@@ -280,7 +319,7 @@
     function drawShape(shape, center, axes, radius, alpha, limit) {
         var c = toCamera(sub(center, eye.center));
         var a = axes.map(function (axis) { return mul(toCamera(axis), radius); });
-        var u = a[0], v = a[1], w = a[2], cx = width / 2, cy = height / 2, least = view * 0.02;
+        var u = a[0], v = a[1], w = a[2], cx = width / 2, cy = middle, least = view * 0.02;
         ctx.globalAlpha = alpha;
         SHAPES[shape].forEach(function (group) {
             var list = group[1], end = Math.floor(list.length / 3 * limit) * 3;
@@ -378,6 +417,7 @@
     function label(object, p, gap, strong) {
         if (p[0] < 0 || p[0] > width || p[1] < 0 || p[1] > height) return;
         targets.push([object, p[0], p[1], gap]);
+        if (!show.names && !strong) return;
         var text = object === SUN && view > 2e4 ? 'Sun (you are here)' : object.name;
         ctx.font = (strong ? '700 ' : '500 ') + '15px Mukta, sans-serif';
         var x = p[0] + gap + 5, w = ctx.measureText(text).width;
@@ -433,13 +473,63 @@
         });
     }
 
+    // ---- Extras that can be switched off ----
+
+    var show = { orbits: true, belts: true, rashi: false, names: true }, ZERO = C.ayanamsa(Date.UTC(2000, 0, 1, 12)); // where Mesh begins on the J2000 ecliptic
+
+    /** The twelve rashi as a ring around the Earth. A line from the Earth through a planet points to its rashi. */
+    function drawRashi() {
+        if (!show.rashi || view > 400 || view < 2e-4) return;
+        var r = view * .34, ring = function (k, lon) { var a = (lon + ZERO) * RAD; return add(EARTH.pos, [r * k * Math.cos(a), r * k * Math.sin(a), 0]); };
+        [1, .9].forEach(function (k) { drawPath(Array.from({ length: 120 }, function (_, i) { return ring(k, i * 3); }), null, '#f0c566', .55); });
+        ctx.textAlign = 'center';
+        for (var i = 0; i < 12; i++) {
+            var a = project(ring(.9, i * 30)), b = project(ring(1, i * 30)), t = project(ring(1.07, i * 30 + 15));
+            if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.strokeStyle = 'rgba(240, 197, 102, .7)'; ctx.stroke(); }
+            if (t) { ctx.font = '600 14px Mukta, sans-serif'; ctx.fillStyle = '#f0c566'; ctx.fillText(C.RASHI_NE[i], t[0], t[1]); }
+        }
+        ctx.textAlign = 'start';
+        if (view < .05) return;
+        [SUN, MOON].concat(PLANETS).forEach(function (b) {
+            if (b === EARTH || b.name === 'Uranus' || b.name === 'Neptune' || b.name === 'Pluto') return;
+            var way = sub(b.pos, EARTH.pos), flat = [way[0], way[1], 0], from = project(EARTH.pos), to = project(add(EARTH.pos, mul(unit(flat), r * .9)));
+            if (!from || !to) return;
+            ctx.beginPath(); ctx.moveTo(from[0], from[1]); ctx.lineTo(to[0], to[1]); ctx.strokeStyle = b.color; ctx.globalAlpha = .28; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+            disc(to[0], to[1], 3, b.color);
+        });
+    }
+
+    function drawSmall(marks) {
+        if (show.belts) {
+            var inner = ramp(view, .8, 4) * (1 - ramp(view, 60, 200)), outer = ramp(view, 15, 60) * (1 - ramp(view, 900, 4000));
+            if (inner > .02) drawShape('asteroids', [0, 0, 0], WHOLE, 1, inner * .7, 1);
+            if (outer > .02) drawShape('kuiper', [0, 0, 0], WHOLE, 1, outer * .7, 1);
+        }
+        if (!HALLEY.gone && view > .01 && view < 3000) {
+            if (show.orbits || target === HALLEY) drawPath(HALLEY.path, null, HALLEY.color, (target === HALLEY ? .6 : .25) * ramp(view, .5, 4) * (1 - ramp(view, 600, 3000)));
+            var p = project(HALLEY.pos), far = size(HALLEY.pos);
+            if (p) {
+                var tail = far < 4 && project(add(HALLEY.pos, mul(unit(HALLEY.pos), .5 * (4 - far) / 3.4))); // it points away from the Sun
+                if (tail) { var g = ctx.createLinearGradient(p[0], p[1], tail[0], tail[1]); g.addColorStop(0, 'rgba(191, 232, 255, .8)'); g.addColorStop(1, 'transparent'); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(tail[0], tail[1]); ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.stroke(); }
+                disc(p[0], p[1], 2.5, HALLEY.color);
+                if (view > 8 || target === HALLEY) marks.push([HALLEY, p, 3, 2.2]);
+            }
+        }
+        if (view > 1 && view < 20000) CRAFT.forEach(function (c) {
+            var p = !c.gone && project(c.pos);
+            if (!p) return;
+            ctx.fillStyle = c.color; ctx.fillRect(p[0] - 2, p[1] - 2, 4, 4);
+            if (view > 60 || target === c) marks.push([c, p, 3, 2.4]);
+        });
+    }
+
     function drawBodies(marks) {
         PLANETS.forEach(function (b) {
-            drawPath(b.path, null, b.color, 0.6 * ramp(view, b.orbit * 0.02, b.orbit * 0.15) * (1 - ramp(view, b.orbit * 60, b.orbit * 300)));
+            if (show.orbits) drawPath(b.path, null, b.color, 0.6 * ramp(view, b.orbit * 0.02, b.orbit * 0.15) * (1 - ramp(view, b.orbit * 60, b.orbit * 300)));
         });
         if (view < 0.3) {
             if (Math.abs(now - MOON.traced) > 3 * DAY) traceMoon(now);
-            drawPath(MOON.path, EARTH.pos, MOON.color, 0.6 * ramp(view, 5e-5, 4e-4) * (1 - ramp(view, 0.08, 0.3)));
+            if (show.orbits) drawPath(MOON.path, EARTH.pos, MOON.color, 0.6 * ramp(view, 5e-5, 4e-4) * (1 - ramp(view, 0.08, 0.3)));
         }
         BODIES.map(function (b) { return [b, project(b.pos)]; })
             .filter(function (item) { return item[1]; })
@@ -479,6 +569,8 @@
         var marks = [];
         drawGalaxies(marks);
         drawStars(marks);
+        drawSmall(marks);
+        drawRashi();
         drawBodies(marks);
         marks.sort(function (a, b) { return (b[0] === target) - (a[0] === target) || a[3] - b[3]; })
             .forEach(function (m) { label(m[0], m[1], m[2], m[0] === target); });
@@ -504,7 +596,7 @@
     function lightTime(au) {
         var minutes = au * 499.005 / 60;
         if (minutes < 1) return (minutes * 60).toFixed(1) + ' seconds';
-        return minutes < 90 ? Math.round(minutes) + ' minutes' : (minutes / 60).toFixed(1) + ' hours';
+        return minutes < 90 ? Math.round(minutes) + ' minutes' : minutes < 2880 ? (minutes / 60).toFixed(1) + ' hours' : round(minutes / 1440) + ' days';
     }
 
     function showInfo() {
@@ -521,7 +613,18 @@
                 facts.push(['From Earth', distance(far)], ['Light takes', lightTime(far)]);
             }
             if (o !== SUN) facts.push(['From the Sun', distance(size(o.pos))]);
-            facts.push(['Diameter', Math.round(o.radius * 2 / KM).toLocaleString('en-US') + ' km']);
+            if (o.radius) facts.push(['Diameter', Math.round(o.radius * 2 / KM).toLocaleString('en-US') + ' km']);
+            if (o.gone) facts = [['Not shown', 'its place is not known well enough at this date']];
+            if (o.kind === 'craft' && !o.gone) facts.push(['Speed', 'about ' + Math.round(o.speed / KM / 365.25 / 86400) + ' km every second']);
+            var more = FACTS[o.name];
+            if (more) {
+                facts.push(['A day there', more[2]]);
+                if (o.period) facts.push(['A year there', o.period < 1000 ? Math.round(o.period) + ' Earth days' : round(o.period / 365.25) + ' Earth years']);
+                facts.push(['Temperature', more[1]], ['60 kg feels like', round(60 * more[0]) + ' kg']);
+                if (more[3] !== undefined) facts.push(['Moons', String(more[3])]);
+                var birth = o.period && o !== EARTH && window.KundaliUI.readBirth('birth');
+                if (birth && !birth.problem) facts.push(['Your age there', round(Math.max(0, Date.now() - Date.UTC(birth.ad.year, birth.ad.month - 1, birth.ad.day)) / DAY / o.period) + ' years']);
+            }
         }
         $('uni-facts').replaceChildren.apply($('uni-facts'), facts.map(function (fact) {
             var row = el('div');
@@ -530,6 +633,7 @@
         }));
         $('uni-goto').value = o.name;
     }
+    var listeners = [];
 
     // Sidereal longitude seen from Earth, as in the kundali.
     function longitude(body, ts) {
@@ -580,6 +684,7 @@
         place(now);
         showPositions();
         wake();
+        if (!playing) listeners.forEach(function (f) { f(now); });
     }
 
     function setPlaying(on) {
@@ -587,6 +692,7 @@
         $('uni-play').textContent = on ? 'Pause' : 'Play';
         last = 0;
         wake();
+        if (!on) listeners.forEach(function (f) { f(now); });
     }
 
     function tick(time) {
@@ -627,7 +733,7 @@
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        scale = FOCAL * Math.min(width, height);
+        fit();
         cancelAnimationFrame(frame);
         tick(performance.now());
     }).observe(canvas);
@@ -715,7 +821,7 @@
         $('uni-stops').append(button);
     });
 
-    [['Solar system', BODIES], ['Stars', STARS.filter(function (s) { return s.name; })], ['Galaxies', GALAXIES]].forEach(function (group) {
+    [['Solar system', BODIES], ['Comet and spacecraft', [HALLEY].concat(CRAFT)], ['Stars', STARS.filter(function (s) { return s.name; })], ['Galaxies', GALAXIES]].forEach(function (group) {
         var list = el('optgroup');
         list.label = group[0];
         group[1].forEach(function (o) { list.append(new Option(o.name, o.name)); });
@@ -723,8 +829,21 @@
     });
     $('uni-goto').addEventListener('change', function () {
         var name = this.value;
-        var object = BODIES.concat(STARS, GALAXIES).find(function (o) { return o.name === name; });
+        var object = find(name);
         flyTo(object, comfortable(object));
+    });
+    function find(name) { return BODIES.concat([HALLEY], CRAFT, STARS, GALAXIES).find(function (o) { return o.name === name; }); }
+
+    [['orbits', 'Orbits'], ['belts', 'Asteroid belts'], ['rashi', 'Rashi ring'], ['names', 'Names']].forEach(function (x) {
+        var node = el('label'), box = el('input');
+        box.type = 'checkbox'; box.checked = show[x[0]]; box.id = 'uni-show-' + x[0];
+        box.addEventListener('change', function () {
+            show[x[0]] = box.checked;
+            if (x[0] === 'rashi' && box.checked && (view > 120 || view < .5)) flyTo(SUN, 6); // the ring needs the planets in view
+            wake();
+        });
+        node.append(box, ' ' + x[1]);
+        $('uni-show').append(node);
     });
 
     $('uni-play').addEventListener('click', function () { setPlaying(!playing); });
@@ -738,4 +857,10 @@
 
     traceMoon(now);
     setTime(now);
+
+    // Used by universe-sky.js.
+    window.Universe = {
+        stars: STARS, LY: LY, EDGE: EDGE, time: function () { return now; }, setTime: function (ts) { setPlaying(false); setTime(ts); }, onTime: function (f) { listeners.push(f); },
+        fly: function (name, distance) { var o = find(name); flyTo(o, distance || comfortable(o)); }, lift: function (px) { lift = Math.min(px, height * .7); fit(); wake(); }, rashiRing: function (on) { show.rashi = $('uni-show-rashi').checked = on; wake(); }, state: function () { return { target: target.name, view: view, show: show, halley: size(HALLEY.pos), voyager: size(CRAFT[0].pos) }; }
+    };
 })();

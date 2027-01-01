@@ -598,6 +598,37 @@ dialog h3 { margin-bottom: 1rem; overflow-wrap: anywhere; }
 .uni-table thead th { border-top: 0; color: var(--muted); font-weight: 500; }
 .uni-table .number { font-variant-numeric: tabular-nums; }
 .uni-note { margin: 1.5rem 0 0; }
+#tour { position: absolute; left: .75rem; right: .75rem; bottom: .75rem; max-width: 34rem; padding: .9rem 1.1rem; border-radius: .5rem; background: rgb(18 28 48 / .92); color: #fff; }
+#tour p { margin: .35rem 0 .75rem; color: #dbe3f1; line-height: 1.45; }
+.tour-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tour-buttons button { font: inherit; font-weight: 700; color: #fff; background: #33435f; border: 0; border-radius: .375rem; min-height: 2.5rem; padding: .25rem .9rem; cursor: pointer; }
+.tour-buttons button:hover { background: #465a7e; }
+.tour-buttons button:disabled { opacity: .45; cursor: default; }
+#tour-next { background: #f0c566; color: #17211e; }
+#tour-start { margin: 0; }
+#uni-show { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; }
+#uni-show input { min-height: 0; accent-color: var(--link); }
+.uni-sky { margin-top: 2.5rem; }
+.uni-sky > h3 { margin-bottom: .75rem; }
+.sky-controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-bottom: 1rem; }
+.sky-controls label { color: var(--muted); font-size: .9375rem; }
+.sky-controls select { display: block; }
+.sky-layout { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; }
+#sky-chart { display: block; width: 100%; }
+.sky-side { text-anchor: middle; font-size: 13px; font-weight: 700; fill: var(--muted); }
+.sky-name { font-size: 11px; }
+.sky-name.strong { font-size: 13px; font-weight: 700; }
+#sky-planets { margin: 0; }
+#sky-planets div { border-top: 1px solid var(--line); padding: .55rem 0; }
+#sky-planets dt { font-weight: 700; }
+#sky-planets dd { margin: 0; }
+.sky-dot { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .5rem; border: 1px solid #7f8f89; }
+#event-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: .75rem; }
+#event-list li { background: var(--tint); border-radius: .5rem; padding: 1rem 1.25rem; }
+#event-list li.seen { box-shadow: inset 4px 0 0 #d99a2b; }
+#event-list p { margin: .25rem 0; }
+#event-list .plain { margin-top: .4rem; background: #fff; }
+#event-list .plain:hover { background: var(--line); }
 
 /* Footer */
 footer { background: var(--pine); color: #e3ece8; padding: 4rem 0; }
@@ -855,6 +886,10 @@ a.generate { display: inline-block; text-decoration: none; }
   .tarot:has(#tarot-deck[hidden]) #tarot-spread li, .tarot:has(#tarot-deck[hidden]) #tarot-spread:is(.many, .single) li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
   .universe { padding: 1rem; }
   #uni-stage { height: 60vh; }
+  #tour { padding: .6rem .8rem; font-size: .9375rem; }
+  .touring .uni-zoom { display: none; }
+  .tour-buttons button { padding: .2rem .7rem; }
+  .sky-layout { grid-template-columns: minmax(0, 1fr); }
   .uni-details { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .mandala { grid-template-columns: 1fr; }
   .samagri-tiles { grid-template-columns: repeat(3, 1fr); }
