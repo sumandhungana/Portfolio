@@ -65,104 +65,7 @@
         else showResult($('bs-result'), 'No matching date', 'Enter a year from ' + C.FIRST_YEAR + ' to ' + C.LAST_YEAR + '.');
     }
 
-    // ---- Calendar ----
-
     var today = C.toBS(C.todayAD()) || { year: C.FIRST_YEAR, month: 1, day: 1 };
-    var selected = today;
-
-    function holidaysIn(year, month) {
-        return ((window.NEPALI_HOLIDAYS || {})[year] || []).map(function (h) {
-            var end = h[4] || [h[0], h[1]];
-            return { name: h[2], scope: h[3], start: h[0] * 100 + h[1], end: end[0] * 100 + end[1], month: h[0], day: h[1], endMonth: end[0], endDay: end[1] };
-        }).filter(function (h) { return h.month <= month && h.endMonth >= month; });
-    }
-
-    function holidaysOn(bs) {
-        var key = bs.month * 100 + bs.day;
-        return holidaysIn(bs.year, bs.month).filter(function (h) { return h.start <= key && key <= h.end; });
-    }
-
-    function holidayText(h) { return h.name + (h.scope ? ' (' + h.scope + ')' : ''); }
-
-    function dayButton(bs) {
-        var ad = C.toAD(bs), tithi = C.panchanga(ad).tithi, holidays = holidaysOn(bs);
-        var button = el('button', 'day');
-        button.type = 'button';
-        button.dataset.day = bs.day;
-        if (ad.weekday === 6 || holidays.some(function (h) { return !h.scope; })) button.classList.add('off');
-        if (holidays.length) button.classList.add('holiday');
-        if (bs.year === today.year && bs.month === today.month && bs.day === today.day) button.setAttribute('aria-current', 'date');
-        button.setAttribute('aria-pressed', String(bs.day === selected.day));
-        button.setAttribute('aria-label', [formatBS(bs), formatAD(ad), tithi.name].concat(holidays.map(holidayText)).join(', '));
-        button.append(el('span', 'ad', ad.day), el('span', 'bs', C.digits(bs.day), 'ne'), el('span', 'tithi', tithi.nameNe, 'ne'));
-        return button;
-    }
-
-    function renderMonth() {
-        var year = selected.year, month = selected.month, length = C.daysInMonth(year, month);
-        var first = C.toAD({ year: year, month: month, day: 1 }), last = C.toAD({ year: year, month: month, day: length });
-
-        $('month-title').replaceChildren(C.MONTHS[month - 1] + ' ' + year + ' ', el('span', '', C.MONTHS_NE[month - 1] + ' ' + C.digits(year), 'ne'));
-        $('month-ad').textContent = AD_MONTHS[first.month - 1] + (first.year !== last.year ? ' ' + first.year : '') + ' to ' + AD_MONTHS[last.month - 1] + ' ' + last.year + projected(selected);
-        $('cal-year').value = year;
-        $('cal-month').value = month;
-        $('prev').disabled = year === C.FIRST_YEAR && month === 1;
-        $('next').disabled = year === C.LAST_YEAR && month === 12;
-
-        var body = $('days'), row;
-        body.replaceChildren();
-        for (var cell = 0; cell < first.weekday + length || cell % 7; cell++) {
-            if (cell % 7 === 0) body.append(row = el('tr'));
-            var td = el('td'), day = cell - first.weekday + 1;
-            if (day >= 1 && day <= length) td.append(dayButton({ year: year, month: month, day: day }));
-            row.append(td);
-        }
-
-        var list = $('holidays'), holidays = holidaysIn(year, month);
-        list.replaceChildren();
-        holidays.forEach(function (h) {
-            var when = h.start === h.end ? String(h.day) :
-                h.day + (h.month !== h.endMonth ? ' ' + C.MONTHS[h.month - 1] : '') + ' to ' + h.endDay + (h.month !== h.endMonth ? ' ' + C.MONTHS[h.endMonth - 1] : '');
-            var item = el('li');
-            item.append(el('b', '', when), ' ' + holidayText(h));
-            list.append(item);
-        });
-        if (!holidays.length) {
-            list.append(el('li', '', (window.NEPALI_HOLIDAYS || {})[year] ? 'No dated public holidays.' : 'Holidays are listed for 2083 only.'));
-        }
-        renderDetail();
-    }
-
-    function renderDetail() {
-        var ad = C.toAD(selected), p = C.panchanga(ad), box = $('day-detail'), facts = el('dl');
-        function until(part) { return 'until ' + formatTime(part.end, ad) + ' (' + formatGhadi(part.end - p.sunrise) + ')'; }
-        box.replaceChildren(el('p', 'detail-ne', formatBSNe(selected) + ', ' + C.WEEKDAYS_NE[ad.weekday], 'ne'), el('p', 'detail-ad', formatAD(ad)));
-        holidaysOn(selected).forEach(function (h) { box.append(el('p', 'detail-holiday', holidayText(h))); });
-        [
-            ['Tithi', p.tithi.paksha + ' ' + p.tithi.name, until(p.tithi)],
-            ['Nakshatra', p.nakshatra.name, until(p.nakshatra)],
-            ['Yoga', p.yoga.name, until(p.yoga)],
-            ['Karana', p.karana.name, until(p.karana)],
-            ['Sunrise', formatTime(p.sunrise, ad)],
-            ['Sunset', formatTime(p.sunset, ad)]
-        ].forEach(function (fact) {
-            var row = el('div'), value = el('dd', '', fact[1]);
-            if (fact[2]) value.append(el('small', '', fact[2]));
-            row.append(el('dt', '', fact[0]), value);
-            facts.append(row);
-        });
-        box.append(facts);
-    }
-
-    function showMonth(year, month) {
-        selected = { year: year, month: month, day: year === today.year && month === today.month ? today.day : 1 };
-        renderMonth();
-    }
-
-    function step(by) {
-        var index = selected.year * 12 + selected.month - 1 + by;
-        showMonth(Math.floor(index / 12), index % 12 + 1);
-    }
 
     // ---- Astrology wheel ----
 
@@ -205,30 +108,18 @@
     // Shared with kundali-view.js.
     window.PatroUI = {
         el: el, svg: svg, fillSelect: fillSelect, readDate: readDate, showResult: showResult,
-        formatAD: formatAD, formatBS: formatBS, formatGhadi: formatGhadi, AD_MONTHS: AD_MONTHS,
+        formatAD: formatAD, formatBS: formatBS, formatGhadi: formatGhadi, AD_MONTHS: AD_MONTHS, formatBSNe: formatBSNe, formatTime: formatTime, projected: projected, weekday: weekday,
         point: point, segment: segment, moonPhase: moonPhase // the wheel of sky-now.js
     };
 
     var monthLabels = C.MONTHS.map(function (name, i) { return name + ' ' + C.MONTHS_NE[i]; });
-    var years = [];
-    for (var y = C.FIRST_YEAR; y <= C.LAST_YEAR; y++) years.push(y);
 
     fillSelect($('ad-month'), AD_MONTHS, 1);
     fillSelect($('bs-month'), monthLabels, 1);
-    fillSelect($('cal-month'), monthLabels, 1);
-    fillSelect($('cal-year'), years, C.FIRST_YEAR);
-    C.WEEKDAYS_NE.forEach(function (name, i) {
-        var th = el('th', i === 6 ? 'off' : '');
-        th.scope = 'col';
-        th.append(el('span', '', name.replace('बार', ''), 'ne'), el('small', '', C.WEEKDAYS[i].slice(0, 3)));
-        $('weekdays').append(th);
-    });
-
     writeDate('ad', C.todayAD());
     writeDate('bs', today);
     convertAD();
     convertBS();
-    renderMonth();
 
     // One tool at a time, chosen by the address (#calendar, #converter, ...).
     function showTool() {
@@ -259,18 +150,5 @@
         $(pair[0] + '-form').addEventListener('input', pair[1]);
         $(pair[0] + '-form').addEventListener('submit', function (event) { event.preventDefault(); });
     });
-    $('prev').addEventListener('click', function () { step(-1); });
-    $('next').addEventListener('click', function () { step(1); });
-    $('go-today').addEventListener('click', function () { showMonth(today.year, today.month); });
-    ['cal-year', 'cal-month'].forEach(function (id) {
-        $(id).addEventListener('change', function () { showMonth(Number($('cal-year').value), Number($('cal-month').value)); });
-    });
-    $('days').addEventListener('click', function (event) {
-        var button = event.target.closest('button');
-        if (!button) return;
-        $('days').querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
-        button.setAttribute('aria-pressed', 'true');
-        selected = { year: selected.year, month: selected.month, day: Number(button.dataset.day) };
-        renderDetail();
-    });
+
 })();

@@ -249,6 +249,7 @@
         [{ name: 'Daily puja', ne: 'नित्य पूजा', show: daily, art: Art.items[0].draw }, { name: 'Graha puja', ne: 'नवग्रह', show: grahas, art: Art.surya }].concat(CEREMONIES).forEach(function (c, i) {
             var tile = el('button'), picture = c.key ? Art.ceremony(c.key) : c.art();
             tile.type = 'button';
+            tile.dataset.key = c.key || '';
             picture.setAttribute('aria-hidden', 'true');
             tile.append(picture, el('span', '', c.ne, 'ne'), el('small', '', c.name));
             tile.addEventListener('click', function () { choose(tile, c); });

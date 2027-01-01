@@ -385,7 +385,7 @@
         panel(); render();
         box.querySelector('h3').focus({ preventScroll: true });
         var top = $('palm-step').getBoundingClientRect().top;
-        if (top < 60 || top > innerHeight * .6) $('palm').querySelector('.palm').scrollIntoView({ block: 'start' });
+        if (top < 60 || top > innerHeight * .6) $('palm').querySelector('.palm > h2').scrollIntoView({ block: 'start' });
     }
 
     function addPhoto(file) {
@@ -577,7 +577,7 @@
         $('palm-form').hidden = true;
         node.hidden = false;
         node.focus({ preventScroll: true });
-        $('palm').querySelector('.palm').scrollIntoView({ block: 'start' });
+        $('palm').querySelector('.palm > h2').scrollIntoView({ block: 'start' });
     }
 
     // Birth details may have been added since the reading was made.

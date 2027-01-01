@@ -155,7 +155,10 @@
     var raw = { rudri: CEREMONIES.rudri[1] };
     ITEMS.forEach(function (item) { raw[item.name] = item.art; });
 
+    var raws = {};
+    Object.keys(CEREMONIES).forEach(function (key) { raws[key] = CEREMONIES[key][1]; });
     window.PujaArt = {
+        raws: raws,
         kit: { picture: picture, each: each, at: at, path: path, circle: circle, line: line, flower: flower, flame: flame(), lamp: lamp(), raw: raw },
         surya: function () { return picture('-42 -42 84 84', 'Surya', GRAHA[0].symbol); },
         ceremony: ceremony,  scene: scene, mandala: mandala, puja: function (i) { return GRAHA[i].puja; }, items: ITEMS

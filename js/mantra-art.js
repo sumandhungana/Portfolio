@@ -176,6 +176,9 @@
     };
 
     /** The drawing for a mantra, or null. It only decorates the text, so screen readers skip it. */
+    // Shapes shared with patro-art.js.
+    window.MantraKit = { fade: fade, spread: spread, rays: rays, halo: halo, sun: sun, moon: moon, pinkLotus: pinkLotus, lotus: lotus, om: om, word: word, crescent: crescent, seated: seated, trishul: trishul, damaru: damaru, linga: linga, flute: flute, feather: feather, book: book, veena: veena, coins: coins, pagoda: pagoda, tree: tree, ganesh: ganesh, person: person, diyo: diyo, cloud: cloud, planet: planet, item: item };
+
     // These share the drawing of a related mantra.
     var SHARED = { 'Water for the Sun': 'Gayatri mantra', 'Before sleep': 'Moon चन्द्र', 'Peace in all things': 'Peace for everyone', 'Ganesh Gayatri': 'Ganesh mantra', 'Saraswati vandana': 'Saraswati mantra', 'Hanuman mantra': 'Hanuman prayer', 'Shantakaram': 'Vishnu', 'Krishna and Govinda': 'Krishna', 'Dashain blessing for women': 'Durga mantra', 'Dashain blessing for men': 'Sarva mangala' };
 

@@ -81,8 +81,8 @@
     }
 
     /** The next day of a festival or a repeating day, from today: { name, ad, days }. key: a name, or a row like those in FESTIVAL. */
-    function next(key, today) {
-        for (var days = 0; days < 800; days++) {
+    function next(key, today, limit) {
+        for (var days = 0; days < (limit || 800); days++) {
             var ad = after(today, days), f = Array.isArray(key) ? key : FESTIVAL[key];
             if (key === 'monday') { if (new Date(Date.UTC(ad.year, ad.month - 1, ad.day)).getUTCDay() === 1) return { name: 'Monday', ad: ad, days: days }; continue; }
             var ts = moment(ad, f ? f[3] : 'sunrise'), i = C.tithiAt(ts).index;
@@ -95,5 +95,45 @@
         return null;
     }
 
-    return { guide: GUIDE, next: next, tithiOf: tithiOf, FESTIVAL: FESTIVAL };
+    // ---- Festivals for the calendar, in any year ----
+
+    // name, Nepali, picture in patro-art.js, rashi of the month, tithi, moment of the day, and 1 for the big ones
+    var YEARLY = [
+        ['Ram Navami', 'राम नवमी', 'ram', 11, 8, 'sunrise', 1], ['Mother’s Day, Mata Tirtha Aunsi', 'आमाको मुख हेर्ने दिन', 'mother', 11, 29, 'sunrise', 1], ['Akshaya Tritiya', 'अक्षय तृतीया', 'satyanarayan', 0, 2, 'sunrise'], ['Buddha Jayanti', 'बुद्ध जयन्ती', 'stupa', 0, 14, 'sunrise', 1], ['Guru Purnima', 'गुरु पूर्णिमा', 'guru', 2, 14, 'sunrise', 1],
+        ['Nag Panchami', 'नाग पञ्चमी', 'serpent', 3, 4, 'sunrise', 1], ['Janai Purnima and Raksha Bandhan', 'जनै पूर्णिमा', 'janai', 3, 14, 'sunrise', 1], ['Gai Jatra', 'गाईजात्रा', 'cow', 3, 15, 'sunrise', 1], ['Krishna Janmashtami', 'कृष्ण जन्माष्टमी', 'flute', 3, 22, 'midnight', 1], ['Father’s Day, Kushe Aunsi', 'बुबाको मुख हेर्ने दिन', 'father', 3, 29, 'sunrise', 1],
+        ['Haritalika Teej', 'हरितालिका तीज', 'teej', 4, 2, 'sunrise', 1], ['Ganesh Chaturthi', 'गणेश चतुर्थी', 'star', 4, 3, 'sunrise'], ['Rishi Panchami', 'ऋषि पञ्चमी', 'guru', 4, 4, 'sunrise'], ['Indra Jatra', 'इन्द्रजात्रा', 'mask', 4, 13, 'sunrise', 1], ['Sorha Shraddha begins', 'सोह्र श्राद्ध सुरु', 'shraddha', 4, 15, 'sunrise'], ['Jitiya', 'जितिया', 'hands', 4, 22, 'sunrise'],
+        ['Ghatasthapana', 'घटस्थापना', 'ghatasthapana', 5, 0, 'sunrise', 1], ['Fulpati', 'फूलपाती', 'flower', 5, 6, 'sunrise', 1], ['Maha Ashtami', 'महाअष्टमी', 'tika', 5, 7, 'sunrise', 1], ['Maha Navami', 'महानवमी', 'tika', 5, 8, 'sunrise', 1], ['Vijaya Dashami, Dashain tika', 'विजया दशमी', 'tika', 5, 9, 'afternoon', 1], ['Kojagrat Purnima', 'कोजाग्रत पूर्णिमा', 'moon', 5, 14, 'sunset'],
+        ['Kukur Tihar', 'कुकुर तिहार', 'laxmi', 5, 28, 'sunrise', 1], ['Laxmi Puja', 'लक्ष्मी पूजा', 'laxmi', 5, 29, 'sunset', 1], ['Bhai Tika', 'भाइटीका', 'bhaitika', 6, 1, 'sunrise', 1], ['Chhath', 'छठ', 'chhath', 6, 5, 'sunset', 1], ['Haribodhini Ekadashi', 'हरिबोधिनी एकादशी', 'vishnu', 6, 10, 'sunrise'], ['Bala Chaturdashi', 'बाला चतुर्दशी', 'rudri', 6, 28, 'sunrise'],
+        ['Bibaha Panchami', 'विवाह पञ्चमी', 'bibah', 7, 4, 'sunrise'], ['Yomari Punhi and Udhauli', 'योमरी पुन्हि', 'yomari', 7, 14, 'sunrise', 1], ['Swasthani begins', 'स्वस्थानी सुरु', 'saraswati', 8, 14, 'sunrise'], ['Sonam Lhosar', 'सोनाम ल्होसार', 'flags', 9, 0, 'sunrise', 1], ['Basanta Panchami, Saraswati Puja', 'वसन्त पञ्चमी', 'saraswati', 9, 4, 'sunrise', 1], ['Maha Shivaratri', 'महाशिवरात्रि', 'rudri', 9, 28, 'midnight', 1],
+        ['Gyalpo Lhosar', 'ग्याल्पो ल्होसार', 'flags', 10, 0, 'sunrise', 1], ['Fagu Purnima, Holi', 'फागु पूर्णिमा', 'holi', 10, 14, 'midnight', 1], ['Ghode Jatra', 'घोडेजात्रा', 'horse', 10, 29, 'sunset', 1]
+    ];
+    // By the Nepali date: name, Nepali, picture, month, day, first year, 1 for the big ones
+    var FIXED = [['Nepali New Year', 'नयाँ वर्ष', 'new-year', 1, 1, 0, 1], ['Republic Day', 'गणतन्त्र दिवस', 'flag', 2, 15, 2065, 1], ['Saune Sankranti', 'साउने सङ्क्रान्ति', 'sun', 4, 1, 0], ['Constitution Day', 'संविधान दिवस', 'flag', 6, 3, 2073, 1], ['Tamu Lhosar', 'तमु ल्होसार', 'flags', 9, 15, 0, 1], ['Prithvi Jayanti', 'पृथ्वी जयन्ती', 'flag', 9, 27, 0], ['Maghe Sankranti and Maghi', 'माघे सङ्क्रान्ति', 'laddu', 10, 1, 0, 1], ['Martyrs’ Day', 'शहीद दिवस', 'candle', 10, 16, 2012], ['Democracy Day', 'प्रजातन्त्र दिवस', 'flag', 11, 7, 2008]];
+
+    var kept = new Map();
+    function indexAt(ad, at) { var key = at + Date.UTC(ad.year, ad.month - 1, ad.day); if (!kept.has(key)) { if (kept.size > 6000) kept.clear(); kept.set(key, C.tithiAt(moment(ad, at)).index); } return kept.get(key); }
+
+    /** What is celebrated on a day, worked out from the tithi and the Nepali date: { name, ne, art, big }. */
+    function festivals(ad, bs) {
+        var out = [], month = {};
+        FIXED.forEach(function (f) { if (f[3] === bs.month && f[4] === bs.day && bs.year >= f[5]) out.push({ name: f[0], ne: f[1], art: f[2], big: !!f[6] }); });
+        if (ad.month === 12 && ad.day === 25) out.push({ name: 'Christmas', ne: 'क्रिसमस', art: 'tree', big: true });
+        YEARLY.forEach(function (f) {
+            var i = indexAt(ad, f[5]);
+            if (f[5] === 'afternoon') { // the last afternoon with the tithi, for the Dashain tika
+                var hit = i === f[4] ? indexAt(after(ad, 1), f[5]) !== f[4] : indexAt(ad, 'sunrise') === f[4] && indexAt(after(ad, -1), f[5]) !== f[4]; // or the sunrise, when it misses every afternoon
+                if (hit && lunarMonth(moment(ad, i === f[4] ? f[5] : 'sunrise')) === f[3]) out.push({ name: f[0], ne: f[1], art: f[2], big: !!f[6] });
+                return;
+            }
+            if (i !== f[4] && i !== (f[4] + 1) % 30) return;
+            var before = indexAt(after(ad, -1), f[5]);
+            if (!(i === f[4] && before !== f[4] || i !== f[4] && before === (f[4] + 29) % 30)) return;
+            var ts = moment(ad, f[5]); if (f[4] === 29 && i === 0) ts -= DAY;
+            if (month[ts] === undefined) month[ts] = lunarMonth(ts);
+            if (month[ts] === f[3]) out.push({ name: f[0], ne: f[1], art: f[2], big: !!f[6] });
+        });
+        return out;
+    }
+
+    return { festivals: festivals, guide: GUIDE, next: next, tithiOf: tithiOf, FESTIVAL: FESTIVAL };
 });

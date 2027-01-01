@@ -563,6 +563,21 @@
     $('person-cancel').addEventListener('click', function () { $('person-dialog').close(); });
     $('person-delete').addEventListener('click', deletePerson);
     $('person-up').addEventListener('click', moveUp);
+    /** Birthdays and shraddha in one Nepali month, by day: { 12: [{ text, art }] }. Used by the calendar. */
+    window.Bansawali = { month: function (first, bs, length) {
+        var out = {}, put = function (day, text, art) { (out[day] = out[day] || []).push({ text: text, art: art }); }, count = 0;
+        tree.people.forEach(function (p) {
+            if (!passed(p) && p.bornMonth === bs.month && p.bornDay && (!p.born || p.born < bs.year)) put(Math.min(p.bornDay, length), 'Birthday of ' + p.name + (p.born ? ', ' + (bs.year - p.born) : ''), 'cake');
+            if (!p.died || !p.diedMonth || !p.diedDay || p.died >= bs.year || count >= 80) return;
+            var ad = C.toAD({ year: p.died, month: p.diedMonth, day: p.diedDay });
+            if (!ad) return;
+            count++;
+            var t = window.PujaGuide.tithiOf(ad), next = window.PujaGuide.next(['', t.rashi, t.index, 'afternoon'], first, length);
+            if (next) put(next.days + 1, 'Shraddha of ' + p.name, 'shraddha');
+        });
+        return out;
+    } };
+
     // Another tab changed the tree: show that version instead of overwriting it later.
     window.addEventListener('storage', function (event) {
         if (event.key !== KEY && event.key !== null) return;

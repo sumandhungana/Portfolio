@@ -486,7 +486,9 @@
         };
         var held = $('shelf').contains(document.activeElement) ? Array.from($('shelf').children).indexOf(document.activeElement) : -1;
         $('shelf').replaceChildren.apply($('shelf'), [make('Today', 'आज', view === 'today', today)].concat(BOOKS.map(function (item) {
-            return make(item.name, item.ne, view === 'book' && item === book, function () { choose(item); chapter = 0; render(); });
+            var button = make(item.name, item.ne, view === 'book' && item === book, function () { choose(item); chapter = 0; render(); });
+            button.prepend(window.PatroArt.cover(item.id));
+            return button;
         }), make('Who and what', 'को र के', view === 'people', people), make('Saved', 'मनपर्ने', view === 'saved', savedPage)));
         if (held >= 0 && $('shelf').children[held]) $('shelf').children[held].focus({ preventScroll: true });
     }

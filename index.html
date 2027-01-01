@@ -54,8 +54,11 @@
                 <a href="#universe">Universe</a>
             </nav>
             <section class="panel" id="calendar" aria-label="Calendar">
+                <button type="button" id="next-festival" hidden></button>
                 <div class="calendar-layout">
+                    <div class="calendar-main">
                     <div class="calendar">
+                        <div id="month-scene"></div>
                         <div class="calendar-bar">
                             <div>
                                 <h3 id="month-title" aria-live="polite"></h3>
@@ -73,11 +76,21 @@
                             <thead><tr id="weekdays"></tr></thead>
                             <tbody id="days"></tbody>
                         </table>
+                        <p class="calendar-key meta"><span><i class="mark note"></i> your note</span> <span><i class="mark kin"></i> family date from the Bansawali</span> <button type="button" class="plain" id="month-print">Print month</button></p>
+                    </div>
+                <details id="year-festivals" class="calendar">
+                    <summary id="year-name">Festivals of the year</summary>
+                    <p><button type="button" class="plain" id="year-file">Add to my phone calendar</button> Downloads a file that Google, Apple and Outlook calendars can open.</p>
+                    <ul id="year-list"></ul>
+                </details>
                     </div>
                     <aside>
                         <div id="day-detail" aria-live="polite"></div>
-                        <h4>Holidays this month</h4>
+                        <label class="field" id="note-field"><span id="day-note-label"></span><textarea id="day-note" rows="2" maxlength="500"></textarea></label>
+                        <p id="note-status" class="meta" role="status"></p>
+                        <h4>This month <span lang="ne">यो महिना</span></h4>
                         <ul id="holidays"></ul>
+                        <p id="holiday-source" class="meta"></p>
                     </aside>
                 </div>
             </section>
@@ -651,6 +664,7 @@
     <script src="js/milan.js"></script>
     <script src="js/puja-art.js"></script>
     <script src="js/mantra-art.js"></script>
+    <script src="js/patro-art.js"></script>
     <script src="js/mantras.js"></script>
     <script src="js/puja-guide.js"></script>
     <script src="js/samagri.js"></script>
@@ -667,5 +681,7 @@
     <script src="js/universe-sky.js"></script>
     <script src="js/panchanga-now.js"></script>
     <script src="js/sky-now.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/scenes.js"></script>
 </body>
 </html>
