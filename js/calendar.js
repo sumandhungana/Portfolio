@@ -238,5 +238,5 @@
     $('month-print').addEventListener('click', function () { window.print(); });
     window.addEventListener('hashchange', function () { if (!$('calendar').hidden) renderMonth(); }); // the family tree may have changed
     renderMonth(); coming();
-    window.PatroCalendar = { show: showMonth, year: yearOf, events: eventsOn };
+    window.PatroCalendar = { moon: moonPicture, show: showMonth, year: yearOf, events: eventsOn };
 })();

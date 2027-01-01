@@ -135,7 +135,10 @@
     function scoreBox(points, outOf, words) {
         var box = el('div', 'milan-score'), text = el('div');
         text.append(el('h3', '', words[0]), el('p', '', words[1]));
-        box.append(el('strong', '', points + ' / ' + outOf), text);
+        // A ring that fills with the points
+        var ring = UI.svg('svg', { viewBox: '0 0 120 120', 'class': 'score-ring', role: 'img', 'aria-label': points + ' of ' + outOf + ' points' }), part = points / outOf;
+        ring.append(UI.svg('circle', { cx: 60, cy: 60, r: 50, 'class': 'ring-back' }), UI.svg('circle', { cx: 60, cy: 60, r: 50, pathLength: 1, 'class': 'ring-full ' + (/^(Good|Excellent)/.test(words[0]) ? 'high' : /^(Fair|Acceptable)/.test(words[0]) ? 'fair' : 'low'), 'stroke-dasharray': part + ' 1' }), UI.svg('text', { x: 60, y: 58, 'class': 'ring-points' }, String(points)), UI.svg('text', { x: 60, y: 82, 'class': 'ring-of' }, 'of ' + outOf));
+        box.append(ring, text);
         return box;
     }
 
@@ -290,7 +293,7 @@
             input.type = 'radio';
             input.name = id;
             input.value = i;
-            choice.append(input, window.RashiIcon(i), el('span', '', C.RASHI_NE[i], 'ne'), el('small', '', name));
+            choice.append(input, window.PatroArt.rashi(i), el('span', '', C.RASHI_NE[i], 'ne'), el('small', '', name));
             $(id).append(choice);
         });
         $(id).addEventListener('change', matchRashi);

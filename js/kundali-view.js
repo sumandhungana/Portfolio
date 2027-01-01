@@ -77,11 +77,17 @@
 
     function showRashi() {
         var output = $('birth-result'), birth = readBirth('birth'), known = birth.minutes !== null;
-        if (birth.problem) return UI.showResult(output, birth.problem[0], birth.problem[1]);
+        if (birth.problem) {
+            UI.showResult(output, birth.problem[0], birth.problem[1]);
+            var all = el('div', 'rashi-waiting');
+            C.RASHI.forEach(function (name, i) { var one = el('span'); one.append(window.PatroArt.rashi(i), el('small', '', C.RASHI_NE[i], 'ne')); all.append(one); });
+            output.append(all);
+            return;
+        }
 
         var chart = C.birthChart(birth.ad, birth.minutes, birth.place ? birth.place.offset : undefined);
         var icons = el('div', 'rashi-icons');
-        chart.rashis.forEach(function (i) { icons.append(window.RashiIcon(i, 'medal')); });
+        chart.rashis.forEach(function (i) { icons.append(window.PatroArt.rashi(i)); });
         output.replaceChildren(
             icons,
             el('strong', 'ne', chart.rashis.map(function (i) { return C.RASHI_NE[i]; }).join(' वा ') + ' राशि', 'ne'),
@@ -104,7 +110,7 @@
             var node = el('div'), text = el('div');
             text.append(el('small', '', card[0]), el('strong', '', rashi(card[1])));
             if (card[2]) text.append(el('small', '', card[2]));
-            node.append(window.RashiIcon(card[1], 'medal'), text);
+            node.append(window.PatroArt.rashi(card[1]), text);
             box.append(node);
         });
         return box;

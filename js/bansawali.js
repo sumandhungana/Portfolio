@@ -129,7 +129,9 @@
             button('Add child', person.name, function () { openForm({ parent: person }); }),
             button('Edit', person.name, function () { openForm({ person: person }); }));
         row.dataset.id = person.id;
-        row.append(badge, who, actions);
+        var portrait = window.PatroArt.small(person.sex === 'f' ? 'woman' : person.sex === 'm' ? 'man' : 'anyone');
+        portrait.setAttribute('class', 'portrait' + (passed(person) ? ' passed' : ''));
+        row.append(badge, portrait, who, actions);
         item.append(row);
         var children = byParent.get(person.id) || [];
         if (children.length) {

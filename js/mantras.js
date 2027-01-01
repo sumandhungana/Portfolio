@@ -303,12 +303,16 @@
     }
     function choose(next) { view = next; $('mantra-search').value = ''; $('mantra-need').value = ''; refresh(); }
 
+    var ICONS = { today: 'sun', saved: 'star', Daily: 'laxmi', 'Peace and healing': 'vishnu', 'New beginnings': 'new-year', Learning: 'saraswati', Prosperity: 'money', Protection: 'ram', Devotion: 'flute', 'Lord Shiva': 'rudri', Festivals: 'tika', 'Nine planets': 'tab-universe' };
+
     function tabs() {
         var make = function (key, name, ne) {
             var button = el('button', 'plain', name + ' ');
             button.type = 'button'; button.dataset.view = key;
             button.setAttribute('aria-pressed', String(String(key) === String(view)));
             button.append(el('span', '', ne, 'ne'));
+            var icon = window.PatroArt.small(ICONS[key] || ICONS[name]);
+            if (icon) button.prepend(icon);
             button.addEventListener('click', function () { choose(key); });
             return button;
         };

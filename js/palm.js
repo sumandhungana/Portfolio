@@ -298,6 +298,27 @@
 
     var box = $('palm-questions');
 
+    /** A small drawing of an answer, or null. */
+    function sketch(name, id) {
+        var parts = name.split('-'), line = parts[0], g = svg('svg', { 'class': 'palm-sketch', viewBox: '0 0 300 400', 'aria-hidden': 'true' }), low = '60 160 180 225';
+        if (LINES[line]) {
+            if (id === 'none') return null;
+            var h = JSON.parse(JSON.stringify(Object.assign({}, hand(), { photo: null })));
+            h.pick[line][parts[1]] = id;
+            if (parts[1] !== 'quality') { h.points[line] = null; if (line === 'head') { h.points.life = [PRESET.life.start.usual, PRESET.life.curve.medium, PRESET.life.last]; } place(h, line); } else if (!h.points[line]) return null;
+            g.append(drawHand());
+            (line === 'head' && parts[1] === 'start' ? ['life', 'head'] : [line]).forEach(function (l) { var d = curve(h.points[l].map(drawn)); g.append(svg('path', { 'class': 'palm-line-edge on', d: d }), svg('path', { 'class': 'palm-line on ' + l + ' ' + h.pick[l].quality, d: d })); });
+        } else if (name === 'side') {
+            var was = side; side = id; g.append(drawHand()); side = was; low = '20 50 260 350';
+        } else if (name === 'mount') {
+            g.append(drawHand()); var at = drawn(mount(id)[2]); g.append(svg('circle', { cx: at[0], cy: at[1], r: 24, 'class': 'sketch-mount' }));
+        } else if (name === 'bond') {
+            g.append(drawHand()); [[.02, .15], [.02, .2]].slice(0, id === 'one' ? 1 : id === 'several' ? 2 : 0).forEach(function (p) { var a = drawn([1 - p[0], p[1]]), b = drawn([.78, p[1] - .01]); g.append(svg('path', { 'class': 'palm-line on heart', d: 'M' + a.join(' ') + 'L' + b.join(' ') })); });
+        } else return null;
+        g.setAttribute('viewBox', low);
+        return g;
+    }
+
     function choices(name, title, options, value, change) {
         var set = el('fieldset', 'palm-choices');
         set.append(el('legend', '', title));
@@ -305,7 +326,10 @@
             var label = el('label'), input = el('input');
             input.type = 'radio'; input.name = 'palm-' + name; input.value = o[0]; input.checked = o[0] === value;
             input.addEventListener('change', function () { hand().done = false; change(o[0]); });
-            label.append(input, ' ', el('span', '', o[1]));
+            var drawing = sketch(name, o[0]);
+            if (drawing) set.classList.add('drawn');
+            label.append(input, ' '); if (drawing) label.append(drawing);
+            label.append(el('span', '', o[1]));
             set.append(label);
         });
         return set;

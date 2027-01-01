@@ -20,8 +20,6 @@
         ['Australia, New Zealand, Africa', [['Australia, Sydney', 'Australia/Sydney'], ['Australia, Brisbane', 'Australia/Brisbane'], ['Australia, Adelaide', 'Australia/Adelaide'], ['Australia, Perth', 'Australia/Perth'],
             ['New Zealand, Auckland', 'Pacific/Auckland'], ['South Africa, Johannesburg', 'Africa/Johannesburg']]]
     ];
-    // Shown under the result, so one conversion answers for the usual places.
-    var ALSO = [['Nepal', NEPAL], ['UTC', 'UTC'], ['Qatar', 'Asia/Qatar'], ['UAE', 'Asia/Dubai'], ['Malaysia', 'Asia/Kuala_Lumpur'], ['Japan', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney'], ['London', 'Europe/London'], ['New York', 'America/New_York'], ['Los Angeles', 'America/Los_Angeles']];
 
     function fillZones(select, value) {
         ZONES.forEach(function (group) {
@@ -121,7 +119,6 @@
 
     function convertZone() {
         var clock = readClock('zone-time'), from = $('zone-from').value, to = $('zone-to').value;
-        $('zone-also').hidden = isNaN(clock);
         if (isNaN(clock)) return UI.showResult($('zone-result'), 'Enter a date and time', 'The converted time appears here.');
         var at = moment(clock, from), there = wall(at.ts, to), here = wall(at.ts, from), gap = (there - here) / 60000;
         var hours = Math.floor(Math.abs(gap) / 60), minutes = Math.abs(gap) % 60;
@@ -132,10 +129,6 @@
             el('span', '', [bsDate(there), utcOffset(offset(at.ts, to))].filter(Boolean).join(', ')),
             el('span', '', apart ? name + ' is ' + apart + (gap > 0 ? ' ahead.' : ' behind.') : 'Both places have the same time.'));
         if (at.note) $('zone-result').append(el('span', '', at.note));
-        rows($('zone-list'), ALSO.filter(function (zone) { return zone[1] !== to && zone[1] !== from; }).map(function (zone) {
-            var date = wall(at.ts, zone[1]);
-            return [zone[0], time(date) + ', ' + C.WEEKDAYS[date.getUTCDay()].slice(0, 3) + ' ' + date.getUTCDate() + ' ' + UI.AD_MONTHS[date.getUTCMonth()].slice(0, 3)];
-        }));
     }
 
     // ---- Unix timestamp ----
@@ -223,6 +216,9 @@
         fillMonths();
         ['start', 'end'].forEach(function (who, i) { $(who + '-month').value = values[i]; });
     }
+
+    // Used by converter-plus.js.
+    window.TimeTools = { wall: wall, moment: moment, time: time, readClock: readClock, writeClock: writeClock, plural: plural, relative: relative, copyButton: copyButton, parts: parts };
 
     // ---- Start ----
 

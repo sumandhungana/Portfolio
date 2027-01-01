@@ -103,7 +103,9 @@
                     <button type="button" class="plain" data-view="view-span" aria-pressed="false">Age and days</button>
                 </div>
                 <div class="converter" id="view-date">
-                    <h2>Date converter</h2>
+                    <h2>Date converter <span lang="ne">मिति परिवर्तन</span></h2>
+                    <label class="field typed">Type any date <input id="date-typed" type="text" autocomplete="off" placeholder="17 Poush 2083, २०८३/९/१७ or 1 Jan 2027"></label>
+                    <div id="typed-result" role="status"></div>
                     <div class="converter-grid">
                         <form id="ad-form" novalidate>
                             <fieldset>
@@ -128,6 +130,20 @@
                             <output id="bs-result" for="bs-year bs-month bs-day"></output>
                         </form>
                     </div>
+                    <div id="day-card" hidden></div>
+                    <details class="many">
+                        <summary>Convert a whole list</summary>
+                        <label class="field">One date on each line, in Nepali or English <textarea id="many-dates" rows="5" placeholder="2055-01-01&#10;14 April 1998&#10;१७ पुस २०८३"></textarea></label>
+                        <fieldset class="calendar-choice"><legend>When a year such as 2030 could be either</legend>
+                            <label><input type="radio" name="many-first" value="bs" checked> read it as Nepali (BS)</label>
+                            <label><input type="radio" name="many-first" value="ad"> read it as English (AD)</label>
+                        </fieldset>
+                        <div id="many-result" hidden>
+                            <p id="many-count" role="status"></p>
+                            <div class="form-buttons"><button type="button" class="plain" id="many-copy">Copy for Excel</button><button type="button" class="plain" id="many-save">Download CSV</button></div>
+                            <div class="uni-table"><table id="many-table"><thead><tr><th scope="col">Written</th><th scope="col">BS</th><th scope="col">AD</th><th scope="col">Day</th></tr></thead><tbody></tbody></table></div>
+                        </div>
+                    </details>
                 </div>
 
                 <div class="converter" id="view-zone" hidden>
@@ -144,16 +160,21 @@
                         </div>
                         <div>
                             <output id="zone-result" for="zone-time zone-from zone-to"></output>
-                            <details id="zone-also">
-                                <summary>Same moment in other places</summary>
-                                <dl class="result-list" id="zone-list"></dl>
-                            </details>
                         </div>
                     </form>
+                    <div id="world-part">
+                        <h3>The same moment around the world</h3>
+                        <div id="world"></div>
+                        <h3>When to call <span lang="ne">फोन गर्ने समय</span></h3>
+                        <p id="call-text"></p>
+                        <div id="call-strip" aria-hidden="true"></div>
+                        <p class="call-key meta" aria-hidden="true"><span class="sleep">asleep</span> <span class="awake">awake</span> <span class="work">working hours</span> <span class="ok">good for both</span></p>
+                    </div>
                 </div>
 
                 <div class="converter" id="view-unix" hidden>
                     <h2>Unix timestamp converter</h2>
+                    <p class="live-stamp"><strong id="unix-live"></strong> seconds since 1970, right now</p>
                     <div class="converter-grid">
                         <form id="stamp-form" novalidate>
                             <h3>Timestamp to date</h3>
@@ -173,10 +194,12 @@
                             <dl class="result-list" id="stamp-list"></dl>
                         </form>
                     </div>
+                    <h3>Moments in Unix time</h3>
+                    <div id="unix-marks" class="art-tiles"></div>
                 </div>
 
                 <div class="converter" id="view-span" hidden>
-                    <h2>Age and days between dates</h2>
+                    <h2>Age and days between dates <span lang="ne">उमेर</span></h2>
                     <form class="converter-grid" id="span-form" novalidate>
                         <div>
                             <fieldset class="calendar-choice">
@@ -208,6 +231,13 @@
                             <dl class="result-list" id="span-list"></dl>
                         </div>
                     </form>
+                    <div id="life" hidden>
+                        <h3>The stages of life <span lang="ne">जीवनका चरण</span></h3>
+                        <ol id="life-stages"></ol>
+                        <div id="life-tiles" class="art-tiles"></div>
+                        <h3>Steps along the way in Nepal</h3>
+                        <div id="life-steps" class="art-tiles"></div>
+                    </div>
                 </div>
             </section>
 
@@ -256,8 +286,8 @@
                         <h2>Kundali milan <span lang="ne">कुण्डली मिलान</span></h2>
                         <p>Enter both births to compare them by the 36 guna, Mangal dosha, the house of marriage and the years ahead. Nothing you enter leaves your browser.</p>
                         <div class="milan-people">
-                            <div id="milan-bride" role="group" aria-labelledby="bride-title"><h3 id="bride-title">Bride <span lang="ne">वधू</span></h3></div>
-                            <div id="milan-groom" role="group" aria-labelledby="groom-title"><h3 id="groom-title">Groom <span lang="ne">वर</span></h3></div>
+                            <div id="milan-bride" class="person-side bride-side" role="group" aria-labelledby="bride-title"><h3 id="bride-title">Bride <span lang="ne">वधू</span></h3></div>
+                            <div id="milan-groom" class="person-side groom-side" role="group" aria-labelledby="groom-title"><h3 id="groom-title">Groom <span lang="ne">वर</span></h3></div>
                         </div>
                         <button class="generate" type="submit">Match kundali</button>
                         <p class="form-error" id="milan-error" role="alert"></p>
@@ -269,8 +299,8 @@
                         <h2>Rashi milan <span lang="ne">राशि मिलान</span></h2>
                         <p>A quick match when you know only the rashi of each person. Choose one for each.</p>
                         <div class="milan-people">
-                            <fieldset><legend>Bride <span lang="ne">वधू</span></legend><div class="rashi-picker" id="rashi-bride"></div></fieldset>
-                            <fieldset><legend>Groom <span lang="ne">वर</span></legend><div class="rashi-picker" id="rashi-groom"></div></fieldset>
+                            <fieldset class="person-side bride-side"><legend>Bride <span lang="ne">वधू</span></legend><div class="rashi-picker" id="rashi-bride"></div></fieldset>
+                            <fieldset class="person-side groom-side"><legend>Groom <span lang="ne">वर</span></legend><div class="rashi-picker" id="rashi-groom"></div></fieldset>
                         </div>
                     </div>
                     <div class="kundali" id="rashi-milan-result" aria-live="polite" hidden></div>
@@ -479,11 +509,11 @@
                         <label class="field">Your question (optional) <input id="tarot-question" type="text" autocomplete="off" maxlength="120" placeholder="Should I change my job?"></label>
                         <fieldset class="choices tarot-layouts">
                             <legend>Layout</legend>
-                            <label><input type="radio" name="tarot-spread" value="one"> <span>One card<small>A quick message for today.</small></span></label>
-                            <label><input type="radio" name="tarot-spread" value="three" checked> <span>Three cards<small>Past, present and future.</small></span></label>
-                            <label><input type="radio" name="tarot-spread" value="love"> <span>Relationship<small>Five cards for you, the other person and the bond.</small></span></label>
-                            <label><input type="radio" name="tarot-spread" value="choice"> <span>Two paths<small>Five cards to compare two options.</small></span></label>
-                            <label><input type="radio" name="tarot-spread" value="celtic"> <span>Celtic Cross<small>Ten cards for a full reading.</small></span></label>
+                            <label data-spread="one"><input type="radio" name="tarot-spread" value="one"> <span>One card<small>A quick message for today.</small></span></label>
+                            <label data-spread="three"><input type="radio" name="tarot-spread" value="three" checked> <span>Three cards<small>Past, present and future.</small></span></label>
+                            <label data-spread="love"><input type="radio" name="tarot-spread" value="love"> <span>Relationship<small>Five cards for you, the other person and the bond.</small></span></label>
+                            <label data-spread="choice"><input type="radio" name="tarot-spread" value="choice"> <span>Two paths<small>Five cards to compare two options.</small></span></label>
+                            <label data-spread="celtic"><input type="radio" name="tarot-spread" value="celtic"> <span>Celtic Cross<small>Ten cards for a full reading.</small></span></label>
                         </fieldset>
                         <fieldset class="calendar-choice" id="tarot-topics">
                             <legend>It is about</legend>
@@ -657,14 +687,14 @@
     <script src="js/kundali-reading.js"></script>
     <script src="js/kundali-deep.js"></script>
     <script src="js/rashi-icons.js"></script>
+    <script src="js/puja-art.js"></script>
+    <script src="js/mantra-art.js"></script>
+    <script src="js/patro-art.js"></script>
     <script src="js/patro.js"></script>
     <script src="js/time-converter.js"></script>
     <script src="js/kundali-view.js"></script>
     <script src="js/milan-deep.js"></script>
     <script src="js/milan.js"></script>
-    <script src="js/puja-art.js"></script>
-    <script src="js/mantra-art.js"></script>
-    <script src="js/patro-art.js"></script>
     <script src="js/mantras.js"></script>
     <script src="js/puja-guide.js"></script>
     <script src="js/samagri.js"></script>
@@ -682,6 +712,9 @@
     <script src="js/panchanga-now.js"></script>
     <script src="js/sky-now.js"></script>
     <script src="js/calendar.js"></script>
+    <script src="js/date-reader.js"></script>
+    <script src="js/converter-plus.js"></script>
     <script src="js/scenes.js"></script>
+    <script src="js/forms.js"></script>
 </body>
 </html>
