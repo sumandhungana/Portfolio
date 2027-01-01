@@ -198,32 +198,6 @@
         });
     }
 
-    function body(degrees, className, label) {
-        var at = point(degrees, 106).split(' ');
-        var group = svg('g', { 'class': className });
-        group.append(svg('circle', { cx: at[0], cy: at[1], r: 15 }), svg('text', { x: at[0], y: at[1], lang: 'ne' }, label));
-        return group;
-    }
-
-    function renderSky() {
-        var s = C.sky(Date.now()), wheel = $('sky-wheel'), i, at;
-        wheel.replaceChildren();
-        for (i = 0; i < 27; i++) wheel.append(segment(i * 360 / 27, (i + 1) * 360 / 27, 182, 196, i === s.nakshatra ? 'slice on' : 'slice'));
-        for (i = 0; i < 12; i++) {
-            at = point(i * 30 + 15, 154).split(' ');
-            var icon = window.RashiIcon(i, i === s.moonRashi ? 'on' : '');
-            [['x', at[0] - 9], ['y', at[1] - 19], ['width', 18], ['height', 18]].forEach(function (a) { icon.setAttribute(a[0], a[1]); });
-            wheel.append(segment(i * 30, i * 30 + 30, 128, 180, i === s.moonRashi ? 'slice on' : 'slice'),
-                svg('text', { 'class': i === s.moonRashi ? 'rashi on' : 'rashi', x: at[0], y: Number(at[1]) + 10, lang: 'ne' }, C.RASHI_NE[i]), icon);
-        }
-        wheel.append(svg('circle', { 'class': 'moon-dark', cx: 200, cy: 200, r: 56 }), moonPhase(s.elongation, 56),
-            body(s.sun, 'sun', 'सू'), body(s.moon, 'moon', 'चं'));
-
-        $('sky-ne').textContent = s.tithi.pakshaNe + ' ' + s.tithi.nameNe + ', ' + C.NAKSHATRA_NE[s.nakshatra] + ' नक्षत्र';
-        $('sky-text').textContent = 'The sky now: Moon in ' + C.RASHI[s.moonRashi] + ' rashi, ' + C.NAKSHATRA[s.nakshatra] + ' nakshatra. Sun in ' + C.RASHI[s.sunRashi] + ' rashi.';
-        $('sky').hidden = false;
-    }
-
     // ---- Start ----
 
     var end = C.toAD({ year: C.LAST_YEAR, month: 12, day: C.daysInMonth(C.LAST_YEAR, 12) });
@@ -231,7 +205,8 @@
     // Shared with kundali-view.js.
     window.PatroUI = {
         el: el, svg: svg, fillSelect: fillSelect, readDate: readDate, showResult: showResult,
-        formatAD: formatAD, formatBS: formatBS, formatGhadi: formatGhadi, AD_MONTHS: AD_MONTHS
+        formatAD: formatAD, formatBS: formatBS, formatGhadi: formatGhadi, AD_MONTHS: AD_MONTHS,
+        point: point, segment: segment, moonPhase: moonPhase // the wheel of sky-now.js
     };
 
     var monthLabels = C.MONTHS.map(function (name, i) { return name + ' ' + C.MONTHS_NE[i]; });
@@ -254,8 +229,6 @@
     convertAD();
     convertBS();
     renderMonth();
-    renderSky();
-    setInterval(renderSky, 60000);
 
     // One tool at a time, chosen by the address (#calendar, #converter, ...).
     function showTool() {

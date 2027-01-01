@@ -514,13 +514,51 @@
             </section>
 
             <section class="panel" id="sky-now" aria-label="Sky now">
-                <figure class="sky" id="sky" hidden>
-                    <svg id="sky-wheel" viewBox="0 0 400 400" role="img" aria-labelledby="sky-text"></svg>
-                    <figcaption>
-                        <strong id="sky-ne" lang="ne"></strong>
-                        <span id="sky-text"></span>
-                    </figcaption>
-                </figure>
+                <div class="sky-now">
+                    <h2>Sky now <span lang="ne">अहिलेको आकाश</span></h2>
+                    <p id="sky-date"></p>
+                    <p class="sky-clocks"><strong id="sky-ghadi" lang="ne"></strong> since sunrise <span id="sky-clock"></span></p>
+                    <div class="sky-controls">
+                        <label>Place <select id="now-place"></select></label>
+                        <label>Date (AD) <input type="date" id="sky-set-date" min="1944-01-01" max="2089-12-31"></label>
+                        <label>Time <input type="time" id="sky-set-time"></label>
+                        <div class="sky-steps" role="group" aria-label="Move in time">
+                            <button type="button" class="plain" id="sky-day-back">−1 day</button>
+                            <button type="button" class="plain" id="sky-hour-back">−1 hour</button>
+                            <button type="button" class="plain" id="sky-live" aria-pressed="true">Live</button>
+                            <button type="button" class="plain" id="sky-hour-on">+1 hour</button>
+                            <button type="button" class="plain" id="sky-day-on">+1 day</button>
+                        </div>
+                    </div>
+                    <p class="form-error" id="sky-error" role="alert"></p>
+                    <div class="sky-main">
+                        <figure class="sky" id="sky" hidden>
+                            <svg id="sky-wheel" viewBox="0 0 400 400" role="group" aria-label="Wheel of the twelve rashi and 27 nakshatra with the nine graha. Select a graha to read about it."></svg>
+                            <figcaption>
+                                <strong id="sky-ne" lang="ne"></strong>
+                                <span id="sky-text"></span>
+                                <div id="sky-about" aria-live="polite"></div>
+                            </figcaption>
+                        </figure>
+                        <div>
+                            <h3>Running now <span lang="ne">अहिले चलिरहेको</span></h3>
+                            <dl id="sky-limbs"></dl>
+                        </div>
+                    </div>
+                    <div id="sky-periods"></div>
+                    <h3>For you <span lang="ne">तपाईंको लागि</span></h3>
+                    <div id="sky-yours" class="sky-box"></div>
+                    <h3 id="sky-day-title"></h3>
+                    <p id="sky-sun"></p>
+                    <div class="uni-table" id="sky-muhurta"></div>
+                    <details><summary>Choghadiya चौघडिया, day and night</summary><div class="uni-table" id="sky-choghadiya"></div></details>
+                    <details><summary>Hora होरा, hour by hour</summary><div class="uni-table" id="sky-hora"></div></details>
+                    <h3>Coming next <span lang="ne">आउँदै</span></h3>
+                    <ul id="sky-ahead"></ul>
+                    <h3>Nine graha <span lang="ne">नवग्रह</span></h3>
+                    <div class="uni-table"><table><thead><tr><th scope="col">Graha</th><th scope="col">Rashi</th><th scope="col">Degrees</th><th scope="col">Nakshatra, pada</th><th scope="col">Leaves the rashi</th></tr></thead><tbody id="sky-grahas"></tbody></table></div>
+                    <p class="meta">Sidereal, with the Lahiri ayanamsa. Muhurta are worked out from the sunrise and sunset of the chosen place, and almanacs can differ by a few minutes. This is tradition, not science, so never put off medical care or anything urgent for it. Ask a priest before fixing a ceremony. To see tonight’s planets and stars, open <a href="#universe">Universe</a>.</p>
+                </div>
             </section>
 
             <section class="panel" id="universe" aria-label="Universe">
@@ -627,5 +665,7 @@
     <script src="js/sky-guide.js"></script>
     <script src="js/universe.js"></script>
     <script src="js/universe-sky.js"></script>
+    <script src="js/panchanga-now.js"></script>
+    <script src="js/sky-now.js"></script>
 </body>
 </html>

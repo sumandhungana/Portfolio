@@ -5,9 +5,7 @@
     var U = window.Universe, S = window.SkyGuide, C = window.NepaliCalendar, UI = window.PatroUI, el = UI.el, svg = UI.svg, KEY = 'universe-place', HOUR = 3600000;
     var $ = function (id) { return document.getElementById(id); };
     var COLOR = { Sun: '#ffd27a', Moon: '#f3efe2', Mercury: '#cfc6ba', Venus: '#fff0c4', Mars: '#ff8f66', Jupiter: '#ffe3b8', Saturn: '#f0d58c' }, NE = { Moon: 'चन्द्रमा', Mercury: 'बुध', Venus: 'शुक्र', Mars: 'मङ्गल', Jupiter: 'बृहस्पति', Saturn: 'शनि' };
-    var PLACES = [['Kathmandu', 27.717, 85.324, 1300, 'Asia/Kathmandu'], ['Pokhara', 28.21, 83.986, 820, 'Asia/Kathmandu'], ['Biratnagar', 26.455, 87.27, 80, 'Asia/Kathmandu'], ['Janakpur', 26.729, 85.926, 75, 'Asia/Kathmandu'], ['Nepalgunj', 28.05, 81.617, 150, 'Asia/Kathmandu'], ['Dhangadhi', 28.694, 80.594, 180, 'Asia/Kathmandu'], ['Jumla', 29.275, 82.184, 2500, 'Asia/Kathmandu'],
-        ['Delhi', 28.614, 77.209, 215, 'Asia/Kolkata'], ['Doha', 25.285, 51.531, 10, 'Asia/Qatar'], ['Dubai', 25.205, 55.271, 5, 'Asia/Dubai'], ['Kuala Lumpur', 3.139, 101.687, 60, 'Asia/Kuala_Lumpur'], ['Seoul', 37.567, 126.978, 40, 'Asia/Seoul'], ['Tokyo', 35.677, 139.65, 40, 'Asia/Tokyo'], ['Sydney', -33.869, 151.209, 50, 'Australia/Sydney'], ['London', 51.507, -.128, 20, 'Europe/London'], ['New York', 40.713, -74.006, 10, 'America/New_York']
-    ].map(function (p) { return { name: p[0], lat: p[1], lon: p[2], height: p[3], zone: p[4] }; });
+    var PLACES = S.places;
     var place = PLACES[0], ready = false;
     try { place = PLACES.find(function (p) { return p.name === localStorage.getItem(KEY); }) || place; } catch (error) { /* Kathmandu */ }
 
@@ -171,6 +169,13 @@
         ready = true;
         showNight(); setTimeout(findEvents, 30);
     }
+    window.addEventListener('hashchange', function () {
+        var chosen; // it may have been changed in Sky now
+        try { chosen = PLACES.find(function (p) { return p.name === localStorage.getItem(KEY); }); } catch (error) { /* keep the present one */ }
+        if (!chosen || chosen === place) return;
+        place = chosen; $('sky-place').value = place.name;
+        if (ready) { showNight(); findEvents(); }
+    });
     window.addEventListener('hashchange', open);
     open();
     window.UniverseTour = { stops: STOPS };

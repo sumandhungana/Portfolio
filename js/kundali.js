@@ -131,5 +131,5 @@
         };
     }
 
-    return { GRAHA: GRAHA, RASHI_LORD: RASHI_LORD, VARNA: VARNA, longitude: longitude, compute: compute };
+    return { GRAHA: GRAHA, RASHI_LORD: RASHI_LORD, VARNA: VARNA, longitude: longitude, lagna: function (ts, place) { return norm(ascendant(ts, place) - C.ayanamsa(ts)); }, compute: compute };
 });

@@ -12,6 +12,11 @@
     var COMPASS = [['north', 'उत्तर'], ['north-east', 'उत्तरपूर्व'], ['east', 'पूर्व'], ['south-east', 'दक्षिणपूर्व'], ['south', 'दक्षिण'], ['south-west', 'दक्षिणपश्चिम'], ['west', 'पश्चिम'], ['north-west', 'उत्तरपश्चिम']];
     var PHASES = ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
 
+    // Shared by the Universe and Sky now
+    var PLACES = [['Kathmandu', 27.717, 85.324, 1300, 'Asia/Kathmandu'], ['Pokhara', 28.21, 83.986, 820, 'Asia/Kathmandu'], ['Biratnagar', 26.455, 87.27, 80, 'Asia/Kathmandu'], ['Janakpur', 26.729, 85.926, 75, 'Asia/Kathmandu'], ['Nepalgunj', 28.05, 81.617, 150, 'Asia/Kathmandu'], ['Dhangadhi', 28.694, 80.594, 180, 'Asia/Kathmandu'], ['Jumla', 29.275, 82.184, 2500, 'Asia/Kathmandu'],
+        ['Delhi', 28.614, 77.209, 215, 'Asia/Kolkata'], ['Doha', 25.285, 51.531, 10, 'Asia/Qatar'], ['Dubai', 25.205, 55.271, 5, 'Asia/Dubai'], ['Kuala Lumpur', 3.139, 101.687, 60, 'Asia/Kuala_Lumpur'], ['Seoul', 37.567, 126.978, 40, 'Asia/Seoul'], ['Tokyo', 35.677, 139.65, 40, 'Asia/Tokyo'], ['Sydney', -33.869, 151.209, 50, 'Australia/Sydney'], ['London', 51.507, -.128, 20, 'Europe/London'], ['New York', 40.713, -74.006, 10, 'America/New_York']
+    ].map(function (p) { return { name: p[0], lat: p[1], lon: p[2], height: p[3], zone: p[4] }; });
+
     function observer(place) { return new A.Observer(place.lat, place.lon, place.height || 0); }
     function time(t) { return t ? t.date.getTime() : null; }
     function compass(azimuth) { return COMPASS[Math.round(azimuth / 45) % 8]; }
@@ -124,5 +129,5 @@
         return out.filter(function (e) { return e.ts > from && e.ts < (e.kind === 'lunar' || e.kind === 'solar' ? far : end); }).sort(function (x, y) { return x.ts - y.ts; });
     }
 
-    return { observer: observer, spot: spot, starSpot: starSpot, compass: compass, offset: offset, night: night, events: events, phaseOf: phaseOf, EYE: EYE };
+    return { places: PLACES, observer: observer, spot: spot, starSpot: starSpot, compass: compass, offset: offset, night: night, events: events, phaseOf: phaseOf, EYE: EYE };
 });
