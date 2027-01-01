@@ -1,10 +1,10 @@
-/* Reading: guides to the great Hindu texts, chapter by chapter, with the full Bhagavad Gita (js/gita.js) and Ramayana (js/ramayana). */
+/* Reading: guides to the great Hindu texts, chapter by chapter, with the full Bhagavad Gita (js/gita.js, English in js/gita-en.js) and Ramayana (js/ramayana). Progress, saved verses and notes stay in this browser. */
 (function () {
     'use strict';
 
     var UI = window.PatroUI, el = UI.el;
     var $ = function (id) { return document.getElementById(id); };
-    var PLACE = 'reading-place';
+    var PLACE = 'reading-place', DONE = 'reading-done', SAVED = 'reading-saved', LOOK = 'reading-look', X = window.LIBRARY_EXTRAS;
 
     // Chapters: [title, Nepali title, paragraphs, verses]. A verse is [source, lines, meaning], or in the Gita [verse number, meaning].
     var BOOKS = [
@@ -106,7 +106,15 @@
     var SARGAS = [[77, 2265], [119, 4307], [75, 2447], [67, 2461], [68, 2810], [131, 5839], [111, 3463]];
     var SARGA_PLACE = 'reading-sarga';
 
-    var book = BOOKS[0], chapter = 0, romanShown = true;
+    var book = BOOKS[0], chapter = 0, view = 'today';
+
+    // ---- What is remembered in this browser ----
+
+    function recall(key, empty) { try { return JSON.parse(localStorage.getItem(key)) || empty; } catch (error) { return empty; } }
+    function keep(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* kept until the page closes */ } }
+    var done = recall(DONE, {}), saved = recall(SAVED, []), look = Object.assign({ sa: true, latin: true, en: true, size: 1 }, recall(LOOK, {}));
+    if (!Array.isArray(saved)) saved = [];
+    saved = saved.filter(function (s) { return s && Number.isInteger(s.c) && Number.isInteger(s.v) && s.c > 0 && s.c < 19 && s.v > 0; });
 
     // ---- Full texts are large, so each file is loaded only when someone opens it ----
 
@@ -127,8 +135,72 @@
     }
 
     function withGita(done) {
-        if (window.GITA) done();
-        else load('gita', done);
+        var left = ['gita', 'gita-en'].filter(function (f) { return !window[f === 'gita' ? 'GITA' : 'GITA_EN']; }), wait = left.length;
+        if (!wait) return done();
+        left.forEach(function (f) { load(f, function () { if (!--wait) done(); }); });
+    }
+
+    // ---- Verses of the Gita, with tools ----
+
+    function english(c, v) { return window.GITA_EN ? window.GITA_EN[c - 1][v - 1] : ''; }
+    function own(c, v) { var key = BOOKS[0].chapters[c - 1][3].find(function (k) { return k[0] === v; }); return key ? key[1] : ''; }
+    function findSaved(c, v) { return saved.findIndex(function (s) { return s.c === c && s.v === v; }); }
+    function small(text, label, action) { var b = el('button', 'plain', text); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', function () { action(b); }); return b; }
+
+    /** One verse: Sanskrit, reading, the plain meaning where there is one, and the full translation. */
+    function gitaVerse(c, v, options) {
+        options = options || {};
+        var data = window.GITA[c - 1][v - 1], node = verse('Verse ' + c + '.' + v, data[0].split('\n'), '', data[1]), row = el('div', 'verse-tools'), name = 'verse ' + c + '.' + v, short = own(c, v), full = english(c, v);
+        if (short && !options.plain) node.append(el('p', 'own', short));
+        if (full) node.append(el('p', 'besant', full));
+        var note = el('textarea'), at = findSaved(c, v);
+        note.rows = 2; note.maxLength = 1000; note.placeholder = 'Your note'; note.setAttribute('aria-label', 'Your note on ' + name);
+        note.value = at >= 0 && saved[at].note || ''; note.hidden = at < 0;
+        note.addEventListener('input', function () { var i = findSaved(c, v); if (i >= 0) { saved[i].note = note.value; keep(SAVED, saved); } });
+        var star = small('', '', function () {
+            var i = findSaved(c, v);
+            if (i >= 0 && saved[i].note && !window.confirm('Remove this verse and your note?')) return;
+            if (i >= 0) saved.splice(i, 1); else saved.push({ c: c, v: v, note: '' });
+            keep(SAVED, saved); note.value = ''; note.hidden = i >= 0; mark(); shelf();
+        });
+        function mark() { var on = findSaved(c, v) >= 0; star.textContent = on ? '★ Saved' : '☆ Save'; star.setAttribute('aria-pressed', String(on)); star.setAttribute('aria-label', (on ? 'Remove from saved: ' : 'Save ') + name); }
+        mark();
+        var listen = small('Hear it', 'Hear ' + name + ' in a computer voice', function (b) { window.Mantras.hear(data[0].split('\n'), b); });
+        listen.classList.add('mantra-hear'); listen.hidden = !window.Mantras.canHear();
+        row.append(star, listen, small('Share', 'Share ' + name, async function (b) {
+            var text = 'Bhagavad Gita ' + c + '.' + v + '\n\n' + data[0] + '\n\n' + (short || full);
+            try {
+                if (navigator.share) { await navigator.share({ title: 'Bhagavad Gita ' + c + '.' + v, text: text }); return; }
+                await navigator.clipboard.writeText(text); b.textContent = 'Copied';
+            } catch (error) { if (error.name !== 'AbortError') b.textContent = 'Could not copy'; }
+            setTimeout(function () { b.textContent = 'Share'; }, 2500);
+        }));
+        if (options.link) row.append(small('Open chapter ' + c, 'Open chapter ' + c + ' of the Gita', function () { choose(BOOKS[0]); open(c - 1); }));
+        node.append(row, note);
+        return node;
+    }
+
+    /** What is shown of each verse, and the size of the letters. */
+    function applyLook() {
+        ['sa', 'latin', 'en'].forEach(function (k) { $('page').classList.toggle('no-' + k, !look[k]); });
+        $('page').style.setProperty('--read', look.size);
+        $('read-smaller').disabled = look.size <= .85; $('read-larger').disabled = look.size >= 1.6;
+    }
+    function resize(by) { look.size = Math.round(Math.min(1.6, Math.max(.85, look.size + by)) * 100) / 100; keep(LOOK, look); applyLook(); }
+    function lookBar() {
+        var bar = el('div', 'look-bar');
+        bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Show');
+        [['sa', 'Sanskrit'], ['latin', 'Reading in English letters'], ['en', 'English translation']].forEach(function (x) {
+            var label = el('label'), box = el('input');
+            box.type = 'checkbox'; box.checked = look[x[0]];
+            box.addEventListener('change', function () {
+                look[x[0]] = box.checked;
+                if (!look.sa && !look.latin && !look.en) { look[x[0]] = box.checked = true; return; } // something has to stay
+                keep(LOOK, look); applyLook();
+            });
+            label.append(box, ' ' + x[1]); bar.append(label);
+        });
+        return bar;
     }
 
     function verse(source, lines, meaning, roman) {
@@ -144,27 +216,14 @@
         withGita(function () {
             if (book.id !== 'gita' || chapter !== at || !box.isConnected) return; // moved on while loading
             if (!window.GITA) return box.replaceChildren(el('p', '', 'The Sanskrit text could not be loaded. Check your connection and open the chapter again.'));
-            var verses = window.GITA[at], number = function (n) { return 'Verse ' + (at + 1) + '.' + n; };
-            box.replaceChildren(el('h4', '', 'Key verses'));
-            BOOKS[0].chapters[at][3].forEach(function (key) {
-                var v = verses[key[0] - 1];
-                box.append(verse(number(key[0]), v[0].split('\n'), key[1], v[1]));
-            });
-            var full = el('details', 'full-text'), list = el('div'), label = el('label'), toggle = el('input');
-            full.append(el('summary', '', 'Read the full chapter in Sanskrit, ' + verses.length + ' verses'));
-            toggle.type = 'checkbox';
-            toggle.checked = romanShown;
-            list.classList.toggle('no-latin', !romanShown);
-            toggle.addEventListener('change', function () {
-                romanShown = toggle.checked;
-                list.classList.toggle('no-latin', !romanShown);
-            });
-            label.append(toggle, ' Show reading in English letters');
-            full.append(label, list);
-            full.addEventListener('toggle', function () {
-                if (full.open && !list.children.length) verses.forEach(function (v, i) { list.append(verse(number(i + 1), v[0].split('\n'), '', v[1])); });
-            });
-            box.append(full);
+            var verses = window.GITA[at], full = el('details', 'full-text'), list = el('div'), think = el('div', 'think');
+            box.replaceChildren(el('h4', '', 'Key verses'), lookBar());
+            BOOKS[0].chapters[at][3].forEach(function (key) { box.append(gitaVerse(at + 1, key[0])); });
+            think.append(el('h4', '', 'Try this'), el('p', '', X.reflect[at]));
+            full.append(el('summary', '', 'Read the full chapter with translation, ' + verses.length + ' verses'), list);
+            if (!window.GITA_EN) full.append(el('p', 'form-error', 'The English translation could not be loaded. Check your connection and open the chapter again.'));
+            full.addEventListener('toggle', function () { if (full.open && !list.children.length) verses.forEach(function (_, i) { list.append(gitaVerse(at + 1, i + 1, { plain: true })); }); });
+            box.append(think, full);
         });
     }
 
@@ -260,10 +319,13 @@
 
     // ---- Reader ----
 
+    function isDone(b, i) { return (done[b.id] || []).indexOf(i) >= 0; }
+    function ticks() { Array.from($('contents').children).forEach(function (item, i) { item.firstChild.classList.toggle('read', isDone(book, i)); item.firstChild.querySelector('.tick').textContent = isDone(book, i) ? ' ✓' : ''; }); }
+
     function render() {
+        view = 'book'; frame();
         var data = book.chapters[chapter], page = $('page'), body = el('div'), moves = el('div', 'page-moves');
-        Array.from($('shelf').children).forEach(function (button, i) { button.setAttribute('aria-pressed', String(BOOKS[i] === book)); });
-        $('book-about').textContent = book.about;
+        $('book-about').textContent = book.about; ticks();
         Array.from($('contents').children).forEach(function (item, i) {
             if (i === chapter) item.firstChild.setAttribute('aria-current', 'true');
             else item.firstChild.removeAttribute('aria-current');
@@ -285,7 +347,108 @@
             button.addEventListener('click', function () { open(chapter + move[0]); });
             moves.append(button);
         });
-        page.append(moves);
+        var finish = el('p'), at = chapter, which = book, mark = function () { toggle.textContent = isDone(which, at) ? '✓ Read' : 'Mark as read'; toggle.setAttribute('aria-pressed', String(isDone(which, at))); };
+        var toggle = small('', 'Mark this ' + book.unit.toLowerCase() + ' as read', function () {
+            var list = done[which.id] = done[which.id] || [], i = list.indexOf(at);
+            if (i < 0) list.push(at); else list.splice(i, 1);
+            keep(DONE, done); mark(); ticks();
+        });
+        mark(); finish.append(toggle);
+        page.append(finish, moves); applyLook();
+    }
+
+    // ---- The pages beside the books: today, saved verses, search and who is who ----
+
+    function frame() {
+        var inBook = view === 'book';
+        document.querySelector('.reader').classList.toggle('alone', !inBook);
+        $('book-about').hidden = !inBook;
+        window.Mantras.quiet();
+        shelf();
+    }
+
+    /** The same verse all day, and another one tomorrow. */
+    function verseOfDay() {
+        var pool = [], seen = {}, d = window.NepaliCalendar.todayAD();
+        X.needs.forEach(function (n) { n[1].forEach(function (r) { if (!seen[r]) { seen[r] = true; pool.push(r); } }); });
+        BOOKS[0].chapters.forEach(function (c, i) { c[3].forEach(function (k) { var r = [i + 1, k[0]]; if (!seen[r]) { seen[r] = true; pool.push(r); } }); });
+        return pool[Math.floor(Date.UTC(d.year, d.month - 1, d.day) / 86400000) * 17 % pool.length];
+    }
+
+    /** Draws a page once the Gita is there, unless the reader has moved on. */
+    function gitaPage(name, draw) {
+        view = name; frame();
+        var page = $('page');
+        page.replaceChildren(el('p', '', 'Loading…'));
+        withGita(function () {
+            if (view !== name) return;
+            if (!window.GITA) return page.replaceChildren(el('p', '', 'The text could not be loaded. Check your connection and try again.'));
+            page.replaceChildren(); draw(page); applyLook();
+        });
+    }
+
+    function today() {
+        gitaPage('today', function (page) {
+            var v = verseOfDay(), place = recall(PLACE, null), last = place && BOOKS.find(function (b) { return b.id === place[0]; }), go = el('div', 'form-buttons'), chips = el('div', 'need-chips'), box = el('div');
+            page.append(el('h3', '', 'Verse for today'), gitaVerse(v[0], v[1], { link: true }));
+            if (last && last.chapters[place[1]]) go.append(small('Continue: ' + last.name + ', ' + last.chapters[place[1]][0], 'Continue reading', function () { choose(last); open(place[1]); }));
+            else go.append(small('Start the Gita from chapter 1', 'Start the Gita', function () { choose(BOOKS[0]); open(0); }));
+            go.firstChild.className = 'generate';
+            page.append(go, el('h4', '', 'What does the Gita say about…'), chips, box);
+            X.needs.forEach(function (n) {
+                var b = small(n[0], 'Gita verses about ' + n[0], function () {
+                    Array.from(chips.children).forEach(function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+                    box.replaceChildren.apply(box, n[1].map(function (r) { return gitaVerse(r[0], r[1], { link: true }); }));
+                    if (X.heavy.indexOf(n[0]) >= 0) box.prepend(el('p', 'kind-word', X.care));
+                });
+                b.setAttribute('aria-pressed', 'false'); chips.append(b);
+            });
+            var list = el('ul', 'progress');
+            BOOKS.forEach(function (b) { var n = (done[b.id] || []).length, item = el('li'), bar = el('progress'); bar.max = b.chapters.length; bar.value = n; bar.setAttribute('aria-label', b.name); item.append(el('span', '', b.name), bar, el('span', 'meta', n + ' of ' + b.chapters.length)); list.append(item); });
+            page.append(el('h4', '', 'Your progress'), list);
+        });
+    }
+
+    function savedPage() {
+        gitaPage('saved', function (page) {
+            page.append(el('h3', '', 'Saved verses'));
+            if (!saved.length) { page.append(el('p', '', 'Nothing saved. Press ☆ Save under a verse to keep it here with a note.')); return; }
+            saved.slice().sort(function (a, b) { return a.c - b.c || a.v - b.v; }).forEach(function (s) { if (window.GITA[s.c - 1][s.v - 1]) page.append(gitaVerse(s.c, s.v, { link: true })); });
+        });
+    }
+
+    function people() {
+        view = 'people'; frame();
+        var page = $('page'), groups = {};
+        page.replaceChildren(el('h3', '', 'Who and what'));
+        X.people.forEach(function (p) {
+            if (!groups[p[2]]) { groups[p[2]] = el('dl', 'reading-lines'); page.append(el('h4', '', p[2] === 'Ideas' ? 'Ideas and names' : 'People of the ' + p[2]), groups[p[2]]); }
+            var row = el('div'), name = el('dt', '', p[0] + ' ');
+            name.append(el('span', '', p[1], 'ne')); row.append(name, el('dd', '', p[3])); groups[p[2]].append(row);
+        });
+        applyLook();
+    }
+
+    /** Small letters, without accents, hyphens or quotes, so that "sankhya" finds "Sâṅkhya". Nepali signs are kept. */
+    function plain(text) { return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[-’'‘“”]/g, ''); }
+
+    function search() {
+        var typed = $('read-search').value.trim(), q = plain(typed), exact = /^(\d{1,2})[.: ](\d{1,2})$/.exec(typed);
+        if (!q) return today();
+        gitaPage('search', function (page) {
+            var hits = [], guides = [], names = X.people.filter(function (p) { return plain(p.join(' ')).indexOf(q) >= 0; });
+            if (exact) { if ((window.GITA[exact[1] - 1] || [])[exact[2] - 1]) hits.push([Number(exact[1]), Number(exact[2])]); }
+            else {
+                window.GITA.forEach(function (c, i) { c.forEach(function (v, j) { if (plain([v[0], v[1], english(i + 1, j + 1), own(i + 1, j + 1)].join(' ')).indexOf(q) >= 0) hits.push([i + 1, j + 1]); }); });
+                BOOKS.forEach(function (b) { b.chapters.forEach(function (c, i) { if (plain([c[0], c[1]].concat(c[2]).join(' ')).indexOf(q) >= 0) guides.push([b, i]); }); });
+            }
+            page.append(el('h3', '', 'Search'));
+            if (!hits.length && !guides.length && !names.length) page.append(el('p', '', 'Nothing found. Try one word, such as fear, or a verse number, such as 2.47.'));
+            if (names.length) { var dl = el('dl', 'reading-lines'); names.slice(0, 6).forEach(function (p) { var row = el('div'), dt = el('dt', '', p[0] + ' '); dt.append(el('span', '', p[1], 'ne')); row.append(dt, el('dd', '', p[3])); dl.append(row); }); page.append(el('h4', '', 'Who and what'), dl); }
+            if (guides.length) { var box = el('div', 'need-chips'); guides.forEach(function (g) { var t = g[0].name + ': ' + g[0].chapters[g[1]][0]; box.append(small(t, 'Open ' + t, function () { choose(g[0]); open(g[1]); })); }); page.append(el('h4', '', 'In the guides'), box); }
+            if (hits.length) { page.append(el('h4', '', hits.length + (hits.length === 1 ? ' verse' : ' verses') + ' of the Gita' + (hits.length > 25 ? ', the first 25 are shown' : ''))); hits.slice(0, 25).forEach(function (r) { page.append(gitaVerse(r[0], r[1], { link: true })); }); }
+            page.append(el('p', 'meta', 'This searches the Gita and the guides, but not the full Ramayana.'));
+        });
     }
 
     function open(index) {
@@ -299,7 +462,8 @@
     function choose(next) {
         book = next;
         $('contents').replaceChildren.apply($('contents'), book.chapters.map(function (data, i) {
-            var item = el('li'), button = el('button', '', data[0]);
+            var item = el('li'), button = el('button', '', data[0]), tick = el('span', 'tick');
+            button.append(tick);
             button.type = 'button';
             button.addEventListener('click', function () { open(i); });
             item.append(button);
@@ -311,24 +475,32 @@
 
     // ---- Start ----
 
-    BOOKS.forEach(function (item) {
-        var button = el('button', 'plain', item.name + ' ');
-        button.type = 'button';
-        button.append(el('span', '', item.ne, 'ne'));
-        button.addEventListener('click', function () {
-            choose(item);
-            chapter = 0;
-            render();
-        });
-        $('shelf').append(button);
-    });
+    function shelf() {
+        var make = function (name, ne, on, action) {
+            var button = el('button', 'plain', name + ' ');
+            button.type = 'button';
+            button.append(el('span', '', ne, 'ne'));
+            button.setAttribute('aria-pressed', String(on));
+            button.addEventListener('click', function () { $('read-search').value = ''; action(); });
+            return button;
+        };
+        var held = $('shelf').contains(document.activeElement) ? Array.from($('shelf').children).indexOf(document.activeElement) : -1;
+        $('shelf').replaceChildren.apply($('shelf'), [make('Today', 'आज', view === 'today', today)].concat(BOOKS.map(function (item) {
+            return make(item.name, item.ne, view === 'book' && item === book, function () { choose(item); chapter = 0; render(); });
+        }), make('Who and what', 'को र के', view === 'people', people), make('Saved', 'मनपर्ने', view === 'saved', savedPage)));
+        if (held >= 0 && $('shelf').children[held]) $('shelf').children[held].focus({ preventScroll: true });
+    }
+    var typing;
+    $('read-search').addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(search, 250); });
+    $('read-smaller').addEventListener('click', function () { resize(-.15); });
+    $('read-larger').addEventListener('click', function () { resize(.15); });
     $('contents-select').addEventListener('change', function () { open(Number(this.value)); });
 
     // Continue where the reader stopped.
     try {
-        var place = JSON.parse(localStorage.getItem(PLACE)), saved = place && BOOKS.find(function (b) { return b.id === place[0]; });
-        if (saved && saved.chapters[place[1]]) {
-            book = saved;
+        var place = JSON.parse(localStorage.getItem(PLACE)), known = place && BOOKS.find(function (b) { return b.id === place[0]; });
+        if (known && known.chapters[place[1]]) {
+            book = known;
             chapter = place[1];
         }
     } catch (error) { /* start at the beginning */ }
@@ -338,8 +510,10 @@
     function showWhenOpen() {
         if ($('reading').hidden) return;
         window.removeEventListener('hashchange', showWhenOpen);
-        render();
+        today();
     }
     window.addEventListener('hashchange', showWhenOpen);
+    window.addEventListener('hashchange', function () { window.Mantras.quiet(); });
+    shelf();
     showWhenOpen();
 })();

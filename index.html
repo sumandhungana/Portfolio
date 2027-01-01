@@ -413,6 +413,10 @@
             <section class="panel" id="reading" aria-label="Reading">
                 <div class="library">
                     <h2>Reading <span lang="ne">पठन</span></h2>
+                    <div class="read-find">
+                        <label class="field">Search <input type="search" id="read-search" autocomplete="off" placeholder="fear, Arjuna, 2.47"></label>
+                        <div role="group" aria-label="Size of the text"><button type="button" class="plain" id="read-smaller" aria-label="Smaller text">A−</button> <button type="button" class="plain" id="read-larger" aria-label="Larger text">A+</button></div>
+                    </div>
                     <div id="shelf" role="group" aria-label="Books"></div>
                     <p id="book-about" aria-live="polite"></p>
                     <div class="reader">
@@ -422,7 +426,7 @@
                         </nav>
                         <article id="page" tabindex="-1"></article>
                     </div>
-                    <p class="meta library-note">The summaries and meanings are my own short versions, meant as a first step toward the full texts. The Sanskrit Gita is the public domain text from <a href="https://github.com/gita/gita">the Gita project</a>. The Sanskrit Ramayana is adapted from <a href="https://github.com/bhavykhatri/DharmicData">DharmicData</a>, shared under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>, and may contain typing errors. The English Ramayana is the public domain verse translation by Ralph T. H. Griffith (1870 to 1874), which leaves out some chapters. Numbering can differ between editions.</p>
+                    <p class="meta library-note">The summaries and meanings are my own short versions, meant as a first step toward the full texts. The Sanskrit Gita is the public domain text from <a href="https://github.com/gita/gita">the Gita project</a>. The full English translation of the Gita is by Annie Besant (1922, public domain), from <a href="https://en.wikisource.org/wiki/Bhagavad-Gita_(Besant_4th)">Wikisource</a>. Its words, and some of its ideas about caste and women, belong to an older time. Saved verses, notes and progress stay in this browser. The Sanskrit Ramayana is adapted from <a href="https://github.com/bhavykhatri/DharmicData">DharmicData</a>, shared under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>, and may contain typing errors. The English Ramayana is the public domain verse translation by Ralph T. H. Griffith (1870 to 1874), which leaves out some chapters. Numbering can differ between editions.</p>
                 </div>
             </section>
 
@@ -587,6 +591,7 @@
     <script src="js/mantras.js"></script>
     <script src="js/puja-guide.js"></script>
     <script src="js/samagri.js"></script>
+    <script src="js/library-extras.js"></script>
     <script src="js/library.js"></script>
     <script src="js/tarot-cards.js"></script>
     <script src="js/tarot.js"></script>
